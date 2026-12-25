@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { Plus, Trash2, ArrowLeft, TrendingUp, TrendingDown, Scale, Landmark } from 'lucide-react'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -83,7 +83,7 @@ export default function CapitalGainsPage({ onNavigate }) {
   return (
     <div className="min-h-screen pb-24">
       <div className="sticky top-0 z-20 bg-matte-950/90 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-glass-border">
-        <button onClick={() => onNavigate('wealth-center')} className="p-2 rounded-xl hover:bg-white/5" aria-label="Back">
+        <button onClick={() => onNavigate('wealth-center')} className="p-2 rounded-xl hover:bg-white/5" aria-label={tr('ui.back')}>
           <ArrowLeft className="w-5 h-5 text-gray-400" />
         </button>
         <div className="flex-1">
@@ -120,8 +120,8 @@ export default function CapitalGainsPage({ onNavigate }) {
               <div key={cls} className="flex items-center justify-between text-xs">
                 <span className="text-gray-400 capitalize">{TAX_CLASS_LABELS[cls] || cls}</span>
                 <span className="text-gray-300">
-                  STCG {fmt(b.stcg)} · LTCG {fmt(b.ltcg)}
-                  <span className="text-white font-semibold ml-2">Tax {fmt(b.tax)}</span>
+                  {tr('ui.stcg')} {fmt(b.stcg)} {tr('ui.ltcg')} {fmt(b.ltcg)}
+                  <span className="text-white font-semibold ml-2">{tr('ui.tax')} {fmt(b.tax)}</span>
                 </span>
               </div>
             ))}
@@ -211,7 +211,7 @@ export default function CapitalGainsPage({ onNavigate }) {
           {error && <p className="text-xs text-red-400 bg-red-500/10 rounded-lg px-3 py-2">{error}</p>}
           <div>
             <label className="text-xs text-gray-400">{t('capital_gains.name')}</label>
-            <input value={lotForm.name} onChange={(e) => setLotForm((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. RELIANCE" className="input-field w-full mt-1" />
+            <input value={lotForm.name} onChange={(e) => setLotForm((f) => ({ ...f, name: e.target.value }))} placeholder={tr('ui.e_g_reliance')} className="input-field w-full mt-1" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>

@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import { ArrowLeft, Calculator, Landmark, TrendingUp, Info, PiggyBank } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency } from '../utils/helpers'
 import {
@@ -138,7 +138,7 @@ export default function IncomeTaxPage({ onNavigate }) {
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
       <div className="flex items-center gap-3 mb-5">
-        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label="Back">
+        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label={tr('ui.back')}>
           <ArrowLeft size={18} />
         </button>
         <div>

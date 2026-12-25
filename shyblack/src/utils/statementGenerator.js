@@ -2,11 +2,14 @@ import jsPDFLib from 'jspdf'
 import { applyPlugin } from 'jspdf-autotable'
 const jsPDF = jsPDFLib.jsPDF || jsPDFLib.default || jsPDFLib
 applyPlugin(jsPDF)
-import { formatCurrency, formatDate } from './helpers'
+import { formatCurrency, formatDate as formatLocalDate } from './helpers'
+
+const formatDate = (d) => formatLocalDate(d, 'en-IN')
 import { getFrequencyLabel } from './emi'
 import { ALL_CATEGORIES } from './constants'
 import { pdfSafe } from './pdfText'
 import { isOpenDebt } from './debts'
+import { calculateNetWorth, getAccountBalance } from './networth'
 
 const PW = 210
 const PH = 297
@@ -89,7 +92,7 @@ export function generateEmiStatement(emi, paymentHistory) {
   doc.setFontSize(11)
   doc.setTextColor(...COL_MUTED)
   doc.text(emi.name || 'EMI', cx, 144, { align: 'center' })
-  doc.text(`Generated: ${new Date().toLocaleDateString()}`, cx, 162, { align: 'center' })
+  doc.text(`Generated: ${formatDate(new Date())}`, cx, 162, { align: 'center' })
   doc.setFontSize(8)
   doc.setTextColor(...COL_MUTED)
   doc.text('Expense Tracker - ShyBlack \u2022 Confidential', cx, 250, { align: 'center' })
@@ -202,7 +205,7 @@ export function generateLedgerStatement(ledger, payments) {
   doc.setFontSize(11)
   doc.setTextColor(...COL_MUTED)
   doc.text(ledger.personName || 'Person', cx, 144, { align: 'center' })
-  doc.text(`Generated: ${new Date().toLocaleDateString()}`, cx, 162, { align: 'center' })
+  doc.text(`Generated: ${formatDate(new Date())}`, cx, 162, { align: 'center' })
   doc.setFontSize(8)
   doc.setTextColor(...COL_MUTED)
   doc.text('Expense Tracker - ShyBlack \u2022 Confidential', cx, 250, { align: 'center' })
@@ -315,7 +318,7 @@ export function generateMonthlyStatement(transactions, year, month) {
   doc.setFontSize(11)
   doc.setTextColor(...COL_MUTED)
   doc.text(periodLabel, cx, 144, { align: 'center' })
-  doc.text(`Generated: ${new Date().toLocaleDateString()}`, cx, 162, { align: 'center' })
+  doc.text(`Generated: ${formatDate(new Date())}`, cx, 162, { align: 'center' })
   doc.setFontSize(8)
   doc.setTextColor(...COL_MUTED)
   doc.text('Expense Tracker - ShyBlack \u2022 Confidential', cx, 250, { align: 'center' })
@@ -437,7 +440,7 @@ export function generateMonthlyStatement(transactions, year, month) {
   return { blob, dataUri, doc, pageCount: totalPages }
 }
 
-export function generateNetWorthStatement(accounts, debts, transactions) {
+export function generateNetWorthStatement(accounts, debts, transactions, emis = [], wealthAssets = []) {
   const doc = new jsPDF('p', 'mm', 'a4')
   doc.setFont('helvetica')
   let pageNum = 1
@@ -461,7 +464,7 @@ export function generateNetWorthStatement(accounts, debts, transactions) {
   doc.text('Net Worth Statement', cx, 126, { align: 'center' })
   doc.setFontSize(11)
   doc.setTextColor(...COL_MUTED)
-  doc.text(`As of ${new Date().toLocaleDateString()}`, cx, 144, { align: 'center' })
+  doc.text(`As of ${formatDate(new Date())}`, cx, 144, { align: 'center' })
   doc.setFontSize(8)
   doc.setTextColor(...COL_MUTED)
   doc.text('Expense Tracker - ShyBlack \u2022 Confidential', cx, 250, { align: 'center' })
@@ -469,20 +472,15 @@ export function generateNetWorthStatement(accounts, debts, transactions) {
   pageNum++
   addNewPage(doc, pageNum, 0)
 
-  const totalCash = transactions.reduce((s, t) => s + (t.type === 'income' ? (t.amount || 0) : -(t.amount || 0)), 0)
-  const totalAccountBal = (accounts || []).reduce((s, a) => s + (a.balance || 0), 0)
-  const totalAssets = totalCash + totalAccountBal
-  const lentDebts = (debts || []).filter((d) => d.type === 'lent' && isOpenDebt(d)).reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0)
-  const borrowedDebts = (debts || []).filter((d) => d.type === 'borrowed' && isOpenDebt(d)).reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0)
-  const netWorth = totalAssets + lentDebts - borrowedDebts
+  const { totalAssets, totalLiabilities, netWorth } = calculateNetWorth(transactions, debts, accounts, emis, wealthAssets)
 
   let y = 25
   y = drawSectionHeader(doc, 'Net Worth Overview', y)
   const cardW = (CW - 6) / 2
   const cardH = 28
   const nw = [
-    { label: 'Total Assets', value: fmt(totalAssets + lentDebts), color: COL_INCOME },
-    { label: 'Total Debts', value: fmt(borrowedDebts), color: COL_EXPENSE },
+    { label: 'Total Assets', value: fmt(totalAssets), color: COL_INCOME },
+    { label: 'Total Debts', value: fmt(totalLiabilities), color: COL_EXPENSE },
     { label: 'Net Worth', value: fmt(netWorth), color: netWorth >= 0 ? COL_NEON : COL_EXPENSE },
     { label: 'Accounts', value: String(accounts.length), color: COL_HEADING },
   ]
@@ -508,7 +506,7 @@ export function generateNetWorthStatement(accounts, debts, transactions) {
     doc.text('No accounts configured.', M, y + 10)
     y += 16
   } else {
-    const acctRows = accounts.map((a) => [a.name || '-', a.type || '-', fmt(a.balance || 0)])
+    const acctRows = accounts.map((a) => [a.name || '-', a.type || '-', fmt(getAccountBalance(a, transactions))])
     doc.autoTable({
       startY: y + 4,
       head: [['Name', 'Type', 'Balance']],

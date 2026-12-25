@@ -18,6 +18,7 @@ import * as privacy from './utils/privacy'
 import PinLockScreen from './components/PinLockScreen'
 import PrivacyGuard from './components/PrivacyGuard'
 import QuickActionCenter from './components/QuickActionCenter'
+import AutoEntryRunner from './components/AutoEntryRunner'
 import ScrollRestoration from './components/ScrollRestoration'
 import { App as CapApp } from '@capacitor/app'
 import { initTheme } from './utils/theme'
@@ -35,7 +36,6 @@ const History = lazy(() => import('./pages/History'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Settings = lazy(() => import('./pages/Settings'))
 const InsightsPage = lazy(() => import('./pages/InsightsPage'))
-const BudgetsPage = lazy(() => import('./pages/BudgetsPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 const MonthlyReviewPage = lazy(() => import('./pages/MonthlyReview'))
 const YearInReviewPage = lazy(() => import('./pages/YearInReviewPage'))
@@ -48,7 +48,6 @@ const FinancialCalendar = lazy(() => import('./pages/FinancialCalendarPage'))
 const EmiCenter = lazy(() => import('./pages/EmiCenterPage'))
 const NetWorthPage = lazy(() => import('./pages/NetWorthPage'))
 const FinancialHealthPage = lazy(() => import('./pages/FinancialHealthPage'))
-const StatementExportPage = lazy(() => import('./pages/StatementExportPage'))
 const TransferPage = lazy(() => import('./pages/TransferPage'))
 const CashFlowForecastPage = lazy(() => import('./pages/CashFlowForecastPage'))
 const FinancialTimelinePage = lazy(() => import('./pages/FinancialTimelinePage'))
@@ -83,6 +82,7 @@ const InvestmentCenterPage = lazy(() => import('./pages/InvestmentCenterPage'))
 const IncomeTaxPage = lazy(() => import('./pages/IncomeTaxPage'))
 const MerchantAnalyticsPage = lazy(() => import('./pages/MerchantAnalyticsPage'))
 const IncomeReportPage = lazy(() => import('./pages/IncomeReportPage'))
+const AutoEntryPage = lazy(() => import('./pages/AutoEntryPage'))
 const ReconciliationPage = lazy(() => import('./pages/ReconciliationPage'))
 
 const pages = {
@@ -92,7 +92,7 @@ const pages = {
   analytics: Analytics,
   settings: Settings,
   insights: InsightsPage,
-  budgets: BudgetsPage,
+  budgets: BudgetCenterPage,
   reports: ReportsPage,
   'monthly-review': MonthlyReviewPage,
   'year-in-review': YearInReviewPage,
@@ -104,10 +104,8 @@ const pages = {
   calendar: FinancialCalendar,
   'emi-center': EmiCenter,
   networth: NetWorthPage,
-  'budget-center': BudgetCenterPage,
   'receipt-center': ReceiptCenterPage,
   'financial-health': FinancialHealthPage,
-  'statement-export': StatementExportPage,
   transfers: TransferPage,
   'cash-flow-forecast': CashFlowForecastPage,
   'financial-timeline': FinancialTimelinePage,
@@ -141,6 +139,7 @@ const pages = {
   'merchant-analytics': MerchantAnalyticsPage,
   reconciliation: ReconciliationPage,
   'income-report': IncomeReportPage,
+  'auto-entry': AutoEntryPage,
 }
 
 // The floating button would cover the amounts and buttons in these lists.
@@ -280,6 +279,7 @@ function AppContent() {
         <BottomNav active={currentPage} onNavigate={handleNavigate} />
       )}
       {!noFabPages.includes(currentPage) && <QuickActionCenter onNavigate={handleNavigate} />}
+      <AutoEntryRunner />
       <NotificationTapHandler onNavigate={handleNavigate} />
     </div>
   )

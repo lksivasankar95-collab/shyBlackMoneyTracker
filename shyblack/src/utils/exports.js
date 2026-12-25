@@ -1,7 +1,6 @@
 import { formatCurrency } from './helpers'
 import { ALL_CATEGORIES, PAYMENT_METHODS } from './constants'
-import { downloadBlob as saveBlob } from './downloadUtils'
-import { toDateStr } from './dates'
+import { buildXlsx } from './xlsx'
 
 // TZ-safe month/year matcher for date-only strings (YYYY-MM-DD).
 // Avoids new Date('YYYY-MM-DD') UTC parsing that shifts day-1 across
@@ -24,20 +23,13 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;')
 }
 
-function downloadBlob(blob, filename) {
-  // Routes through the shared storage layer: MediaStore Downloads on Android,
-  // anchor download in the browser.
-  return saveBlob(blob, filename)
-}
-
 // ── CSV ──────────────────────────────────────────────
 
 function toCsvValue(val) {
-  const s = String(val ?? '')
-  if (typeof val === 'string' && /^[=+\-@\t\r]/.test(s)) {
-    return `'${s}`
-  }
-  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+  let s = String(val ?? '')
+  // A leading = + - @ would run as a formula when the file is opened.
+  if (typeof val === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  if (/[",\r\n]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`
   }
   return s
@@ -66,43 +58,6 @@ export function transactionsToCsv(transactions, filters = {}) {
       method?.label || t.paymentMethod || '',
       (t.tags || []).join('; '),
     ]
-  })
-  return arrayToCsv(headers, rows)
-}
-
-export function debtsToCsv(debts) {
-  const headers = ['Person', 'Type', 'Amount', 'Remaining', 'Status', 'Due Date', 'Note']
-  const rows = debts.map((d) => [d.personName, d.type, d.amount, d.remainingAmount, d.status, d.dueDate || '', d.note || ''])
-  return arrayToCsv(headers, rows)
-}
-
-export function goalsToCsv(goals) {
-  const headers = ['Name', 'Target', 'Saved', 'Remaining', 'Category', 'Target Date', 'Status']
-  const rows = goals.map((g) => [g.name, g.target, g.saved || 0, Math.max(0, g.target - (g.saved || 0)), g.category || '', g.targetDate || '', g.status || 'active'])
-  return arrayToCsv(headers, rows)
-}
-
-export function budgetsToCsv(budgets) {
-  const headers = ['Category', 'Budget Limit', 'Spent', 'Remaining']
-  const rows = Object.entries(budgets || {}).filter(([, b]) => b.limit > 0).map(([cat, b]) => {
-    const label = ALL_CATEGORIES.find((c) => c.id === cat)?.label || cat
-    return [label, b.limit, b.spent || 0, Math.max(0, b.limit - (b.spent || 0))]
-  })
-  return arrayToCsv(headers, rows)
-}
-
-export function emisToCsv(emis) {
-  const headers = ['Name', 'Monthly Amount', 'Total Amount', 'Total Months', 'Remaining Months', 'Total Paid', 'Lender', 'Status', 'Start Date']
-  const rows = emis.map((e) => [e.name, e.amount, e.totalAmount, e.totalMonths, e.remainingMonths, e.totalPaid, e.lender || '', e.status, e.startDate])
-  return arrayToCsv(headers, rows)
-}
-
-export function transfersToCsv(transfers, accounts) {
-  const headers = ['Date', 'From Account', 'To Account', 'Amount', 'Note']
-  const rows = transfers.map((t) => {
-    const from = accounts?.find((a) => a.id === t.fromAccountId)?.name || 'Deleted'
-    const to = accounts?.find((a) => a.id === t.toAccountId)?.name || 'Deleted'
-    return [t.date, from, to, t.amount, t.note || '']
   })
   return arrayToCsv(headers, rows)
 }
@@ -319,50 +274,24 @@ export function exportWithChartsToHTML(transactions, summary) {
 // ── XLSX via SheetJS-compatible manual XML Spreadsheet ──
 // Pure offline, no dependencies, generates .xlsx-compatible XML
 
-function xlsxCell(type, value) {
-  return `<Cell><Data ss:Type="${type}">${String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</Data></Cell>`
-}
-
-function xlsxRow(cells) {
-  return `<Row>${cells.map((c) => xlsxCell('String', c)).join('')}</Row>`
-}
-
-function xlsxNumberRow(cells) {
-  return `<Row>${cells.map((c) => xlsxCell(typeof c === 'number' ? 'Number' : 'String', c)).join('')}</Row>`
-}
-
-function buildXlsxSheet(name, headers, rows, numberCols) {
-  const headerRow = xlsxRow(headers)
-  const dataRows = rows.map((r) => {
-    if (numberCols) {
-      return xlsxNumberRow(r.map((v, i) => numberCols.includes(i) ? Number(v) : v))
-    }
-    return xlsxRow(r)
-  })
-  return `
-  <Worksheet ss:Name="${name.replace(/[&<>]/g, '')}">
-    <Table>${headerRow}${dataRows.join('')}</Table>
-  </Worksheet>`
-}
-
 export function exportToExcelWithSummary(data, summary) {
   const sheets = []
 
   if (summary) {
     const summaryHeaders = ['Metric', 'Value']
     const summaryRows = [
-      ['Total Income', formatCurrency(summary.totalIncome)],
-      ['Total Expense', formatCurrency(summary.totalExpense)],
-      ['Net Balance', formatCurrency(summary.balance)],
-      ['Transaction Count', String(summary.count)],
-      ['Avg Transaction', formatCurrency(summary.avgTransaction)],
+      ['Total Income', summary.totalIncome],
+      ['Total Expense', summary.totalExpense],
+      ['Net Balance', summary.balance],
+      ['Transaction Count', summary.count],
+      ['Avg Transaction', summary.avgTransaction],
       ['Savings Rate', `${summary.savingsRate.toFixed(1)}%`],
     ]
     if (summary.topCategory) {
       summaryRows.push(['Top Expense Category', summary.topCategory])
     }
     summaryRows.push(['Generated', new Date().toLocaleString('en-IN')])
-    sheets.push(buildXlsxSheet('Summary', summaryHeaders, summaryRows))
+    sheets.push({ name: 'Summary', headers: summaryHeaders, rows: summaryRows })
   }
 
   if (data.transactions?.length > 0) {
@@ -372,7 +301,7 @@ export function exportToExcelWithSummary(data, summary) {
       const method = t.paymentMethod ? PAYMENT_METHODS.find((m) => m.id === t.paymentMethod) : null
       return [t.date, t.type, cat?.label || t.category, t.type === 'income' ? t.amount : -t.amount, t.note || '', t.person?.name || '', method?.label || t.paymentMethod || '', (t.tags || []).join('; ')]
     })
-    sheets.push(buildXlsxSheet('Transactions', headers, rows, [3]))
+    sheets.push({ name: 'Transactions', headers: headers, rows: rows })
   }
 
   // Charts sheet with visual representation
@@ -387,8 +316,8 @@ export function exportToExcelWithSummary(data, summary) {
     const totalExp = Object.values(catBreakdown).reduce((s, a) => s + a, 0) || 1
     const catRows = Object.entries(catBreakdown)
       .sort((a, b) => b[1] - a[1])
-      .map(([label, amt]) => [label, formatCurrency(amt), `${((amt / totalExp) * 100).toFixed(1)}%`])
-    sheets.push(buildXlsxSheet('Category Breakdown', catHeaders, catRows, []))
+      .map(([label, amt]) => [label, amt, `${((amt / totalExp) * 100).toFixed(1)}%`])
+    sheets.push({ name: 'Category Breakdown', headers: catHeaders, rows: catRows })
 
     // Monthly trends sheet
     const monthlyData = {}
@@ -402,25 +331,25 @@ export function exportToExcelWithSummary(data, summary) {
     const mRows = Object.entries(monthlyData)
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([month, d]) => [month, d.income, d.expense, d.income - d.expense])
-    sheets.push(buildXlsxSheet('Monthly Trends', mHeaders, mRows, [1, 2, 3]))
+    sheets.push({ name: 'Monthly Trends', headers: mHeaders, rows: mRows })
   }
 
   if (data.debts?.length > 0) {
     const headers = ['Person', 'Type', 'Amount', 'Remaining', 'Status', 'Due Date', 'Note']
-    const rows = data.debts.map((d) => [d.personName, d.type, d.amount, d.remainingAmount, d.status, d.dueDate || '', d.note || ''])
-    sheets.push(buildXlsxSheet('Debts', headers, rows, [2, 3]))
+    const rows = data.debts.map((d) => [d.personName, d.type, d.originalAmount ?? d.amount, d.currentBalance ?? d.remainingAmount, d.status, d.dueDate || '', d.note || ''])
+    sheets.push({ name: 'Debts', headers: headers, rows: rows })
   }
 
   if (data.goals?.length > 0) {
     const headers = ['Name', 'Target', 'Saved', 'Remaining', 'Category', 'Target Date', 'Status']
     const rows = data.goals.map((g) => [g.name, g.target, g.saved || 0, Math.max(0, g.target - (g.saved || 0)), g.category || '', g.targetDate || '', g.status || 'active'])
-    sheets.push(buildXlsxSheet('Goals', headers, rows, [1, 2, 3]))
+    sheets.push({ name: 'Goals', headers: headers, rows: rows })
   }
 
   if (data.emis?.length > 0) {
     const headers = ['Name', 'Monthly', 'Total', 'Months', 'Remaining', 'Paid', 'Lender', 'Status', 'Start']
-    const rows = data.emis.map((e) => [e.name, e.amount, e.totalAmount, e.totalMonths, e.remainingMonths, e.totalPaid, e.lender || '', e.status, e.startDate])
-    sheets.push(buildXlsxSheet('EMIs', headers, rows, [1, 2, 3, 4, 5]))
+    const rows = data.emis.map((e) => [e.name || e.loanName, e.emiAmount ?? e.amount, e.principalAmount ?? e.totalAmount, e.tenureMonths ?? e.totalMonths, e.remainingMonths, e.totalPaid, e.lenderName || e.lender || '', e.status, e.startDate])
+    sheets.push({ name: 'EMIs', headers: headers, rows: rows })
   }
 
   if (data.transfers?.length > 0) {
@@ -430,52 +359,15 @@ export function exportToExcelWithSummary(data, summary) {
       const to = data.accounts?.find((a) => a.id === t.toAccountId)?.name || 'Deleted'
       return [t.date, from, to, t.amount, t.note || '']
     })
-    sheets.push(buildXlsxSheet('Transfers', headers, rows, [3]))
+    sheets.push({ name: 'Transfers', headers: headers, rows: rows })
   }
 
   if (sheets.length === 0) return null
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Styles>
-    <Style ss:ID="Default" ss:Name="Normal"><Font ss:Color="#000000"/></Style>
-  </Styles>
-  ${sheets.join('')}
-</Workbook>`
-
-  const blob = new Blob([xml], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-  return blob
-}
-
-export function exportAllToXlsx(data) {
-  return exportToExcelWithSummary(data, null)
-}
-
-export async function downloadCsv(csv, filename) {
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
-  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.csv`)
-}
-
-export async function downloadXlsx(blob, filename) {
-  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.xlsx`)
-}
-
-export async function downloadHtml(html, filename) {
-  const blob = new Blob([html], { type: 'text/html' })
-  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.html`)
+  return buildXlsx(sheets)
 }
 
 // ── Keep existing API compatible ─────────────────────
-
-export function exportToCSV(transactions) {
-  return transactionsToCsv(transactions)
-}
-
-export function downloadCSV(csv, filename) {
-  downloadCsv(csv, filename)
-}
 
 export function generateMonthlyStatement(transactions, year, month) {
   const monthTxns = (transactions || []).filter((t) => matchesMonthYear(t.date, year, month))
@@ -563,7 +455,3 @@ export function generateStatementHTML(statement) {
 </body></html>`
 }
 
-export async function downloadHTML(html, filename) {
-  const blob = new Blob([html], { type: 'text/html' })
-  await downloadBlob(blob, filename || `etracker_statement_${toDateStr()}.html`)
-}

@@ -3,7 +3,7 @@ import {
   ArrowLeftRight, ArrowRight, AlertCircle, CheckCircle2, History, RefreshCw,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { executeTransfer, getTransferHistory } from '../utils/transfers'
 import { getAccountBalance } from '../utils/networth'
@@ -204,7 +204,7 @@ export default function TransferPage({ onNavigate: _onNavigate }) {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs font-medium">{a.name}</p>
-                    <p className="text-[10px] text-gray-500">{a.type}</p>
+                    <p className="text-[10px] text-gray-500">{trLabel(a.type)}</p>
                   </div>
                   <p className="text-sm font-bold tabular-nums">{formatCurrency(getAccountBalance(a, transactions))}</p>
                 </div>

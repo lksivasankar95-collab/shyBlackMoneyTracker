@@ -1,3 +1,4 @@
+import { trLabel, useTranslation } from '../i18n'
 import { memo, useCallback, useRef } from 'react'
 import logoSrc from '../assets/logo.png'
 
@@ -5,6 +6,7 @@ const SECRET_TAPS = 5
 const TAP_WINDOW_MS = 3000
 
 const BrandHeader = memo(function BrandHeader({ compact, onSecretTap }) {
+  useTranslation() // re-render when the language changes
   const tapCount = useRef(0)
   const tapTimer = useRef(null)
 
@@ -38,7 +40,7 @@ const BrandHeader = memo(function BrandHeader({ compact, onSecretTap }) {
           Expense Tracker - ShyBlack
         </span>
         <span className={`text-neon font-semibold tracking-wider ${compact ? 'text-[10px]' : 'text-xs'}`}>
-          TRACK SMARTER
+          {trLabel('Track Smarter')}
         </span>
       </div>
     </div>

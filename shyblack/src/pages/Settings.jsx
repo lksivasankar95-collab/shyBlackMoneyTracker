@@ -5,17 +5,19 @@ import {
   Fingerprint, Handshake, History, Database, CheckCircle2, XCircle, Bell, KeyRound, Landmark,
   Calendar, Zap, Sparkles, Smartphone, Receipt as ReceiptIcon, BarChart3, ShieldCheck, Info, ExternalLink,
   Sun, Moon, Coins, RefreshCcw, FileSpreadsheet, Users, Wand2, Calculator, Store, Link as LinkIcon,
-  Tag, Plus, Wallet,
+  Tag, Plus, Wallet, BellRing,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
 import SavingsProgress from '../components/SavingsProgress'
 import { formatCurrency } from '../utils/helpers'
-import { exportBackup, parseAndValidateBackup, restoreFromBackup, exportEncryptedBackup, parseAndValidateEncryptedBackup } from '../utils/backup'
+import { buildBackupFile, parseAndValidateBackup, restoreFromBackup, buildEncryptedBackupFile, parseAndValidateEncryptedBackup } from '../utils/backup'
+import { recordBackupEvent } from '../utils/backupHealth'
+import ExportButtons from '../components/ExportButtons'
 import { getSchemaVersion, APP_SCHEMA_VERSION } from '../utils/schema'
 import {
   getReminderPreference, setReminderPreference,
@@ -151,23 +153,6 @@ export default function Settings({ onNavigate }) {
     addToast(t('notifications.savings_goal_updated'), 'success')
   }
 
-  const handleExport = async () => {
-    try {
-      const result = await exportBackup()
-      if (result.success) {
-        if (result.shared) {
-          addToast(t('settings.backup_exported'), 'success')
-        } else {
-          addToast('Backup saved to device (share unavailable)', 'warning')
-        }
-      } else {
-        addToast(result.error || t('settings.backup_export_failed'), 'error')
-      }
-    } catch (err) {
-      addToast(err.message || t('settings.backup_export_error'), 'error')
-    }
-  }
-
   const handleImport = (e) => {
     const file = e.target.files[0]
     if (!file) return
@@ -207,26 +192,16 @@ export default function Settings({ onNavigate }) {
     e.target.value = ''
   }
 
-  const handleEncExportSubmit = useCallback(async () => {
-    if (encPassword.length < 6) { setEncError(t('settings.pin_min_4')); return }
-    if (encPassword !== encPassword2) { setEncError(t('settings.pins_mismatch')); return }
-    setEncWorking(true)
-    try {
-      const result = await exportEncryptedBackup(encPassword)
-      if (result.success) {
-        setEncModal(null)
-        setEncPassword('')
-        setEncPassword2('')
-        setEncError('')
-        addToast(t('settings.backup_exported'), 'success')
-      } else {
-        setEncError(result.error || t('settings.backup_export_failed'))
-      }
-    } catch (err) {
-      setEncError(err.message || t('settings.backup_export_failed'))
-    }
-    setEncWorking(false)
-  }, [encPassword, encPassword2, addToast, t])
+  const encProblem = encPassword.length < 6
+    ? t('settings.enc_password_min')
+    : encPassword !== encPassword2 ? t('settings.enc_password_mismatch') : ''
+  const handleEncExportDone = () => {
+    recordBackupEvent('encrypted_export', true)
+    setEncModal(null)
+    setEncPassword('')
+    setEncPassword2('')
+    setEncError('')
+  }
 
   const handleEncImportSubmit = useCallback(async () => {
     if (!encPassword) { setEncError(t('settings.enter_your_pin_error')); return }
@@ -359,9 +334,9 @@ export default function Settings({ onNavigate }) {
     try {
       const result = await runAutoBackupIfDue()
       if (result.ran && !result.failed) {
-        addToast('Backup completed', 'success')
+        addToast(tr('ui.backup_completed'), 'success')
       } else {
-        addToast('Backup already ran recently', 'info')
+        addToast(tr('ui.backup_already_ran_recently'), 'info')
       }
       setAutoBackup(getAutoBackupSettings())
     } finally {
@@ -463,6 +438,17 @@ export default function Settings({ onNavigate }) {
             <ChevronRight size={14} className="text-gray-500 group-hover:text-blue-400 transition-colors" />
           </button>
 
+          <button onClick={() => onNavigate('auto-entry')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-colors group">
+            <div className="w-8 h-8 rounded-lg bg-neon/10 flex items-center justify-center">
+              <BellRing size={16} className="text-neon" />
+            </div>
+            <div className="flex-1 text-left min-w-0">
+              <p className="text-sm font-medium">{t('auto_entry.title')}</p>
+              <p className="text-xs text-gray-500">{t('auto_entry.subtitle')}</p>
+            </div>
+            <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
+          </button>
+
           <button onClick={() => onNavigate('statement-import')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-colors group">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
               <FileText size={16} className="text-indigo-400" />
@@ -527,7 +513,7 @@ export default function Settings({ onNavigate }) {
                 className="input-field"
               >
                 {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>{c.code} — {c.label}</option>
+                  <option key={c.code} value={c.code}>{c.code} — {trLabel(c.label)}</option>
                 ))}
               </select>
             </div>
@@ -591,7 +577,7 @@ export default function Settings({ onNavigate }) {
                         : 'border-glass-border text-gray-500 hover:text-white'
                     }`}
                   >
-                    {f.label}
+                    {trLabel(f.label)}
                   </button>
                 ))}
               </div>
@@ -610,7 +596,7 @@ export default function Settings({ onNavigate }) {
               className="btn-secondary w-full text-xs flex items-center justify-center gap-2 disabled:opacity-40"
             >
               <RefreshCcw size={13} className={runningBackup ? 'animate-spin' : ''} />
-              {runningBackup ? t('settings.biometric_checking') : 'Run backup now'}
+              {runningBackup ? t('settings.biometric_checking') : tr('ui.run_backup_now')}
             </button>
           </div>
         )}
@@ -718,7 +704,7 @@ export default function Settings({ onNavigate }) {
                           : 'border-glass-border text-gray-500 hover:border-gray-400'
                       }`}
                     >
-                      {opt.label}
+                      {trLabel(opt.label)}
                     </button>
                   ))}
                 </div>
@@ -878,24 +864,13 @@ export default function Settings({ onNavigate }) {
             <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </button>
 
-          <button onClick={() => onNavigate('budget-center')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-colors group">
-            <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center group-hover:bg-teal-500/20 transition-colors">
-              <Target size={16} className="text-teal-400" />
-            </div>
-            <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Budget Center</p>
-              <p className="text-xs text-gray-500">Advanced budgets with smart alerts</p>
-            </div>
-            <ChevronRight size={14} className="text-gray-500 group-hover:text-teal-400 transition-colors" />
-          </button>
-
           <button onClick={() => onNavigate('wealth-center')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-colors group">
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
               <BarChart3 size={16} className="text-amber-400" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Wealth Center</p>
-              <p className="text-xs text-gray-500">Assets, net worth & portfolio health</p>
+              <p className="text-sm font-medium">{tr('ui.wealth_center')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.assets_net_worth_and_portfolio_health')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-amber-400 transition-colors" />
           </button>
@@ -1042,8 +1017,8 @@ export default function Settings({ onNavigate }) {
               <ReceiptIcon size={16} className="text-blue-400" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Receipt Scanner</p>
-              <p className="text-xs text-gray-500">Scan bills & auto-create expenses</p>
+              <p className="text-sm font-medium">{tr('ui.receipt_scanner')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.scan_bills_and_auto_create_expenses')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-blue-400 transition-colors" />
           </button>
@@ -1132,8 +1107,8 @@ export default function Settings({ onNavigate }) {
               <Zap size={16} className="text-amber-400" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Forecast Center</p>
-              <p className="text-xs text-gray-500">Cashflow, goals, EMI, wealth & retirement</p>
+              <p className="text-sm font-medium">{tr('ui.forecast_center')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.cashflow_goals_emi_wealth_and_retirement')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </button>
@@ -1148,8 +1123,8 @@ export default function Settings({ onNavigate }) {
               <ShieldCheck size={16} className="text-neon" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Backup & Recovery Center</p>
-              <p className="text-xs text-gray-500">Generations, snapshots, rollback & health</p>
+              <p className="text-sm font-medium">{tr('ui.backup_and_recovery_center')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.generations_snapshots_rollback_and_health')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </button>
@@ -1172,10 +1147,8 @@ export default function Settings({ onNavigate }) {
           <span className="text-[10px] text-neon font-semibold">v{APP_SCHEMA_VERSION}</span>
         </div>
         <div className="space-y-2">
-          <button onClick={handleExport} className="btn-secondary w-full text-sm flex items-center justify-center gap-2">
-            <Download size={16} />
-            {t('settings.export_backup')}
-          </button>
+          <p className="text-xs text-gray-400 px-1">{t('settings.export_backup')}</p>
+          <ExportButtons build={buildBackupFile} title={t('settings.export_backup')} onDone={() => recordBackupEvent('export', true)} />
           <button onClick={() => fileInputRef.current?.click()} className="btn-secondary w-full text-sm flex items-center justify-center gap-2">
             <Upload size={16} />
             {t('settings.import_backup')}
@@ -1214,7 +1187,7 @@ export default function Settings({ onNavigate }) {
             <div key={c.id} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03]">
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
               <Tag size={12} className="text-yellow-400 shrink-0" />
-              <span className="text-xs text-gray-200 flex-1 truncate">{c.label}</span>
+              <span className="text-xs text-gray-200 flex-1 truncate">{trLabel(c.label)}</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-white/[0.06] text-gray-400 shrink-0">
                 {t(c.type === 'income' ? 'settings.custom_type_income' : 'settings.custom_type_expense')}
               </span>
@@ -1453,7 +1426,7 @@ export default function Settings({ onNavigate }) {
               type="password"
               value={encPassword}
               onChange={(e) => { setEncPassword(e.target.value); setEncError('') }}
-              placeholder="At least 6 characters"
+              placeholder={tr('ui.at_least_6_characters')}
               className="input-field"
               autoFocus
             />
@@ -1464,19 +1437,12 @@ export default function Settings({ onNavigate }) {
               type="password"
               value={encPassword2}
               onChange={(e) => { setEncPassword2(e.target.value); setEncError('') }}
-              placeholder="Repeat password"
+              placeholder={tr('ui.repeat_password')}
               className="input-field"
             />
           </div>
-          {encError && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertTriangle size={12} />{encError}</p>}
-          <button
-            onClick={handleEncExportSubmit}
-            disabled={encWorking || !encPassword || !encPassword2}
-            className="btn-primary w-full text-sm flex items-center justify-center gap-2 disabled:opacity-40"
-          >
-            <KeyRound size={16} />
-            {encWorking ? t('settings.biometric_checking') : t('settings.encrypted_export')}
-          </button>
+          {encPassword2 && encProblem && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertTriangle size={12} />{encProblem}</p>}
+          <ExportButtons build={() => buildEncryptedBackupFile(encPassword)} title={t('settings.encrypted_export')} disabled={!!encProblem} onDone={handleEncExportDone} />
         </div>
       </Modal>
 
@@ -1494,7 +1460,7 @@ export default function Settings({ onNavigate }) {
               type="password"
               value={encPassword}
               onChange={(e) => { setEncPassword(e.target.value); setEncError('') }}
-              placeholder="Backup password"
+              placeholder={tr('ui.backup_password')}
               className="input-field"
               autoFocus
             />
@@ -1585,8 +1551,8 @@ export default function Settings({ onNavigate }) {
               <Info size={16} className="text-neon" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">About</p>
-              <p className="text-xs text-gray-500">Version, build, release notes</p>
+              <p className="text-sm font-medium">{tr('ui.about')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.version_build_release_notes')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </button>
@@ -1595,8 +1561,8 @@ export default function Settings({ onNavigate }) {
               <Shield size={16} className="text-blue-400" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Privacy Center</p>
-              <p className="text-xs text-gray-500">Data ownership, security & local storage</p>
+              <p className="text-sm font-medium">{tr('ui.privacy_center')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.data_ownership_security_and_local_storage')}</p>
             </div>
             <ChevronRight size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </button>
@@ -1610,8 +1576,8 @@ export default function Settings({ onNavigate }) {
               <ExternalLink size={16} className="text-purple-400" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="text-sm font-medium">Privacy Policy</p>
-              <p className="text-xs text-gray-500">Read our full privacy policy</p>
+              <p className="text-sm font-medium">{tr('ui.privacy_policy')}</p>
+              <p className="text-xs text-gray-500">{tr('ui.read_our_full_privacy_policy')}</p>
             </div>
             <ExternalLink size={14} className="text-gray-500 group-hover:text-neon transition-colors" />
           </a>

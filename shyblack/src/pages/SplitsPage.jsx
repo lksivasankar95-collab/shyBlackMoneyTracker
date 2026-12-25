@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { Plus, Users, Trash2, CheckCircle2, Scale, X, ArrowLeft, PartyPopper, AlertTriangle } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -122,7 +122,7 @@ export default function SplitsPage({ onNavigate }) {
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
       <div className="flex items-center gap-3 mb-5">
-        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label="Back">
+        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label={tr('ui.back')}>
           <ArrowLeft size={18} />
         </button>
         <div>
@@ -177,7 +177,7 @@ export default function SplitsPage({ onNavigate }) {
                     <PartyPopper size={9} /> {t('splits.settled')}
                   </span>
                 )}
-                <button onClick={() => setDeleteTarget(split)} className="p-1.5 rounded-lg text-gray-600 hover:text-red-400 hover:bg-red-500/10 transition-all" aria-label="Delete">
+                <button onClick={() => setDeleteTarget(split)} className="p-1.5 rounded-lg text-gray-600 hover:text-red-400 hover:bg-red-500/10 transition-all" aria-label={tr('ui.delete')}>
                   <Trash2 size={13} />
                 </button>
               </div>
@@ -252,7 +252,7 @@ export default function SplitsPage({ onNavigate }) {
               <select value={form.currency} onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))} className="input-field">
                 <option value="">{baseCurrency} ({t('csv_import.base')})</option>
                 {CURRENCIES.filter((c) => c.code !== baseCurrency).map((c) => (
-                  <option key={c.code} value={c.code}>{c.code} — {c.label}</option>
+                  <option key={c.code} value={c.code}>{c.code} — {trLabel(c.label)}</option>
                 ))}
               </select>
             </div>
@@ -288,7 +288,7 @@ export default function SplitsPage({ onNavigate }) {
                     className="input-field py-2 text-sm w-24 tabular-nums"
                   />
                   {form.participants.length > 2 && (
-                    <button onClick={() => handleRemoveParticipant(p.id)} className="p-1.5 rounded-lg text-gray-600 hover:text-red-400 shrink-0" aria-label="Remove">
+                    <button onClick={() => handleRemoveParticipant(p.id)} className="p-1.5 rounded-lg text-gray-600 hover:text-red-400 shrink-0" aria-label={tr('ui.remove')}>
                       <X size={14} />
                     </button>
                   )}

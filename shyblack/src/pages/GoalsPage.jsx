@@ -4,7 +4,7 @@ import {
   AlertTriangle, PiggyBank, Car, Home, Sparkles, PlusCircle, MinusCircle,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, dateLocale } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency } from '../utils/helpers'
 import { getGoalProjection, getGoalHistory } from '../utils/goals'
@@ -150,7 +150,7 @@ export default function GoalsPage() {
   const formatDate = (dateStr) => {
     if (!dateStr) return null
     const d = new Date(dateStr)
-    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+    return d.toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric' })
   }
 
   const getMonthsBetween = (from, to) => {

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useEffect } from 'react'
 import { LayoutDashboard, PlusCircle, History, BarChart3, Settings } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 
 export default function BottomNav({ active, onNavigate }) {
   const { t } = useTranslation()
@@ -47,7 +47,7 @@ export default function BottomNav({ active, onNavigate }) {
                 onClick={() => onNavigate?.(item.id)}
                 role="tab"
                 aria-selected={isActive}
-                aria-label={item.label}
+                aria-label={trLabel(item.label)}
                 className="relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[64px] min-h-[48px] justify-center group focus-visible:outline-2 focus-visible:outline-neon/50"
               >
                 {isActive && (
@@ -60,7 +60,7 @@ export default function BottomNav({ active, onNavigate }) {
                 <span className={`transition-all duration-200 ${
                   isActive ? 'text-[10px] font-semibold text-neon' : 'text-[10px] font-medium text-gray-500'
                 }`}>
-                  {item.label}
+                  {trLabel(item.label)}
                 </span>
               </button>
             )

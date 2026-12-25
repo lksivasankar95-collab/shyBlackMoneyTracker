@@ -8,7 +8,7 @@ import {
   LineChart, Line, PieChart as RePieChart, Pie, Cell,
 } from 'recharts'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { ALL_CATEGORIES } from '../utils/constants'
 import { getCategoryDetail, getCategoryMonthlyTrend } from '../utils/categoryDrilldown'
@@ -26,7 +26,7 @@ function CustomTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     return (
       <div className="glass p-3 text-xs shadow-lg">
-        <p className="text-gray-400 mb-1.5 font-medium">{label}</p>
+        <p className="text-gray-400 mb-1.5 font-medium">{trLabel(label)}</p>
         {payload.map((p, i) => (
           <p key={i} className="font-semibold tabular-nums" style={{ color: p.fill || p.color }}>
             {p.name}: {formatCurrency(p.value)}
@@ -114,7 +114,7 @@ export default function CategoryDetail({ onNavigate, navParams }) {
           <ArrowLeft size={18} className="text-gray-400" />
         </button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold">{cat.label}</h1>
+          <h1 className="text-xl font-bold">{trLabel(cat.label)}</h1>
           <p className="text-xs text-gray-500">{isIncome ? t('categoryDetail.incomeCategory') : t('categoryDetail.expenseCategory')}</p>
         </div>
         <div className={`w-10 h-10 rounded-xl ${accentBg} flex items-center justify-center ${accentBorder} border`}>
@@ -205,7 +205,7 @@ export default function CategoryDetail({ onNavigate, navParams }) {
           <div className="h-48 -mx-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trendData} barGap={4} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
+                <XAxis dataKey="month" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
                 <YAxis hide />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Bar dataKey="amount" fill="#39ff14" radius={[4, 4, 0, 0]} maxBarSize={24} name={t('categoryDetail.amount')} />
@@ -216,7 +216,7 @@ export default function CategoryDetail({ onNavigate, navParams }) {
           <div className="h-48 -mx-1">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={detail.weeklyTrend} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
+                <XAxis dataKey="label" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
                 <YAxis hide />
                 <Tooltip content={<CustomTooltip />} />
                 <Line type="monotone" dataKey="amount" stroke="#39ff14" strokeWidth={2} dot={{ r: 3, fill: '#39ff14' }} name={t('categoryDetail.amount')} />
@@ -258,7 +258,7 @@ export default function CategoryDetail({ onNavigate, navParams }) {
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
                 <div className={`w-2.5 h-2.5 rounded-full ${isIncome ? 'bg-neon' : 'bg-red-500'}`} />
-                <span className="text-xs text-gray-400">{cat.label}</span>
+                <span className="text-xs text-gray-400">{trLabel(cat.label)}</span>
                 <span className={`text-xs font-semibold ml-auto tabular-nums ${accentColor}`}>{detail.categoryShare}%</span>
               </div>
               <div className="flex items-center gap-2">
@@ -332,7 +332,7 @@ export default function CategoryDetail({ onNavigate, navParams }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium truncate">
-                    {t.note || cat?.label || t.category}
+                    {t.note || trLabel(cat?.label) || t.category}
                   </p>
                   <p className="text-[10px] text-gray-500">
                     {formatDate(t.date)}

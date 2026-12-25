@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from 'react'
 import { Upload, FileText, CheckCircle2, AlertTriangle, ChevronRight, Table, ArrowLeft } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import { formatInCurrency, getCurrencySettings, getBaseCurrencyCode, CURRENCIES } from '../utils/multiCurrency'
 import { convertCsvToTransactions, finalizeParsedTransaction } from '../utils/csvImport'
@@ -56,7 +56,7 @@ export default function CsvImportPage({ onNavigate }) {
       setStep(STEPS[0])
       onNavigate?.('history')
     } catch (err) {
-      addToast(err.message || 'Import failed', 'error')
+      addToast(err.message || tr('ui.import_failed'), 'error')
     }
     setImporting(false)
   }, [parseResult, addTransactionsBulk, addToast, t, currencyOverride, useCurrencyColumn, multiSettings.enabled, baseCurrency, onNavigate])
@@ -66,7 +66,7 @@ export default function CsvImportPage({ onNavigate }) {
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
       <div className="flex items-center gap-3 mb-5">
-        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label="Back">
+        <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label={tr('ui.back')}>
           <ArrowLeft size={18} />
         </button>
         <div>
@@ -94,7 +94,7 @@ export default function CsvImportPage({ onNavigate }) {
           <div className="mt-4 p-3 rounded-xl bg-white/[0.03] space-y-1.5">
             <p className="text-[10px] font-medium text-gray-500 flex items-center gap-1.5"><FileText size={11} /> {t('csv_import.supported_columns')}</p>
             {['date', 'type', 'category', 'amount', 'note', 'person', 'payment method', 'currency'].map((c) => (
-              <span key={c} className="inline-block mr-1 px-1.5 py-0.5 rounded bg-matte-200 text-[10px] text-gray-500">{c}</span>
+              <span key={c} className="inline-block mr-1 px-1.5 py-0.5 rounded bg-matte-200 text-[10px] text-gray-500">{trLabel(c)}</span>
             ))}
             <p className="text-[10px] text-gray-600 pt-1">{t('csv_import.debit_credit_hint')}</p>
           </div>
@@ -151,7 +151,7 @@ export default function CsvImportPage({ onNavigate }) {
                   >
                     <option value="">{formatInCurrency(0, baseCurrency)} — {baseCurrency} ({t('csv_import.base')})</option>
                     {CURRENCIES.map((c) => (
-                      <option key={c.code} value={c.code}>{c.code} — {c.label}</option>
+                      <option key={c.code} value={c.code}>{c.code} — {trLabel(c.label)}</option>
                     ))}
                   </select>
                 </label>
@@ -172,11 +172,11 @@ export default function CsvImportPage({ onNavigate }) {
                 <table className="w-full text-left text-[11px]">
                   <thead>
                     <tr className="text-gray-500 border-b border-glass-border">
-                      <th className="py-1.5 pr-2 font-medium">Date</th>
-                      <th className="py-1.5 pr-2 font-medium">Type</th>
-                      <th className="py-1.5 pr-2 font-medium">Category</th>
-                      <th className="py-1.5 pr-2 font-medium">Amount</th>
-                      <th className="py-1.5 font-medium">Note</th>
+                      <th className="py-1.5 pr-2 font-medium">{tr('ui.date')}</th>
+                      <th className="py-1.5 pr-2 font-medium">{tr('ui.type')}</th>
+                      <th className="py-1.5 pr-2 font-medium">{tr('ui.category')}</th>
+                      <th className="py-1.5 pr-2 font-medium">{tr('ui.amount')}</th>
+                      <th className="py-1.5 font-medium">{tr('ui.note')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -184,7 +184,7 @@ export default function CsvImportPage({ onNavigate }) {
                       <tr key={i} className="border-b border-glass-border last:border-0">
                         <td className="py-1.5 pr-2 text-gray-500 whitespace-nowrap">{r.date}</td>
                         <td className={`py-1.5 pr-2 font-medium ${r.type === 'income' ? 'text-neon' : 'text-red-400'}`}>{r.type}</td>
-                        <td className="py-1.5 pr-2 text-gray-400 whitespace-nowrap">{r.category}</td>
+                        <td className="py-1.5 pr-2 text-gray-400 whitespace-nowrap">{trLabel(r.category)}</td>
                         <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">{r.currency && multiSettings.enabled ? formatInCurrency(r.amount, r.currency) : formatCurrency(r.amount)}</td>
                         <td className="py-1.5 text-gray-500 truncate max-w-[120px]">{r.note}</td>
                       </tr>
@@ -192,7 +192,7 @@ export default function CsvImportPage({ onNavigate }) {
                   </tbody>
                 </table>
                 {parseResult.candidates.length > previewRows.length && (
-                  <p className="text-[10px] text-gray-600 pt-2 flex items-center gap-1"><ChevronRight size={10} /> +{parseResult.candidates.length - previewRows.length} more</p>
+                  <p className="text-[10px] text-gray-600 pt-2 flex items-center gap-1"><ChevronRight size={10} /> +{parseResult.candidates.length - previewRows.length} {tr('ui.more')}</p>
                 )}
               </div>
             </GlassCard>

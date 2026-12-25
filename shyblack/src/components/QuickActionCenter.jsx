@@ -3,7 +3,7 @@ import {
   Plus, X, TrendingUp, Landmark, Users, Target, FolderOpen, ArrowLeftRight,
   Calculator,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 
 export default function QuickActionCenter({ onNavigate }) {
   const { t } = useTranslation()
@@ -48,7 +48,7 @@ export default function QuickActionCenter({ onNavigate }) {
                 className="flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-xl bg-matte border border-glass-border shadow-lg hover:border-neon/30 hover:bg-matte-200 transition-all group"
                 style={{ animationDelay: `${i * 30}ms` }}
               >
-                <span className="text-xs font-medium text-gray-300 group-hover:text-white whitespace-nowrap">{action.label}</span>
+                <span className="text-xs font-medium text-gray-300 group-hover:text-white whitespace-nowrap">{trLabel(action.label)}</span>
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${action.color}`}>
                   <Icon size={15} />
                 </div>

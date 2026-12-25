@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import { Repeat2, Plus, Trash2, Smartphone, XCircle, AlertTriangle, Play, ScanSearch, Check, X } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel, dateLocale } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
 import { formatCurrency } from '../utils/helpers'
@@ -159,7 +159,7 @@ export default function SubscriptionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold capitalize truncate">{s.merchant}</p>
                     <p className="text-xs text-gray-500">
-                      {formatCurrency(s.amount)}/{s.frequency}
+                      {formatCurrency(s.amount)}/{trLabel(s.frequency)}
                       {' · '}{s.occurrences}x {t('subscriptions.occurrences')}
                       {' · '}{s.confidence}% {t('subscriptions.confidence')}
                     </p>
@@ -217,9 +217,9 @@ export default function SubscriptionsPage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold">{s.subscriptionName || s.note || s.category}</p>
                   <p className="text-xs text-gray-500">
-                    {formatCurrency(s.amount)}/{s.billingCycle || s.frequency}
+                    {formatCurrency(s.amount)}/{trLabel(s.billingCycle || s.frequency)}
                     {s.autoDebit && ` · ${t('subscriptions.autoDebit')}`}
-                    {s.renewalDate && ` · ${t('subscriptions.next')} ${new Date(s.renewalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
+                    {s.renewalDate && ` · ${t('subscriptions.next')} ${new Date(s.renewalDate).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`}
                   </p>
                 </div>
                 <div className="flex gap-1">
@@ -250,7 +250,7 @@ export default function SubscriptionsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-400">{s.subscriptionName || s.note || s.category}</p>
-                  <p className="text-xs text-gray-600">{formatCurrency(s.amount)}/{s.billingCycle || s.frequency}</p>
+                  <p className="text-xs text-gray-600">{formatCurrency(s.amount)}/{trLabel(s.billingCycle || s.frequency)}</p>
                 </div>
                 <div className="flex gap-1">
                   <button onClick={() => toggleActive(s.id, s.paused)} className="p-1.5 rounded-lg text-gray-500 hover:text-neon hover:bg-neon/10 transition-all" title={t('subscriptions.resume')}>
@@ -288,7 +288,7 @@ export default function SubscriptionsPage() {
                     form.billingCycle === bc.id ? 'border-neon/50 bg-neon/10 text-neon' : 'border-glass-border text-gray-500 hover:text-white'
                   }`}
                 >
-                  {bc.label}
+                  {trLabel(bc.label)}
                 </button>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import { Lightbulb, AlertTriangle, Heart, TrendingUp, TrendingDown, Target, Sun, Calendar, Flame, BarChart2, Activity, ArrowRightLeft, PieChart, Wallet, Repeat, FileText, DollarSign, ArrowUpCircle, PiggyBank } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 import { useMemo } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency } from '../utils/helpers'
 import { ALL_CATEGORIES } from '../utils/constants'
@@ -69,7 +69,7 @@ export default function InsightsPage() {
               savingsRate.rate >= 0 ? 'bg-yellow-500/10 text-yellow-400' :
               'bg-red-500/10 text-red-400'
             }`}>
-              {savingsRate.level}
+              {trLabel(savingsRate.level)}
             </span>
           </div>
           <div className="flex items-baseline gap-2 mb-1">
@@ -88,9 +88,9 @@ export default function InsightsPage() {
           </div>
           {savingsInsights.length > 0 && (
             <div className="mt-3 p-3 rounded-xl bg-white/[0.03]">
-              <p className="text-xs text-gray-300">{savingsInsights[0].message}</p>
+              <p className="text-xs text-gray-300">{trLabel(savingsInsights[0].message)}</p>
               {savingsInsights[0].detail && (
-                <p className="text-[10px] text-gray-500 mt-0.5">{savingsInsights[0].detail}</p>
+                <p className="text-[10px] text-gray-500 mt-0.5">{trLabel(savingsInsights[0].detail)}</p>
               )}
             </div>
           )}
@@ -120,7 +120,7 @@ export default function InsightsPage() {
                 insights.health.rating === 'Good' ? 'bg-green-500/10 text-green-400' :
                 'bg-yellow-500/10 text-yellow-400'
               }`}>
-                {insights.health.rating}
+                {trLabel(insights.health.rating)}
               </div>
               <span className="text-xs text-gray-500">{t('insights.healthRating')}</span>
             </div>
@@ -132,7 +132,7 @@ export default function InsightsPage() {
         <GlassCard className="mt-4 border-neon/10">
           <div className="flex items-center gap-2 mb-3">
             <Lightbulb size={16} className="text-neon" />
-            <h2 className="text-sm font-semibold">Smart Insights</h2>
+            <h2 className="text-sm font-semibold">{tr('ui.smart_insights')}</h2>
           </div>
           <div className="space-y-2">
             {insights.smartInsights.map((si, i) => {
@@ -160,9 +160,9 @@ export default function InsightsPage() {
                     <Icon size={15} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-300">{si.message}</p>
+                    <p className="text-xs text-gray-300">{trLabel(si.message)}</p>
                     {si.detail && (
-                      <p className="text-[10px] text-gray-500 mt-0.5">{si.detail}</p>
+                      <p className="text-[10px] text-gray-500 mt-0.5">{trLabel(si.detail)}</p>
                     )}
                   </div>
                 </div>
@@ -188,12 +188,12 @@ export default function InsightsPage() {
                     <Icon size={15} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-300">{rec.text}</p>
+                    <p className="text-xs text-gray-300">{trLabel(rec.text)}</p>
                     {rec.impact && (
                       <span className={`text-[10px] font-medium mt-0.5 inline-block ${
                         rec.impact === 'high' ? 'text-yellow-400' : 'text-gray-500'
                       }`}>
-                        {t('insights.priority', { impact: rec.impact })}
+                        {t('insights.priority', { impact: trLabel(rec.impact) })}
                       </span>
                     )}
                   </div>
@@ -218,7 +218,7 @@ export default function InsightsPage() {
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-500/10 text-blue-400 shrink-0">
                     <Icon size={15} />
                   </div>
-                  <p className="text-xs text-gray-300">{habit.text}</p>
+                  <p className="text-xs text-gray-300">{trLabel(habit.text)}</p>
                 </div>
               )
             })}
@@ -236,7 +236,7 @@ export default function InsightsPage() {
             {trends.slice(0, 5).map((trend) => (
               <div key={trend.category}>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs capitalize">{ALL_CATEGORIES.find((c) => c.id === trend.category)?.label || trend.category}</span>
+                  <span className="text-xs capitalize">{trLabel(ALL_CATEGORIES.find((c) => c.id === trend.category)?.label) || trend.category}</span>
                   <span className="text-xs text-gray-500 tabular-nums">{formatCurrency(trend.total)}</span>
                 </div>
                 <div className="w-full h-1.5 bg-matte-200 rounded-full overflow-hidden">
@@ -299,7 +299,7 @@ export default function InsightsPage() {
           </p>
           {monthPrediction.categoryProjections.slice(0, 3).map((c) => (
             <div key={c.category} className="flex items-center justify-between py-1">
-              <span className="text-xs text-gray-400">{c.label || c.category.replace(/_/g, ' ')}</span>
+              <span className="text-xs text-gray-400">{trLabel(c.label) || c.category.replace(/_/g, ' ')}</span>
               <span className="text-xs font-medium tabular-nums">{formatCurrency(c.projected)}</span>
             </div>
           ))}
@@ -315,7 +315,7 @@ export default function InsightsPage() {
           </div>
           <ResponsiveContainer width="100%" height={100}>
             <LineChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-              <XAxis dataKey="label" tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} />
+              <XAxis dataKey="label" tickFormatter={trLabel} tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} />
               <YAxis domain={[0, 1000]} tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} tickCount={3} />
               <Tooltip
                 contentStyle={{ background: '#111', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: 11 }}
@@ -345,7 +345,7 @@ export default function InsightsPage() {
           </div>
           <ResponsiveContainer width="100%" height={100}>
             <BarChart data={cashflowForecast} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} barSize={16}>
-              <XAxis dataKey="label" tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} />
+              <XAxis dataKey="label" tickFormatter={trLabel} tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 9, fill: '#6b7280' }} tickLine={false} axisLine={false} tickCount={3} />
               <Tooltip
                 contentStyle={{ background: '#111', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: 11 }}
@@ -360,7 +360,7 @@ export default function InsightsPage() {
           <div className="flex gap-3 mt-2">
             {cashflowForecast.map((m) => (
               <div key={m.label} className="flex-1 p-2 rounded-lg bg-white/[0.02] text-center">
-                <p className="text-[10px] text-gray-500 mb-0.5">{m.label}</p>
+                <p className="text-[10px] text-gray-500 mb-0.5">{trLabel(m.label)}</p>
                 <p className={`text-xs font-bold tabular-nums ${m.net >= 0 ? 'text-neon' : 'text-red-400'}`}>
                   {m.net >= 0 ? '+' : ''}{formatCurrency(m.net)}
                 </p>
@@ -376,7 +376,7 @@ export default function InsightsPage() {
             <AlertTriangle size={16} className="text-red-400" />
             <h2 className="text-sm font-semibold text-red-400">{t('insights.spendingAlert')}</h2>
           </div>
-          <p className="text-xs text-gray-400">{insights.overspend.message}</p>
+          <p className="text-xs text-gray-400">{trLabel(insights.overspend.message)}</p>
         </GlassCard>
       )}
     </div>

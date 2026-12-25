@@ -1,3 +1,4 @@
+import { calculateNetWorth } from './networth'
 import { formatCurrency } from './helpers'
 import { DEBT_TYPES, isOpenDebt } from './debts'
 import { EMI_STATUS } from './emi'
@@ -32,7 +33,7 @@ function generatePeriodSummary(transactions, debts, emis, goals, accounts, label
   const totalGoalSaved = progressGoals.reduce((s, g) => s + (g.saved || 0), 0)
   const totalGoalTarget = goals.reduce((s, g) => s + (g.target || 0), 0)
 
-  const netWorth = accounts.reduce((s, a) => s + (a.balance || 0), 0) - totalDebtBorrowed
+  const netWorth = calculateNetWorth(transactions, debts, accounts, emis, [], endDate).netWorth
 
   return {
     label,

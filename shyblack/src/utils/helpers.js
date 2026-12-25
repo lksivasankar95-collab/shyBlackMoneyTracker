@@ -1,10 +1,12 @@
 export { formatCurrency } from './currency'
+import { dateLocale } from '../i18n'
 import { ALL_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from './constants'
 export { ALL_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS }
 
-export const formatDate = (dateStr) => {
+/** locale: pass 'en-IN' for PDF files, which can print English letters only. */
+export const formatDate = (dateStr, locale = dateLocale()) => {
   const date = new Date(dateStr)
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

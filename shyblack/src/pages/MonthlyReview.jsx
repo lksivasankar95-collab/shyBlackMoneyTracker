@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Sparkles, TrendingUp, TrendingDown, Flame, Repeat2, Target, AlertTriangle, PieChart, DollarSign, CheckCircle2, Minus, History } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency } from '../utils/helpers'
 import { generateMonthlyReview, wasReviewGenerated, markReviewGenerated } from '../utils/review'
@@ -67,7 +67,7 @@ export default function MonthlyReview() {
         </div>
         <h1 className="text-xl font-bold">{t('settings.monthly_review')}</h1>
       </div>
-      <p className="text-xs text-gray-500 mb-5">{review.month}</p>
+      <p className="text-xs text-gray-500 mb-5">{trLabel(review.month)}</p>
 
       <div className="grid grid-cols-3 gap-2.5 mb-5">
         <GlassCard className="!p-3">
@@ -103,7 +103,7 @@ export default function MonthlyReview() {
                 <Icon size={15} />
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
-                <p className="text-xs font-medium">{item.text}</p>
+                <p className="text-xs font-medium">{trLabel(item.text)}</p>
               </div>
             </div>
           )

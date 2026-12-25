@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, LineChart, Line, AreaChart, Area,
@@ -73,7 +73,7 @@ function PulseView({ transactions, t }) {
                   <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 9 }} interval={4} />
+              <XAxis dataKey="label" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 9 }} interval={4} />
               <YAxis hide />
               <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
               <Area type="monotone" dataKey="amount" stroke="#f59e0b" strokeWidth={2} fill="url(#pulseGrad)" name={t('common.expense')} />
@@ -103,7 +103,7 @@ function PulseView({ transactions, t }) {
               <div key={a.date} className="flex items-start gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
                 <AlertTriangle size={13} className="text-amber-400 shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-white">{a.label} · {formatCurrency(a.amount)}</p>
+                  <p className="text-xs font-medium text-white">{trLabel(a.label)} · {formatCurrency(a.amount)}</p>
                   <p className="text-[10px] text-gray-500 mt-0.5">
                     {a.ratio}× {t('analytics.daily_avg', { value: formatCurrency(a.avg) })}
                   </p>
@@ -125,10 +125,10 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
       <div className="glass p-3 text-xs shadow-lg">
-        <p className="text-gray-400 mb-1.5 font-medium">{label}</p>
+        <p className="text-gray-400 mb-1.5 font-medium">{trLabel(label)}</p>
         {payload.map((p, i) => (
           <p key={i} className="font-semibold tabular-nums" style={{ color: p.fill || p.color }}>
-            {p.name}: {formatCurrency(p.value)}
+            {trLabel(p.name)}: {formatCurrency(p.value)}
           </p>
         ))}
       </div>
@@ -320,7 +320,7 @@ export default function Analytics({ onNavigate }) {
             <div className="h-56 -mx-1">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyData} barGap={4} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
+                  <XAxis dataKey="month" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
                   <YAxis hide />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                   <Bar dataKey="income" fill={NEON} radius={[4, 4, 0, 0]} maxBarSize={20} name={t('common.income')} />
@@ -342,7 +342,7 @@ export default function Analytics({ onNavigate }) {
                         <stop offset="100%" stopColor="#39ff14" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
+                    <XAxis dataKey="month" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
                     <YAxis hide />
                     <Tooltip content={<CustomTooltip />} />
                     <Area type="monotone" dataKey="balance" stroke="#39ff14" strokeWidth={2} fill="url(#balanceGrad)" name={t('common.net_worth')} />
@@ -398,7 +398,7 @@ export default function Analytics({ onNavigate }) {
                     <button key={item.name} onClick={() => onNavigate?.('category-detail', { categoryId: item.id })} className="w-full flex items-center justify-between py-1.5 text-left">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                        <span className="text-xs text-gray-400 truncate">{item.name}</span>
+                        <span className="text-xs text-gray-400 truncate">{trLabel(item.name)}</span>
                       </div>
                       <span className="text-xs font-semibold text-white tabular-nums ml-2 shrink-0">{formatCurrency(item.value)}</span>
                     </button>
@@ -414,11 +414,11 @@ export default function Analytics({ onNavigate }) {
         <div className="space-y-4">
           {trends.slice(0, 5).map((trend) => (
             <GlassCard brand key={trend.category}>
-              <h3 className="text-sm font-semibold mb-3">{EXPENSE_CATEGORIES.find((c) => c.id === trend.category)?.label || trend.category}</h3>
+              <h3 className="text-sm font-semibold mb-3">{trLabel(EXPENSE_CATEGORIES.find((c) => c.id === trend.category)?.label) || trend.category}</h3>
               <div className="h-32 -mx-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trend.data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 10 }} />
+                    <XAxis dataKey="month" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 10 }} />
                     <YAxis hide />
                     <Tooltip content={<CustomTooltip />} />
                     <Line type="monotone" dataKey="amount" stroke="#39ff14" strokeWidth={2} dot={false} name={t('analytics.spent')} />

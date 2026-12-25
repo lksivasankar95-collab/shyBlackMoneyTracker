@@ -1,6 +1,6 @@
 import { Filesystem, Directory } from '@capacitor/filesystem'
 import * as privacy from './privacy'
-import { isAndroidNative, saveToDownloads, openSavedFile } from './downloadService'
+import { isAndroidNative, saveToDownloads, openSavedFile, sanitizeFilename } from './downloadService'
 
 /* ── Logger ── */
 
@@ -343,84 +343,51 @@ export function createPreviewUrl(dataUri) {
 
 export async function shareBlob(blob, filename, title) {
   if (!blob || !filename) return { shared: false, method: 'error', error: 'Missing blob or filename' }
-  if (blob.size === 0) return { shared: false, method: 'error', error: 'File is empty (0 bytes)' }
-  log('SHARE', 'START', `${filename} — ${blob.size} bytes — title: ${title || '(none)'}`)
+  return shareFiles([{ blob, filename }], title)
+}
 
-  const ext = getExt(filename)
-  const mimeType = getMimeType(ext)
-  log('SHARE', 'MIME', `${ext} → ${mimeType}`)
+const isCancel = (err) => err?.name === 'AbortError' || /cancel|abort/i.test(err?.message || '')
 
-  /* ── Path 1: Web Share API (browser / PWA) ── */
-  if (typeof navigator !== 'undefined' && navigator.share) {
+/** Opens the phone's share menu with one or more files. */
+export async function shareFiles(files, title) {
+  if (!files?.length || files.some((f) => !f.blob || !f.filename)) return { shared: false, method: 'error', error: 'Missing file' }
+  if (files.some((f) => f.blob.size === 0)) return { shared: false, method: 'error', error: 'File is empty (0 bytes)' }
+  log('SHARE', 'START', files.map((f) => `${f.filename} (${f.blob.size} bytes)`).join(', '))
+  privacy.suppressLockForTransition(60000)
+  const heading = title || files[0].filename
+
+  if (!isAndroidNative()) {
+    if (typeof navigator === 'undefined' || !navigator.share) return { shared: false, method: 'unsupported' }
     try {
-      const file = new File([blob], filename, { type: mimeType })
-      await navigator.share({ files: [file], title: title || 'Document' })
-      log('SHARE', 'OK_WEB_SHARE', 'Web Share API succeeded')
+      const list = files.map((f) => new File([f.blob], f.filename, { type: getMimeType(getExt(f.filename)) }))
+      if (navigator.canShare && !navigator.canShare({ files: list })) return { shared: false, method: 'unsupported' }
+      await navigator.share({ files: list, title: heading })
       return { shared: true, method: 'web-share' }
     } catch (err) {
-      if (err.name === 'AbortError') {
-        log('SHARE', 'CANCELLED', 'User cancelled via Web Share API')
-        return { shared: false, method: 'cancelled' }
-      }
-      log('SHARE', 'WEB_SHARE_FAILED', err.message)
-      /* Fall through to Capacitor Share */
+      return isCancel(err) ? { shared: false, method: 'cancelled' } : { shared: false, method: 'error', error: err.message }
     }
   }
 
-  /* ── Path 2: Capacitor Share (Android / iOS native) ── */
   try {
     const { Share: CapShare } = await import('@capacitor/share')
-    privacy.suppressLockForTransition(5000)
-
-    /* Clean stale files from previous shares BEFORE writing the new one. */
+    // Clean files left from earlier shares BEFORE writing the new ones.
     await cleanupOldShareFiles()
-
-    const base64 = await blobToBase64(blob)
-    log('SHARE', 'WRITE_START', `Writing to ${SHARE_DIR}/${filename}`)
-    const savedFile = await Filesystem.writeFile({
-      path: `${SHARE_DIR}/${filename}`,
-      data: base64,
-      directory: Directory.External,
-      recursive: true,
-    })
-    log('SHARE', 'WRITE_OK', `uri: ${savedFile.uri}`)
-
-    /* Verify the file was written correctly before sharing. */
-    const verification = await verifyFile(`${SHARE_DIR}/${filename}`, Directory.External)
-    if (!verification.exists || verification.size === 0) {
-      log('SHARE', 'VERIFY_FAILED', 'Share file invalid after write')
-      return { shared: false, method: 'error', error: 'Share file could not be verified' }
+    const uris = []
+    for (const f of files) {
+      const path = `${SHARE_DIR}/${sanitizeFilename(f.filename)}`
+      const written = await Filesystem.writeFile({ path, data: await blobToBase64(f.blob), directory: Directory.External, recursive: true })
+      const check = await verifyFile(path, Directory.External)
+      if (!check.exists || check.size === 0) return { shared: false, method: 'error', error: 'Share file could not be verified' }
+      uris.push(written.uri)
     }
-    log('SHARE', 'VERIFY_OK', `${verification.size} bytes`)
-
-    /* Capacitor Share plugin requires file:// URIs.
-     * Filesystem.writeFile with Directory.External returns file:// URIs,
-     * which the plugin converts to content:// via FileProvider. */
-    log('SHARE', 'CAPACITOR_SHARE', `Passing URI to Share plugin: ${savedFile.uri}`)
-    await CapShare.share({
-      title: title || filename,
-      text: title || filename,
-      files: [savedFile.uri],
-      dialogTitle: 'Share via',
-    })
-
-    log('SHARE', 'OK_CAPACITOR', 'Share plugin resolved successfully')
-
-    /* CRITICAL FIX: Schedule cleanup AFTER a delay.
-     * The Android share intent is async — the receiving app (WhatsApp, Gmail, etc.)
-     * reads the file AFTER the Share plugin resolves. Immediate deletion caused
-     * the receiver to get a missing / empty attachment. */
-    scheduleShareCleanup(filename)
-
+    await CapShare.share({ title: heading, files: uris, dialogTitle: heading })
+    // The receiving app reads the file after this resolves, so delete it later.
+    files.forEach((f) => scheduleShareCleanup(sanitizeFilename(f.filename)))
     return { shared: true, method: 'capacitor' }
   } catch (err) {
-    const msg = err?.message || ''
-    if (msg.includes('canceled') || msg.includes('abort') || msg.includes('AbortError') || msg.includes('Cancel')) {
-      log('SHARE', 'CANCELLED', 'User cancelled via Capacitor Share')
-      return { shared: false, method: 'cancelled' }
-    }
-    log('SHARE', 'FAILED', msg)
-    return { shared: false, method: 'error', error: msg }
+    if (isCancel(err)) return { shared: false, method: 'cancelled' }
+    log('SHARE', 'FAILED', err?.message)
+    return { shared: false, method: 'error', error: err?.message }
   }
 }
 
@@ -471,8 +438,7 @@ export async function openFileNative(blob, filename) {
     }
   }
 
-  /* ── Non-Android fallback: browser download ── */
-  downloadBlobLegacy(blob, filename)
+  /* ── Browser: step 1 already downloaded the file ── */
   return { success: true, action: 'downloaded', method: 'legacy' }
 }
 

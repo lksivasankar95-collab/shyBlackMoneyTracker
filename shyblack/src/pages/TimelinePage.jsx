@@ -4,7 +4,7 @@ import {
   ArrowUpRight, ArrowDownLeft, CheckCircle2, Clock, Filter,
   History, Sparkles, AlertTriangle, FileText, Award, Landmark,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { buildTimeline, filterTimeline, generateMonthlyInsights } from '../utils/timeline'
@@ -88,7 +88,7 @@ export default function TimelinePage() {
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl border whitespace-nowrap text-xs font-medium ${INSIGHT_COLORS[insight.type]}`}
               >
                 <Icon size={14} className="shrink-0" />
-                <span>{insight.text}</span>
+                <span>{trLabel(insight.text)}</span>
               </div>
             )
           })}
@@ -107,7 +107,7 @@ export default function TimelinePage() {
             }`}
           >
             {f.id === 'all' && <Filter size={12} />}
-            {f.label}
+            {trLabel(f.label)}
           </button>
         ))}
       </div>
@@ -136,7 +136,7 @@ export default function TimelinePage() {
             return (
               <div key={key}>
                 <div className="flex items-center gap-2 mb-2.5 px-1">
-                  <p className="text-xs font-semibold text-gray-500">{timeline.groupLabels[key]}</p>
+                  <p className="text-xs font-semibold text-gray-500">{trLabel(timeline.groupLabels[key])}</p>
                   <span className="text-[10px] text-gray-600 font-medium">{entries.length}</span>
                 </div>
                 <GlassCard className="!p-0 divide-y divide-glass-border overflow-hidden">
@@ -158,7 +158,7 @@ export default function TimelinePage() {
                         </div>
                         <div className="flex-1 min-w-0 pt-0.5">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium truncate leading-tight">{entry.title}</p>
+                            <p className="text-sm font-medium truncate leading-tight">{trLabel(entry.title)}</p>
                             {entry.isLarge && (
                               <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-neon/10 text-neon leading-none">{t('timeline.notable')}</span>
                             )}
@@ -169,7 +169,7 @@ export default function TimelinePage() {
                           <p className={`text-xs mt-0.5 leading-tight ${
                             entry.isOverdue ? 'text-red-400/70' : 'text-gray-600'
                           }`}>
-                            {entry.subtitle}
+                            {trLabel(entry.subtitle)}
                           </p>
                         </div>
                         <div className="text-right shrink-0 pt-0.5">

@@ -1,6 +1,6 @@
 import { Target, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '../utils/helpers'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 
 export default function SavingsProgress({ savingsGoal, compact }) {
   const { t } = useTranslation()
@@ -18,7 +18,7 @@ export default function SavingsProgress({ savingsGoal, compact }) {
           </div>
           <div>
             <p className={`font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>{t('settings.savings_goal')}</p>
-            {!compact && <p className="text-[11px] text-gray-500">{formatCurrency(savingsGoal.saved)} of {formatCurrency(savingsGoal.target)}</p>}
+            {!compact && <p className="text-[11px] text-gray-500">{formatCurrency(savingsGoal.saved)} {tr('ui.of')} {formatCurrency(savingsGoal.target)}</p>}
           </div>
         </div>
         {!compact && (

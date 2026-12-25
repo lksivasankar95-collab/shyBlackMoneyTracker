@@ -659,16 +659,16 @@ function drawDebtReport(doc, data, startY) {
 
   const borrowed = data.debts
     .filter(d => d.type === 'borrowed' && isOpenDebt(d))
-    .reduce((s, d) => s + (d.remainingAmount || 0), 0)
+    .reduce((s, d) => s + ((d.currentBalance ?? d.remainingAmount) || 0), 0)
   const lent = data.debts
     .filter(d => d.type === 'lent' && isOpenDebt(d))
-    .reduce((s, d) => s + (d.remainingAmount || 0), 0)
+    .reduce((s, d) => s + ((d.currentBalance ?? d.remainingAmount) || 0), 0)
   const collected = data.debts
     .filter(d => d.type === 'lent' && !isOpenDebt(d))
-    .reduce((s, d) => s + (d.amount || 0), 0)
+    .reduce((s, d) => s + ((d.originalAmount ?? d.amount) || 0), 0)
   const repaid = data.debts
     .filter(d => d.type === 'borrowed' && !isOpenDebt(d))
-    .reduce((s, d) => s + (d.amount || 0), 0)
+    .reduce((s, d) => s + ((d.originalAmount ?? d.amount) || 0), 0)
 
   const items = [
     ['Borrowed', fmt(borrowed)],

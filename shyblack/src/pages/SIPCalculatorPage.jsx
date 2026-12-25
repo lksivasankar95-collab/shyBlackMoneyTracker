@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
-import { ArrowLeft, Download, Save, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowLeft, Save, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import ExportButtons from '../components/ExportButtons'
 import GlassCard from '../components/GlassCard'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import {
@@ -10,6 +11,7 @@ import {
   deleteSIPCalculation,
 } from '../utils/sipCalculator'
 import { formatCurrency } from '../utils/helpers'
+import { tr, trLabel } from '../i18n'
 import { pdfSafe } from '../utils/pdfText'
 
 const INVESTMENT_PRESETS = [500, 1000, 2000, 5000, 10000, 25000, 50000]
@@ -60,8 +62,8 @@ export default function SIPCalculatorPage({ onNavigate }) {
 
   const pieData = results
     ? [
-        { name: 'Invested', value: results.totalInvested },
-        { name: 'Returns', value: results.estimatedReturns },
+        { name: trLabel('Invested'), value: results.totalInvested },
+        { name: trLabel('Returns'), value: results.estimatedReturns },
       ]
     : []
 
@@ -84,10 +86,9 @@ export default function SIPCalculatorPage({ onNavigate }) {
     setShowSaved(false)
   }
 
-  const exportPDF = async () => {
-    if (!results) return
-    const { default: jsPDF } = await import('jspdf')
-    const { default: autoTable } = await import('jspdf-autotable')
+  const buildPdf = async () => {
+    const { jsPDF } = await import('jspdf')
+    const { autoTable } = await import('jspdf-autotable')
     const doc = new jsPDF()
 
     doc.setFontSize(18)
@@ -134,7 +135,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
       })
     }
 
-    doc.save('SIP-Calculation.pdf')
+    return { blob: doc.output('blob'), filename: 'SIP-Calculation.pdf' }
   }
 
   return (
@@ -148,32 +149,30 @@ export default function SIPCalculatorPage({ onNavigate }) {
           <ArrowLeft size={18} />
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold text-gradient-brand">SIP Calculator</h1>
-          <p className="text-xs text-gray-500">Systematic Investment Plan</p>
+          <h1 className="text-lg font-bold text-gradient-brand">{tr('ui.sip_calculator')}</h1>
+          <p className="text-xs text-gray-500">{tr('ui.systematic_investment_plan')}</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={handleSave}
             disabled={!results}
             className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] transition-colors disabled:opacity-40"
-            title="Save calculation"
+            title={tr('ui.save_calculation')}
           >
             <Save size={16} className="text-neon" />
-          </button>
-          <button
-            onClick={exportPDF}
-            disabled={!results}
-            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] transition-colors disabled:opacity-40"
-            title="Export PDF"
-          >
-            <Download size={16} className="text-amber-400" />
           </button>
         </div>
       </div>
 
+      {results && (
+        <div className="mb-4">
+          <ExportButtons build={buildPdf} title={tr('ui.sip_calculator')} />
+        </div>
+      )}
+
       {/* Monthly Investment */}
       <GlassCard className="mb-3">
-        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">Monthly Investment</p>
+        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr('ui.monthly_investment')}</p>
         <div className="flex items-baseline gap-1.5 mb-3">
           <span className="text-gray-500 text-base">₹</span>
           <input
@@ -198,7 +197,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
 
       {/* Annual Return */}
       <GlassCard className="mb-3">
-        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">Annual Return Rate</p>
+        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr('ui.annual_return_rate')}</p>
         <div className="flex items-baseline gap-1.5 mb-3">
           <input
             type="number"
@@ -225,7 +224,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
 
       {/* Investment Period */}
       <GlassCard className="mb-4">
-        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">Investment Period</p>
+        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr('ui.investment_period')}</p>
         <div className="flex items-start gap-4 mb-3">
           <div className="flex-1">
             <input
@@ -235,7 +234,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
               className="w-full bg-transparent text-2xl font-extrabold text-gradient-brand outline-none tabular-nums"
               min="0"
             />
-            <p className="text-[10px] text-gray-500 mt-0.5">Years</p>
+            <p className="text-[10px] text-gray-500 mt-0.5">{tr('ui.years')}</p>
           </div>
           <div className="w-px h-10 bg-glass-border mt-1" />
           <div className="flex-1">
@@ -247,7 +246,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
               min="0"
               max="11"
             />
-            <p className="text-[10px] text-gray-500 mt-0.5">Months</p>
+            <p className="text-[10px] text-gray-500 mt-0.5">{tr('ui.months')}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -268,19 +267,19 @@ export default function SIPCalculatorPage({ onNavigate }) {
           {/* Summary Cards */}
           <div className="grid grid-cols-3 gap-2 mb-4">
             <GlassCard className="!p-3">
-              <p className="text-[10px] text-gray-500 mb-1">Invested</p>
+              <p className="text-[10px] text-gray-500 mb-1">{tr('ui.invested')}</p>
               <p className="text-xs font-bold text-white tabular-nums leading-tight">
                 {formatCurrency(results.totalInvested)}
               </p>
             </GlassCard>
             <GlassCard className="!p-3">
-              <p className="text-[10px] text-gray-500 mb-1">Returns</p>
+              <p className="text-[10px] text-gray-500 mb-1">{tr('ui.returns')}</p>
               <p className="text-xs font-bold text-neon tabular-nums leading-tight">
                 {formatCurrency(results.estimatedReturns)}
               </p>
             </GlassCard>
             <GlassCard brand className="!p-3">
-              <p className="text-[10px] text-gray-500 mb-1">Maturity</p>
+              <p className="text-[10px] text-gray-500 mb-1">{tr('ui.maturity')}</p>
               <p className="text-xs font-bold text-gradient-brand tabular-nums leading-tight">
                 {formatCurrency(results.maturityValue)}
               </p>
@@ -289,7 +288,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
 
           {/* Pie Chart */}
           <GlassCard className="mb-4">
-            <p className="text-xs font-semibold text-gray-300 mb-3">Investment Breakdown</p>
+            <p className="text-xs font-semibold text-gray-300 mb-3">{tr('ui.investment_breakdown')}</p>
             <ResponsiveContainer width="100%" height={190}>
               <PieChart>
                 <Pie
@@ -325,7 +324,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
               onClick={() => setShowTable(!showTable)}
               className="flex items-center justify-between w-full"
             >
-              <p className="text-xs font-semibold text-gray-300">Year-wise Breakdown</p>
+              <p className="text-xs font-semibold text-gray-300">{tr('ui.year_wise_breakdown')}</p>
               {showTable ? <ChevronUp size={14} className="text-gray-500" /> : <ChevronDown size={14} className="text-gray-500" />}
             </button>
             {showTable && (
@@ -333,10 +332,10 @@ export default function SIPCalculatorPage({ onNavigate }) {
                 <table className="w-full text-[10px]">
                   <thead>
                     <tr className="text-gray-500 border-b border-glass-border">
-                      <th className="text-left pb-1.5 pr-2 font-medium">Yr</th>
-                      <th className="text-right pb-1.5 pr-2 font-medium">Invested</th>
-                      <th className="text-right pb-1.5 pr-2 font-medium">Value</th>
-                      <th className="text-right pb-1.5 font-medium">Profit</th>
+                      <th className="text-left pb-1.5 pr-2 font-medium">{tr('ui.yr')}</th>
+                      <th className="text-right pb-1.5 pr-2 font-medium">{tr('ui.invested')}</th>
+                      <th className="text-right pb-1.5 pr-2 font-medium">{tr('ui.value')}</th>
+                      <th className="text-right pb-1.5 font-medium">{tr('ui.profit')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-glass-border/40">
@@ -370,7 +369,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
             className="flex items-center justify-between w-full"
           >
             <p className="text-xs font-semibold text-gray-300">
-              Saved ({savedSIPs.length})
+              {tr('ui.saved')}{savedSIPs.length})
             </p>
             {showSaved ? <ChevronUp size={14} className="text-gray-500" /> : <ChevronDown size={14} className="text-gray-500" />}
           </button>
@@ -386,7 +385,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
                     onClick={() => handleLoad(s)}
                   >
                     <p className="text-xs font-medium text-gray-300">
-                      ₹{s.monthlyInvestment.toLocaleString('en-IN')}/mo · {s.annualReturn}% ·{' '}
+                      ₹{s.monthlyInvestment.toLocaleString('en-IN')}{tr('ui.mo')} {s.annualReturn}% ·{' '}
                       {s.years}Y{s.months > 0 ? `${s.months}M` : ''}
                     </p>
                     <p className="text-[10px] text-neon tabular-nums mt-0.5">

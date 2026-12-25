@@ -3,8 +3,9 @@ import {
   ArrowLeft, Shield, Download, Upload, Trash2, RefreshCw,
   XCircle, AlertTriangle, Clock, 
   FileText, Lock, RotateCcw, 
+  ChevronRight,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel, dateLocale } from '../i18n'
 import { useToast } from '../components/Toast'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
@@ -73,9 +74,9 @@ export default function RecoveryCenterPage({ onNavigate }) {
     setLoading('Creating backup...')
     try {
       await createManualBackup()
-      addToast('Backup created', 'success')
+      addToast(tr('ui.backup_created'), 'success')
       refresh()
-    } catch { addToast('Backup failed', 'error') }
+    } catch { addToast(tr('ui.backup_failed'), 'error') }
     setLoading(null)
   }, [addToast, refresh])
 
@@ -83,9 +84,9 @@ export default function RecoveryCenterPage({ onNavigate }) {
     setLoading('Creating emergency backup...')
     try {
       await createEmergencyBackup()
-      addToast('Emergency backup saved', 'success')
+      addToast(tr('ui.emergency_backup_saved'), 'success')
       refresh()
-    } catch { addToast('Emergency backup failed', 'error') }
+    } catch { addToast(tr('ui.emergency_backup_failed'), 'error') }
     setLoading(null)
   }, [addToast, refresh])
 
@@ -93,8 +94,8 @@ export default function RecoveryCenterPage({ onNavigate }) {
     setVerifyResult({ id, loading: true })
     const result = await verifyBackup(id)
     setVerifyResult({ id, ...result, loading: false })
-    if (result.valid) addToast('Backup verified', 'success')
-    else addToast('Backup corrupt', 'error')
+    if (result.valid) addToast(tr('ui.backup_verified'), 'success')
+    else addToast(tr('ui.backup_corrupt'), 'error')
   }, [addToast])
 
   const handleRestore = useCallback(() => {
@@ -102,10 +103,10 @@ export default function RecoveryCenterPage({ onNavigate }) {
     const modules = selectedModules.length > 0 ? selectedModules : undefined
     const result = restoreBackup(restoreTarget, modules)
     if (result.success) {
-      addToast(`Restored ${result.result.restored.length} modules`, 'success')
+      addToast(tr('ui.restored_n_modules', { n: result.result.restored.length }), 'success')
       refresh()
     } else {
-      addToast(result.error || 'Restore failed', 'error')
+      addToast(result.error || tr('ui.restore_failed'), 'error')
     }
     setRestoreTarget(null)
     setSelectedModules([])
@@ -114,24 +115,24 @@ export default function RecoveryCenterPage({ onNavigate }) {
   const handleRollback = useCallback(() => {
     const result = performRollback()
     if (result.success) {
-      addToast('Rolled back to previous state', 'success')
+      addToast(tr('ui.rolled_back_to_previous_state'), 'success')
       refresh()
     } else {
-      addToast(result.error || 'Rollback failed', 'error')
+      addToast(result.error || tr('ui.rollback_failed'), 'error')
     }
   }, [addToast, refresh])
 
   const handleDelete = useCallback(() => {
     if (!deleteTarget) return
     deleteBackup(deleteTarget)
-    addToast('Backup deleted', 'success')
+    addToast(tr('ui.backup_deleted'), 'success')
     setDeleteTarget(null)
     refresh()
   }, [deleteTarget, addToast, refresh])
 
   const handleClearAll = useCallback(() => {
     clearAllBackups()
-    addToast('All backups cleared', 'success')
+    addToast(tr('ui.all_backups_cleared'), 'success')
     refresh()
   }, [addToast, refresh])
 
@@ -139,10 +140,10 @@ export default function RecoveryCenterPage({ onNavigate }) {
     if (!snapshotRestoreTarget) return
     const result = restoreAutoSnapshot(snapshotRestoreTarget)
     if (result.success) {
-      addToast('Snapshot restored', 'success')
+      addToast(tr('ui.snapshot_restored'), 'success')
       refresh()
     } else {
-      addToast(result.error || 'Snapshot restore failed', 'error')
+      addToast(result.error || tr('ui.snapshot_restore_failed'), 'error')
     }
     setSnapshotRestoreTarget(null)
   }, [snapshotRestoreTarget, addToast, refresh])
@@ -160,6 +161,10 @@ export default function RecoveryCenterPage({ onNavigate }) {
           <p className="text-xs text-gray-500">{t('backup.protect_data')}</p>
         </div>
       </div>
+
+      <button onClick={() => onNavigate?.('health-center')} className="w-full min-h-[44px] mb-3 px-4 rounded-xl bg-white/[0.05] flex items-center justify-between text-sm">
+        {t('dashboard.backup_health')} <ChevronRight size={16} className="text-gray-500" />
+      </button>
 
       <div className="flex gap-2 mb-3">
         <button
@@ -195,7 +200,7 @@ export default function RecoveryCenterPage({ onNavigate }) {
               activeTab === i ? 'bg-neon/10 text-neon' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
-            {label}
+            {trLabel(label)}
           </button>
         ))}
       </div>
@@ -223,7 +228,7 @@ export default function RecoveryCenterPage({ onNavigate }) {
                           {b.encrypted && <Lock size={10} className="text-green-400" />}
                         </div>
                         <p className="text-[10px] text-gray-500">
-                          {date.toLocaleDateString()} {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {date.toLocaleDateString(dateLocale())} {date.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
                            {' · '}{daysAgo === 0 ? t('time.today') : t('time.days_ago', { count: daysAgo })}
                         </p>
                         <p className="text-[10px] text-gray-600">
@@ -281,9 +286,9 @@ export default function RecoveryCenterPage({ onNavigate }) {
                         <Clock size={14} className="text-amber-400" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-white">{s.label}</p>
+                        <p className="text-xs font-semibold text-white">{trLabel(s.label)}</p>
                         <p className="text-[10px] text-gray-500">
-                          {date.toLocaleDateString()} {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {date.toLocaleDateString(dateLocale())} {date.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}
                         </p>
                         <p className="text-[10px] text-gray-600">
                           {s.data ? t('backup.storage_keys_count', { count: Object.keys(s.data).length }) : t('common.no_data')}
@@ -321,7 +326,7 @@ export default function RecoveryCenterPage({ onNavigate }) {
               </p>
               <p className="text-lg font-bold text-white">{health.grade}</p>
               <p className="text-[10px] text-gray-500">{t('backup.health_score')}</p>
-              <p className="text-xs text-gray-400 mt-1">{health.message}</p>
+              <p className="text-xs text-gray-400 mt-1">{trLabel(health.message)}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -333,28 +338,28 @@ export default function RecoveryCenterPage({ onNavigate }) {
                 <p className={`text-lg font-bold ${health.daysSince <= 7 ? 'text-green-400' : health.daysSince <= 30 ? 'text-yellow-400' : 'text-red-400'}`}>
                   {health.daysSince !== null ? `${health.daysSince}d` : '-'}
                 </p>
-                <p className="text-[10px] text-gray-500">Since Last</p>
+                <p className="text-[10px] text-gray-500">{tr('ui.since_last')}</p>
               </div>
               <div className="bg-white/[0.04] rounded-lg p-2 text-center">
                 <p className="text-lg font-bold text-white">{stats.totalSize > 0 ? `${(stats.totalSize / 1024).toFixed(0)}KB` : '-'}</p>
-                <p className="text-[10px] text-gray-500">Total Size</p>
+                <p className="text-[10px] text-gray-500">{tr('ui.total_size')}</p>
               </div>
               <div className="bg-white/[0.04] rounded-lg p-2 text-center">
                 <p className={`text-lg font-bold ${health.status === 'excellent' || health.status === 'good' ? 'text-neon' : 'text-yellow-400'}`}>
-                  {health.status === 'excellent' || health.status === 'good' ? 'Ready' : 'Review'}
+                  {health.status === 'excellent' || health.status === 'good' ? tr('ui.ready') : tr('ui.review')}
                 </p>
-                <p className="text-[10px] text-gray-500">Readiness</p>
+                <p className="text-[10px] text-gray-500">{tr('ui.readiness')}</p>
               </div>
             </div>
           </GlassCard>
 
           <GlassCard className="!p-3">
-            <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">Recommendations</p>
-            {health.backupCount === 0 && <p className="text-xs text-red-400">Create your first backup immediately</p>}
-            {health.backupCount > 0 && health.daysSince > 7 && <p className="text-xs text-yellow-400">Backup is {health.daysSince} days old — create a fresh one</p>}
-            {health.backupCount < 3 && <p className="text-xs text-yellow-400">Aim for at least 3 backup generations</p>}
-            {health.backupCount >= 10 && <p className="text-xs text-green-400">Maximum backup generations reached</p>}
-            {health.status === 'excellent' && <p className="text-xs text-green-400">All backup systems operational</p>}
+            <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{tr('ui.recommendations')}</p>
+            {health.backupCount === 0 && <p className="text-xs text-red-400">{tr('ui.create_your_first_backup_immediately')}</p>}
+            {health.backupCount > 0 && health.daysSince > 7 && <p className="text-xs text-yellow-400">{tr('ui.backup_is')} {health.daysSince} {tr('ui.days_old_create_a_fresh_one')}</p>}
+            {health.backupCount < 3 && <p className="text-xs text-yellow-400">{tr('ui.aim_for_at_least_3_backup_generations')}</p>}
+            {health.backupCount >= 10 && <p className="text-xs text-green-400">{tr('ui.maximum_backup_generations_reached')}</p>}
+            {health.status === 'excellent' && <p className="text-xs text-green-400">{tr('ui.all_backup_systems_operational')}</p>}
           </GlassCard>
         </div>
       )}
@@ -363,12 +368,12 @@ export default function RecoveryCenterPage({ onNavigate }) {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
           <div className="w-full max-w-lg bg-matte rounded-t-2xl sm:rounded-2xl p-4 max-h-[90vh] overflow-y-auto animate-slide-up">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-white">Select Modules to Restore</h2>
+              <h2 className="text-base font-bold text-white">{tr('ui.select_modules_to_restore')}</h2>
               <button onClick={() => { setShowModuleSelect(false); setRestoreTarget(null) }} className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors">
                 <XCircle size={18} className="text-gray-400" />
               </button>
             </div>
-            <p className="text-xs text-gray-500 mb-3">Choose which data modules to restore. Leave all unchecked for full restore.</p>
+            <p className="text-xs text-gray-500 mb-3">{tr('ui.choose_which_data_modules_to_restore_leave_all_unchecked_for')}</p>
             <div className="space-y-1.5 mb-4">
               {MODULES.map((m) => (
                 <label key={m.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/[0.04] cursor-pointer">
@@ -382,7 +387,7 @@ export default function RecoveryCenterPage({ onNavigate }) {
                     }}
                     className="accent-neon"
                   />
-                  <span className="text-xs text-gray-300">{m.label}</span>
+                  <span className="text-xs text-gray-300">{trLabel(m.label)}</span>
                 </label>
               ))}
             </div>
@@ -390,7 +395,7 @@ export default function RecoveryCenterPage({ onNavigate }) {
               onClick={handleRestore}
               className="w-full py-2.5 rounded-xl bg-neon text-matte font-bold text-sm hover:brightness-110 transition-all"
             >
-              {selectedModules.length > 0 ? `Restore ${selectedModules.length} Modules` : 'Full Restore'}
+              {selectedModules.length > 0 ? tr('ui.restore_n_modules', { n: selectedModules.length }) : tr('ui.full_restore')}
             </button>
           </div>
         </div>
@@ -399,9 +404,9 @@ export default function RecoveryCenterPage({ onNavigate }) {
       {deleteTarget && (
         <ConfirmationModal
           open={!!deleteTarget}
-          title="Delete Backup"
-          description="Delete this backup permanently?"
-          confirmLabel="Delete"
+          title={tr('ui.delete_backup')}
+          description={tr('ui.delete_this_backup_permanently')}
+          confirmLabel={tr('ui.delete')}
           danger
           onConfirm={handleDelete}
           onClose={() => setDeleteTarget(null)}
@@ -411,9 +416,9 @@ export default function RecoveryCenterPage({ onNavigate }) {
       {snapshotRestoreTarget && (
         <ConfirmationModal
           open={!!snapshotRestoreTarget}
-          title="Restore Snapshot"
-          description="Restore data from this snapshot? Current data will be overwritten."
-          confirmLabel="Restore"
+          title={tr('ui.restore_snapshot')}
+          description={tr('ui.restore_data_from_this_snapshot_current_data_will_be_overwri')}
+          confirmLabel={tr('ui.restore')}
           onConfirm={handleSnapshotRestore}
           onClose={() => setSnapshotRestoreTarget(null)}
         />

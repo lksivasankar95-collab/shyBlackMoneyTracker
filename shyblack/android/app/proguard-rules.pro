@@ -34,6 +34,8 @@
 
 # ── App-level DownloadStorage plugin (MediaStore Downloads) ──
 -keep class com.shyblack.finance.DownloadStoragePlugin { *; }
+-keep class com.shyblack.finance.AutoEntryPlugin { *; }
+-keep class com.shyblack.finance.PaymentNotificationService { *; }
 
 # ── Capacitor Filesystem Plugin ──
 -keep class com.capacitorjs.plugins.filesystem.** { *; }

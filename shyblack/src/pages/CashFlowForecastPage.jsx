@@ -3,7 +3,7 @@ import {
   TrendingUp, AlertTriangle, Settings,
   BarChart3, 
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency } from '../utils/helpers'
 import {
@@ -187,9 +187,9 @@ export default function CashFlowForecastPage() {
                 <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   flag.severity === 'critical' ? 'bg-red-400' : 'bg-orange-400'
                 }`} />
-                <span className="text-gray-400">{flag.month}:</span>
+                <span className="text-gray-400">{trLabel(flag.month)}:</span>
                 <span className={`${flag.severity === 'critical' ? 'text-red-400' : 'text-orange-400'}`}>
-                  {flag.message}
+                  {trLabel(flag.message)}
                 </span>
               </div>
             ))}
@@ -240,7 +240,7 @@ export default function CashFlowForecastPage() {
         {forecast.months.map((m, i) => (
           <GlassCard key={i}>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold">{m.month}</p>
+              <p className="text-xs font-bold">{trLabel(m.month)}</p>
               <div className={`text-[10px] font-medium tabular-nums ${
                 m.netCashflow >= 0 ? 'text-emerald-400' : 'text-red-400'
               }`}>

@@ -1,5 +1,5 @@
 import { Target, FileText, History, Calendar, Landmark } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 
 export default function QuickActions({ onNavigate, compact }) {
   const { t } = useTranslation()
@@ -21,12 +21,12 @@ export default function QuickActions({ onNavigate, compact }) {
             key={action.id}
             onClick={() => onNavigate(action.id)}
             className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl glass hover:border-neon/20 hover:shadow-brand-sm active:scale-95 transition-all duration-200 group min-h-[64px]"
-            aria-label={`Open ${action.label}`}
+            aria-label={trLabel(action.label)}
           >
             <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-matte-200 group-hover:bg-neon/10 transition-colors duration-200">
               <Icon size={18} className="text-gray-400 group-hover:text-neon transition-colors duration-200" />
             </div>
-            <span className="text-[10px] font-medium text-gray-500 group-hover:text-gray-300 transition-colors duration-200">{action.label}</span>
+            <span className="text-[10px] font-medium text-gray-500 group-hover:text-gray-300 transition-colors duration-200">{trLabel(action.label)}</span>
           </button>
         )
       })}

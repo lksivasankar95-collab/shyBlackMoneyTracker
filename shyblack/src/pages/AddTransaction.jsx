@@ -13,7 +13,7 @@ import { attachSplits, validateSplits, hasSplits } from '../utils/splitUtils'
 import CategoryIcon from '../components/CategoryIcon'
 import ConfirmationModal from '../components/ConfirmationModal'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { toDateStr, parseDateStr } from '../utils/dates'
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000, 25000]
@@ -422,9 +422,9 @@ export default function AddTransaction({ onNavigate, navParams }) {
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-glass-border text-[10px] font-medium text-gray-400 hover:text-white hover:border-gray-500 transition-all"
               >
-                <span>{tmpl.label}</span>
+                <span>{trLabel(tmpl.label)}</span>
                 {tmpl.paymentMethod && (
-                  <span className="text-gray-600">· {PAYMENT_METHODS.find((m) => m.id === tmpl.paymentMethod)?.label || tmpl.paymentMethod}</span>
+                  <span className="text-gray-600">· {trLabel(PAYMENT_METHODS.find((m) => m.id === tmpl.paymentMethod)?.label) || tmpl.paymentMethod}</span>
                 )}
               </button>
             ))}
@@ -485,7 +485,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
                 className="px-2.5 py-1.5 rounded-lg text-[10px] font-medium border border-glass-border bg-matte-100 text-gray-400 focus:outline-none focus:border-neon/40"
-                aria-label="Currency"
+                aria-label={tr('ui.currency')}
               >
                 <option value="">{baseCurrencyCode} ({t('csv_import.base')})</option>
                 {CURRENCIES.filter((c) => c.code !== baseCurrencyCode).map((c) => (
@@ -519,7 +519,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
                 }`}
               >
                 <CategoryIcon icon={cat.icon} size={20} />
-                <span className="text-[10px] font-medium text-center leading-tight">{cat.label}</span>
+                <span className="text-[10px] font-medium text-center leading-tight">{trLabel(cat.label)}</span>
               </button>
             ))}
           </div>
@@ -546,11 +546,11 @@ export default function AddTransaction({ onNavigate, navParams }) {
                         value={line.category}
                         onChange={(e) => updateSplitLine(idx, { category: e.target.value })}
                         className="input-field flex-1 py-2 text-xs"
-                        aria-label={`Split category ${idx + 1}`}
+                        aria-label={tr('ui.split_category_n', { n: idx + 1 })}
                       >
                         <option value="">{t('transactions.split_select')}</option>
                         {categories.map((c) => (
-                          <option key={c.id} value={c.id}>{c.label}</option>
+                          <option key={c.id} value={c.id}>{trLabel(c.label)}</option>
                         ))}
                       </select>
                       <input
@@ -562,7 +562,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
                         onChange={(e) => updateSplitLine(idx, { amount: e.target.value })}
                         placeholder="0.00"
                         className="input-field w-24 py-2 text-xs tabular-nums text-right"
-                        aria-label={`Split amount ${idx + 1}`}
+                        aria-label={tr('ui.split_amount_n', { n: idx + 1 })}
                       />
                       <button
                         type="button"
@@ -585,7 +585,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
                       {t('transactions.split_add')}
                     </button>
                     <span className={`text-[10px] tabular-nums ${splitStatus.ok ? 'text-teal-400' : 'text-amber-400'}`}>
-                      {splitStatus.label}
+                      {trLabel(splitStatus.label)}
                     </span>
                   </div>
                 </div>
@@ -715,7 +715,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
                       }`}
                     >
                       <PIcon size={16} />
-                      <span className="text-[9px] font-medium leading-tight text-center">{pm.label}</span>
+                      <span className="text-[9px] font-medium leading-tight text-center">{trLabel(pm.label)}</span>
                     </button>
                   )
                 })}

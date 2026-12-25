@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import {
-  ShieldCheck, ArrowLeft, Download, RefreshCw,
+  ShieldCheck, ArrowLeft, RefreshCw,
   AlertTriangle, CheckCircle2, XCircle, Activity, Database,
   Clock, ChevronRight,
 } from 'lucide-react'
@@ -9,7 +9,10 @@ import GlassCard from '../components/GlassCard'
 import { getBackupGenerations, getBackupHealthScore, deleteBackup } from '../utils/backup'
 import { getBackupHealth, getBackupStats } from '../utils/backupHealth'
 import { validateAllModules } from '../utils/dataValidator'
-import { exportBackup } from '../utils/backup'
+import { buildBackupFile } from '../utils/backup'
+import { recordBackupEvent } from '../utils/backupHealth'
+import ExportButtons from '../components/ExportButtons'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatBackupFileSize } from '../utils/backupMetadata'
 
 function ago(ts) {
@@ -24,10 +27,10 @@ function ago(ts) {
 }
 
 export default function HealthCenterPage({ onNavigate }) {
+  const { t } = useTranslation()
   const { addToast } = useToast()
   const [backups, setBackups] = useState(() => getBackupGenerations())
   const [validation, setValidation] = useState(() => validateAllModules())
-  const [exporting, setExporting] = useState(false)
 
   const health = useMemo(() => getBackupHealth(), [])
   const stats = useMemo(() => getBackupStats(), [])
@@ -38,30 +41,10 @@ export default function HealthCenterPage({ onNavigate }) {
     setValidation(validateAllModules())
   }, [])
 
-  const handleExport = useCallback(async () => {
-    setExporting(true)
-    try {
-      const result = await exportBackup()
-      if (result.success) {
-        if (result.shared) {
-          addToast('Backup exported and shared', 'success')
-        } else {
-          const reason = result.shareError ? `: ${result.shareError}` : ''
-          addToast(`Backup saved to device (share unavailable${reason})`, 'warning')
-        }
-      } else {
-        addToast(result.error || 'Export failed', 'error')
-      }
-    } catch (err) {
-      addToast(err.message || 'Export error', 'error')
-    }
-    setExporting(false)
-  }, [addToast])
-
   const handleDeleteBackup = useCallback((id) => {
     deleteBackup(id)
     setBackups(getBackupGenerations())
-    addToast('Backup deleted', 'info')
+    addToast(tr('ui.backup_deleted'), 'info')
   }, [addToast])
 
   const scoreColor = score.status === 'excellent' || score.status === 'good' ? 'text-neon' : 'text-amber-400'
@@ -73,11 +56,11 @@ export default function HealthCenterPage({ onNavigate }) {
         <button
           onClick={() => onNavigate('dashboard')}
           className="w-8 h-8 rounded-lg bg-matte-200 flex items-center justify-center hover:bg-neon/10 transition-colors"
-          aria-label="Back"
+          aria-label={tr('ui.back')}
         >
           <ArrowLeft size={16} className="text-gray-400" />
         </button>
-        <h1 className="text-xl font-bold">Backup Health Center</h1>
+        <h1 className="text-xl font-bold">{tr('ui.backup_health_center')}</h1>
       </div>
 
       <div className="flex items-center gap-3 p-4 rounded-2xl mb-4 border" style={{ borderColor: health.status === 'good' ? 'rgba(0,255,136,0.2)' : 'rgba(251,191,36,0.2)', backgroundColor: health.status === 'good' ? 'rgba(0,255,136,0.05)' : 'rgba(251,191,36,0.05)' }}>
@@ -87,10 +70,10 @@ export default function HealthCenterPage({ onNavigate }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className={`text-lg font-extrabold ${scoreColor}`}>{score.grade}</span>
-            <span className="text-xs text-gray-400">{score.message}</span>
+            <span className="text-xs text-gray-400">{trLabel(score.message)}</span>
           </div>
           <p className="text-[11px] text-gray-500 mt-0.5">
-            {health.status === 'good' ? '✓ ' : ''}{health.message}
+            {health.status === 'good' ? '✓ ' : ''}{trLabel(health.message)}
           </p>
         </div>
         <div className="text-right">
@@ -103,38 +86,38 @@ export default function HealthCenterPage({ onNavigate }) {
         <GlassCard className="!p-3">
           <Database size={14} className="text-neon mb-1" />
           <p className="text-lg font-bold text-white tabular-nums">{stats.totalExports + stats.totalEncryptedExports}</p>
-          <p className="text-[10px] text-gray-500">Total Backups</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.total_backups')}</p>
         </GlassCard>
         <GlassCard className="!p-3">
           <Activity size={14} className="text-neon mb-1" />
           <p className="text-lg font-bold text-white tabular-nums">{backups.length}</p>
-          <p className="text-[10px] text-gray-500">Generations</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.generations')}</p>
         </GlassCard>
         <GlassCard className="!p-3">
           <Clock size={14} className="text-neon mb-1" />
           <p className="text-lg font-bold text-white tabular-nums">{score.daysSince !== null ? score.daysSince : '—'}</p>
-          <p className="text-[10px] text-gray-500">Days Since</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.days_since')}</p>
         </GlassCard>
         <GlassCard className="!p-3">
           <ArrowLeft size={14} className="text-neon mb-1" />
           <p className="text-lg font-bold text-white tabular-nums">{stats.totalRestores}</p>
-          <p className="text-[10px] text-gray-500">Restores</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.restores')}</p>
         </GlassCard>
       </div>
 
       <GlassCard className="mb-4">
         <div className="flex items-center gap-2 mb-3">
           <ShieldCheck size={14} className="text-neon" />
-          <h2 className="text-xs font-semibold">Data Validation</h2>
+          <h2 className="text-xs font-semibold">{tr('ui.data_validation')}</h2>
         </div>
         <div className="flex items-center gap-3 mb-3">
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium ${validation.valid ? 'bg-neon/10 text-neon' : 'bg-red-500/10 text-red-400'}`}>
             {validation.valid ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
-            {validation.valid ? 'All modules valid' : `${validation.errors} errors`}
+            {validation.valid ? tr('ui.all_modules_valid') : tr('ui.n_errors', { n: validation.errors })}
           </div>
           {validation.warnings > 0 && (
             <span className="text-[10px] text-amber-400 flex items-center gap-1">
-              <AlertTriangle size={10} /> {validation.warnings} warnings
+              <AlertTriangle size={10} /> {validation.warnings} {tr('ui.warnings')}
             </span>
           )}
         </div>
@@ -149,44 +132,37 @@ export default function HealthCenterPage({ onNavigate }) {
                 ) : (
                   <CheckCircle2 size={10} className="text-gray-600 mt-0.5 shrink-0" />
                 )}
-                <span className="text-[10px] text-gray-400">{issue.message}</span>
+                <span className="text-[10px] text-gray-400">{trLabel(issue.message)}</span>
               </div>
             ))}
           </div>
         )}
         <button onClick={refresh} className="mt-2 text-[10px] text-neon/70 hover:text-neon flex items-center gap-1">
-          <RefreshCw size={10} /> Re-validate
+          <RefreshCw size={10} /> {tr('ui.re_validate')}
         </button>
       </GlassCard>
 
-      <div className="flex gap-2 mb-4">
-        <button
-          onClick={handleExport}
-          disabled={exporting}
-          className="btn-primary flex-1 text-xs flex items-center justify-center gap-2"
-        >
-          <Download size={14} />
-          {exporting ? 'Exporting...' : 'Export Backup'}
-        </button>
+      <div className="space-y-2 mb-4">
+        <ExportButtons build={buildBackupFile} title={t('settings.export_backup')} onDone={() => { recordBackupEvent('export', true); refresh() }} />
         <button
           onClick={() => onNavigate('recovery-center')}
-          className="btn-secondary flex-1 text-xs flex items-center justify-center gap-2"
+          className="btn-secondary w-full text-xs flex items-center justify-center gap-2"
         >
           <Activity size={14} />
-          Recovery Center
+          {tr('ui.recovery_center')}
         </button>
       </div>
 
       <h2 className="text-xs font-semibold text-gray-300 mb-2.5 flex items-center gap-1.5">
         <Clock size={12} className="text-neon" />
-        Backup Generations ({backups.length})
+        {tr('ui.backup_generations')}{backups.length})
       </h2>
 
       {backups.length === 0 ? (
         <GlassCard className="!p-6 text-center">
           <Database size={20} className="text-gray-600 mx-auto mb-2" />
-          <p className="text-xs text-gray-500">No backup generations yet</p>
-          <p className="text-[10px] text-gray-600 mt-1">Backups created via Settings or Recovery Center appear here</p>
+          <p className="text-xs text-gray-500">{tr('ui.no_backup_generations_yet')}</p>
+          <p className="text-[10px] text-gray-600 mt-1">{tr('ui.backups_created_via_settings_or_recovery_center_appear_here')}</p>
         </GlassCard>
       ) : (
         <div className="space-y-2">
@@ -197,8 +173,8 @@ export default function HealthCenterPage({ onNavigate }) {
                   <div className={`w-2 h-2 rounded-full shrink-0 ${b.encrypted ? 'bg-purple-400' : 'bg-neon'}`} />
                   <div className="min-w-0">
                     <p className="text-xs font-medium truncate">
-                      {b.type === 'manual' ? 'Manual' : b.type === 'emergency' ? 'Emergency' : b.type === 'scheduled' ? 'Scheduled' : b.type || 'Backup'}
-                      {b.encrypted ? ' (Encrypted)' : ''}
+                      {b.type === 'manual' ? tr('ui.manual') : b.type === 'emergency' ? tr('ui.emergency') : b.type === 'scheduled' ? tr('ui.scheduled') : b.type || tr('ui.backup')}
+                      {b.encrypted ? tr('ui.encrypted') : ''}
                     </p>
                     <p className="text-[10px] text-gray-500">{ago(b.createdAt)} · {formatBackupFileSize(b.size || 0)}</p>
                   </div>
@@ -207,7 +183,7 @@ export default function HealthCenterPage({ onNavigate }) {
                   onClick={() => handleDeleteBackup(b.id)}
                   className="text-[10px] text-red-400/60 hover:text-red-400 px-2 py-1 rounded-lg hover:bg-red-500/10 transition-colors shrink-0"
                 >
-                  Delete
+                  {tr('ui.delete')}
                 </button>
               </div>
             </GlassCard>
@@ -222,8 +198,8 @@ export default function HealthCenterPage({ onNavigate }) {
         >
           <Database size={16} className="text-gray-400" />
           <div className="flex-1 text-left">
-            <p className="text-xs font-medium">Backup Settings</p>
-            <p className="text-[10px] text-gray-500">Export, import, encrypted backup</p>
+            <p className="text-xs font-medium">{tr('ui.backup_settings')}</p>
+            <p className="text-[10px] text-gray-500">{tr('ui.export_import_encrypted_backup')}</p>
           </div>
           <ChevronRight size={14} className="text-gray-500" />
         </button>

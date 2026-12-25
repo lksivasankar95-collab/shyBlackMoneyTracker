@@ -6,7 +6,7 @@ import {
   Receipt, Wallet, Activity, Sparkles,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { DEBT_TYPES, DEBT_STATUS } from '../utils/debts'
 import { EMI_STATUS, getEmiDueDate } from '../utils/emi'
@@ -510,7 +510,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
               onClick={() => jumpToMonth(month)}
               className="text-sm font-bold hover:text-neon transition-colors px-1"
             >
-              {MONTHS[month]} {year}
+              {trLabel(MONTHS[month])} {year}
             </button>
           </div>
           <button
@@ -531,7 +531,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
             aria-label={t('calendar.select_month')}
           >
             {MONTHS_FULL.map((name, i) => (
-              <option key={name} value={i}>{name}</option>
+              <option key={name} value={i}>{trLabel(name)}</option>
             ))}
           </select>
           <select
@@ -549,8 +549,8 @@ export default function FinancialCalendarPage({ onNavigate }) {
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-1 mb-1">
           {DAYS.map((d) => (
-            <div key={d} className="text-[10px] text-center font-medium text-gray-600 py-1">
-              {d[0]}
+            <div key={trLabel(d)} className="text-[10px] text-center font-medium text-gray-600 py-1">
+              {trLabel(d)}
             </div>
           ))}
         </div>
@@ -578,7 +578,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
                         ? 'hover:bg-white/[0.06] text-gray-300'
                         : 'text-gray-700'
                 }`}
-                aria-label={`${MONTHS_FULL[month]} ${day}`}
+                aria-label={`${trLabel(MONTHS_FULL[month])} ${day}`}
               >
                 <span className={!visible && !tHighlight ? 'opacity-30' : ''}>{day}</span>
                 {visible && renderDayIndicators(day)}
@@ -621,7 +621,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
             <div className="flex items-center gap-2">
               <CalendarDays size={14} className="text-neon" />
               <h2 className="text-sm font-bold">
-                {DAYS[selectedDayDate.getDay()]}, {selectedDay} {MONTHS[month]} {year}
+                {trLabel(DAYS[selectedDayDate.getDay()])}, {selectedDay} {trLabel(MONTHS[month])} {year}
               </h2>
             </div>
             <button
@@ -719,7 +719,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[11px] font-medium truncate">
-                          {tx.note || tx.category}
+                          {tx.note || trLabel(tx.category)}
                         </p>
                         {tx.person?.name && (
                           <p className="text-[9px] text-gray-600">{tx.person.name}</p>
@@ -786,7 +786,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
                   {formatCurrency(highlights.highestExpense.amount)}
                 </p>
                 <p className="text-[9px] text-gray-600 mt-0.5">
-                  {highlights.highestExpense.date?.slice(-2)} {MONTHS[month]}
+                  {highlights.highestExpense.date?.slice(-2)} {trLabel(MONTHS[month])}
                 </p>
               </div>
             )}
@@ -797,7 +797,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
                   {formatCurrency(highlights.highestIncome.amount)}
                 </p>
                 <p className="text-[9px] text-gray-600 mt-0.5">
-                  {highlights.highestIncome.date?.slice(-2)} {MONTHS[month]}
+                  {highlights.highestIncome.date?.slice(-2)} {trLabel(MONTHS[month])}
                 </p>
               </div>
             )}
@@ -837,7 +837,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
                 const maxVal = Math.max(t.incomePct, t.expensePct, 5)
                 return (
                   <div key={t.label} className="flex items-center gap-2">
-                    <span className="text-[9px] text-gray-600 w-12 shrink-0 text-right">{t.label}</span>
+                    <span className="text-[9px] text-gray-600 w-12 shrink-0 text-right">{trLabel(t.label)}</span>
                     <div className="flex-1 flex flex-col gap-px">
                       <div className="flex items-center gap-1">
                         <div className="flex-1 h-1.5 rounded-full bg-matte-200 overflow-hidden">

@@ -5,7 +5,7 @@ import {
   Receipt, Repeat, Target, Landmark,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { ALL_CATEGORIES } from '../utils/constants'
 import { getArchivedTransactions, getArchiveStats } from '../utils/archiveEngine'
@@ -302,18 +302,18 @@ export default function SearchPage({ _onNavigate }) {
                 className="w-full bg-matte-200 rounded-lg px-2 py-1.5 text-xs border border-white/[0.06] focus:border-blue-400/30 focus:outline-none">
                 <option value="">{t('search.all')}</option>
                 {ALL_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>{c.label}</option>
+                  <option key={c.id} value={c.id}>{trLabel(c.label)}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="text-[9px] text-gray-600 block mb-0.5">Person</label>
-              <input type="text" placeholder="Filter by person" value={filters.person} onChange={(e) => setFilters({ ...filters, person: e.target.value })}
+              <label className="text-[9px] text-gray-600 block mb-0.5">{tr('ui.person')}</label>
+              <input type="text" placeholder={tr('ui.filter_by_person')} value={filters.person} onChange={(e) => setFilters({ ...filters, person: e.target.value })}
                 className="w-full bg-matte-200 rounded-lg px-2 py-1.5 text-xs border border-white/[0.06] focus:border-blue-400/30 focus:outline-none" />
             </div>
             <div>
-              <label className="text-[9px] text-gray-600 block mb-0.5">Account</label>
-              <input type="text" placeholder="Filter by account" value={filters.account} onChange={(e) => setFilters({ ...filters, account: e.target.value })}
+              <label className="text-[9px] text-gray-600 block mb-0.5">{tr('ui.account')}</label>
+              <input type="text" placeholder={tr('ui.filter_by_account')} value={filters.account} onChange={(e) => setFilters({ ...filters, account: e.target.value })}
                 className="w-full bg-matte-200 rounded-lg px-2 py-1.5 text-xs border border-white/[0.06] focus:border-blue-400/30 focus:outline-none" />
             </div>
             <div>
@@ -328,7 +328,7 @@ export default function SearchPage({ _onNavigate }) {
             </div>
           </div>
           <div className="mt-2">
-            <label className="text-[9px] text-gray-600 block mb-1">Tags</label>
+            <label className="text-[9px] text-gray-600 block mb-1">{tr('ui.tags')}</label>
             <div className="flex flex-wrap gap-1.5">
               {getTags().map((tag) => {
                 const selected = filters.tags.includes(tag.name)
@@ -344,17 +344,17 @@ export default function SearchPage({ _onNavigate }) {
                   </button>
                 )
               })}
-              {getTags().length === 0 && <span className="text-[10px] text-gray-600">No tags found</span>}
+              {getTags().length === 0 && <span className="text-[10px] text-gray-600">{tr('ui.no_tags_found')}</span>}
             </div>
           </div>
           <div className="mt-2 pt-2 border-t border-white/[0.06]">
-            <label className="text-[9px] text-gray-600 block mb-1">Sort by</label>
+            <label className="text-[9px] text-gray-600 block mb-1">{tr('ui.sort_by')}</label>
             <select value={filters.sortBy} onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
               className="w-full bg-matte-200 rounded-lg px-2 py-1.5 text-xs border border-white/[0.06] focus:border-blue-400/30 focus:outline-none">
-              <option value="date-desc">Date (newest)</option>
-              <option value="date-asc">Date (oldest)</option>
-              <option value="amount-desc">Amount (highest)</option>
-              <option value="amount-asc">Amount (lowest)</option>
+              <option value="date-desc">{tr('ui.date_newest')}</option>
+              <option value="date-asc">{tr('ui.date_oldest')}</option>
+              <option value="amount-desc">{tr('ui.amount_highest')}</option>
+              <option value="amount-asc">{tr('ui.amount_lowest')}</option>
             </select>
           </div>
         </GlassCard>
@@ -396,7 +396,7 @@ export default function SearchPage({ _onNavigate }) {
                       {t.type === 'income' ? <TrendingUp size={14} className="text-emerald-400" /> : <TrendingDown size={14} className="text-red-400" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium truncate">{t.note || ALL_CATEGORIES.find((c) => c.id === t.category)?.label || t.category}</p>
+                      <p className="text-xs font-medium truncate">{t.note || trLabel(ALL_CATEGORIES.find((c) => c.id === t.category)?.label) || t.category}</p>
                       <p className="text-[10px] text-gray-500">{formatDate(t.date)}</p>
                     </div>
                     <p className={`text-xs font-semibold tabular-nums ${t.type === 'income' ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -419,7 +419,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{d.personName}</p>
-                      <p className="text-[10px] text-gray-500">{d.note || d.type}</p>
+                      <p className="text-[10px] text-gray-500">{d.note || trLabel(d.type)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-semibold tabular-nums">{formatCurrency(d.remainingAmount)}</p>
@@ -442,7 +442,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{g.name}</p>
-                      <p className="text-[10px] text-gray-500">{g.category || t('search.defaultGoal')}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(g.category) || t('search.defaultGoal')}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-semibold tabular-nums">{formatCurrency(g.saved || 0)}</p>
@@ -485,7 +485,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{b.name}</p>
-                      <p className="text-[10px] text-gray-500">{b.category}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(b.category)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-semibold tabular-nums">{formatCurrency(b.spent)}</p>
@@ -528,7 +528,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{r.merchant || r.title}</p>
-                      <p className="text-[10px] text-gray-500">{r.category}{r.date ? ` · ${formatDate(r.date)}` : ''}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(r.category)}{r.date ? ` · ${formatDate(r.date)}` : ''}</p>
                     </div>
                     <p className="text-xs font-semibold tabular-nums">{formatCurrency(r.amount || 0)}</p>
                   </div>
@@ -547,8 +547,8 @@ export default function SearchPage({ _onNavigate }) {
                       <Repeat size={14} className="text-indigo-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium truncate">{r.note || r.category}</p>
-                      <p className="text-[10px] text-gray-500">{r.category} · {r.frequency || ''}</p>
+                      <p className="text-xs font-medium truncate">{r.note || trLabel(r.category)}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(r.category)} · {trLabel(r.frequency || '')}</p>
                     </div>
                     <p className="text-xs font-semibold tabular-nums">{formatCurrency(r.amount || 0)}</p>
                   </div>
@@ -588,7 +588,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{d.title}</p>
-                      <p className="text-[10px] text-gray-500">{d.category || t('search.defaultDocument')} · {d.type || t('search.defaultFile')}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(d.category) || t('search.defaultDocument')} · {d.type || t('search.defaultFile')}</p>
                     </div>
                     <p className="text-[10px] text-gray-500">{formatDate(d.date || d.createdAt)}</p>
                   </div>
@@ -608,7 +608,7 @@ export default function SearchPage({ _onNavigate }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate">{a.name}</p>
-                      <p className="text-[10px] text-gray-500">{a.type || t('search.defaultAccount')} · {a.institution || ''}</p>
+                      <p className="text-[10px] text-gray-500">{trLabel(a.type) || t('search.defaultAccount')} · {a.institution || ''}</p>
                     </div>
                     <p className="text-xs font-semibold tabular-nums text-cyan-400">{formatCurrency(a.balance || 0)}</p>
                   </div>

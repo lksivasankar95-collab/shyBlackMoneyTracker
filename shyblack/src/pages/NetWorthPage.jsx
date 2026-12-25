@@ -8,7 +8,7 @@ import {
   PieChart, Pie, Cell,
 } from 'recharts'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import {
   getAccounts, createAccount, updateAccount, deleteAccount,
@@ -26,7 +26,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
       <div className="glass p-3 text-xs shadow-lg">
-        <p className="text-gray-400 mb-1 font-medium">{label}</p>
+        <p className="text-gray-400 mb-1 font-medium">{trLabel(label)}</p>
         {payload.map((p, i) => (
           <p key={i} className="font-semibold tabular-nums" style={{ color: p.color }}>
             {p.name}: {formatCurrency(p.value)}
@@ -40,7 +40,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function NetWorthPage() {
   const { t } = useTranslation()
-  const { transactions, debts, accounts: contextAccounts, updateAccounts } = useFinance()
+  const { transactions, debts, emis, wealthAssets, accounts: contextAccounts, updateAccounts } = useFinance()
   const { addToast } = useToast()
   const [accounts, setAccounts] = useState(() => contextAccounts || getAccounts())
   const [showAddModal, setShowAddModal] = useState(false)
@@ -49,8 +49,8 @@ export default function NetWorthPage() {
 
   useEffect(() => setAccounts(contextAccounts || []), [contextAccounts])
 
-  const netWorth = useMemo(() => calculateNetWorth(transactions, debts, accounts), [transactions, debts, accounts])
-  const history = useMemo(() => getNetWorthHistory(transactions, debts, accounts, 6), [transactions, debts, accounts])
+  const netWorth = useMemo(() => calculateNetWorth(transactions, debts, accounts, emis, wealthAssets), [transactions, debts, accounts, emis, wealthAssets])
+  const history = useMemo(() => getNetWorthHistory(transactions, debts, accounts, 6, emis, wealthAssets), [transactions, debts, accounts, emis, wealthAssets])
   const growth = useMemo(() => getMonthlyGrowth(history), [history])
 
   const resetForm = () => setForm({ name: '', type: 'bank', balance: '' })
@@ -94,7 +94,7 @@ export default function NetWorthPage() {
 
   const breakdownData = netWorth.breakdown
     .filter((b) => b.value !== 0)
-    .map((b) => ({ name: b.label, value: Math.abs(b.value), rawValue: b.value }))
+    .map((b) => ({ name: t(`networth.parts.${b.id}`), value: Math.abs(b.value), rawValue: b.value }))
 
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
@@ -162,7 +162,7 @@ export default function NetWorthPage() {
                     <stop offset="100%" stopColor="#39ff14" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
+                <XAxis dataKey="month" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 11 }} />
                 <YAxis hide />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Area type="monotone" dataKey="netWorth" stroke="#39ff14" strokeWidth={2} fill="url(#nwGrad)" name={t('networth.net_worth')} />

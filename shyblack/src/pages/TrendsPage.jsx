@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, TrendingUp, TrendingDown, BarChart3, Target, CreditCard, Users } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import { getMonthlyTrends, getSavingsTrend, getDebtReductionTrend, getEmiProgressTrend, getGoalAchievementTrend } from '../utils/trends'
 import GlassCard from '../components/GlassCard'
@@ -95,7 +95,7 @@ export default function TrendsPage({ onNavigate }) {
             }`}
           >
             <tab.icon size={12} />
-            {tab.label}
+            {trLabel(tab.label)}
           </button>
         ))}
       </div>
@@ -108,7 +108,7 @@ export default function TrendsPage({ onNavigate }) {
               {monthlyTrends.map((m) => (
                 <div key={m.month}>
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[10px] text-gray-500">{m.month}</span>
+                    <span className="text-[10px] text-gray-500">{trLabel(m.month)}</span>
                     <span className="text-[10px] text-gray-500 tabular-nums">{t('trends_page.txns_count', { count: m.count })}</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export default function TrendsPage({ onNavigate }) {
             <div className="space-y-2">
               {savingsTrend.map((s) => (
                 <div key={s.month} className="flex items-center gap-2">
-                  <span className="text-[10px] text-gray-500 w-14 shrink-0">{s.month}</span>
+                  <span className="text-[10px] text-gray-500 w-14 shrink-0">{trLabel(s.month)}</span>
                   <div className="flex-1">
                     <MiniBar value={Math.abs(s.savings)} max={maxSavings} color={s.savings >= 0 ? 'bg-emerald-400' : 'bg-red-400'} />
                   </div>
@@ -158,7 +158,7 @@ export default function TrendsPage({ onNavigate }) {
               {categoryTrends.map((c) => (
                 <div key={c.category}>
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-xs text-gray-400">{c.category}</span>
+                    <span className="text-xs text-gray-400">{trLabel(c.category)}</span>
                     <span className="text-[10px] text-gray-500 tabular-nums">{formatCurrency(c.total)}</span>
                   </div>
                   <MiniBar value={c.total} max={maxCategoryTotal} color="bg-blue-400" />
@@ -184,7 +184,7 @@ export default function TrendsPage({ onNavigate }) {
                     </div>
                     <div className="flex items-center justify-between mt-0.5">
                       <span className="text-[9px] text-gray-600">{d.type === 'lend' ? t('trends_page.they_owe') : t('trends_page.you_owe')}</span>
-                      <span className="text-[9px] text-gray-600 tabular-nums">{formatCurrency(d.paidAmount)} of {formatCurrency(d.originalAmount)}</span>
+                      <span className="text-[9px] text-gray-600 tabular-nums">{formatCurrency(d.paidAmount)} {tr('ui.of')} {formatCurrency(d.originalAmount)}</span>
                     </div>
                   </div>
                 </div>
@@ -202,12 +202,12 @@ export default function TrendsPage({ onNavigate }) {
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-xs text-gray-400">{e.name}</span>
-                      <span className="text-[10px] text-gray-500 tabular-nums">{e.paidMonths}/{e.totalMonths}mo</span>
+                      <span className="text-[10px] text-gray-500 tabular-nums">{e.paidMonths}/{e.totalMonths}{tr('ui.mo')}</span>
                     </div>
                     <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                       <div className="h-full rounded-full bg-orange-400 transition-all duration-500" style={{ width: `${e.progress}%` }} />
                     </div>
-                    <p className="text-[9px] text-gray-600 mt-0.5">{formatCurrency(e.amount)}/mo · {t('trends_page.months_remaining', { count: e.remainingMonths })}</p>
+                    <p className="text-[9px] text-gray-600 mt-0.5">{formatCurrency(e.amount)}{tr('ui.mo')} {t('trends_page.months_remaining', { count: e.remainingMonths })}</p>
                   </div>
                 </div>
               ))}
@@ -230,8 +230,8 @@ export default function TrendsPage({ onNavigate }) {
                       <div className="h-full rounded-full bg-purple-400 transition-all duration-500" style={{ width: `${Math.min(g.progress, 100)}%` }} />
                     </div>
                     <div className="flex items-center justify-between mt-0.5">
-                      <span className="text-[9px] text-gray-600">{g.category || 'Goal'}</span>
-                      <span className="text-[9px] text-gray-600 tabular-nums">{formatCurrency(g.saved)} of {formatCurrency(g.target)}</span>
+                      <span className="text-[9px] text-gray-600">{g.category || tr('ui.goal')}</span>
+                      <span className="text-[9px] text-gray-600 tabular-nums">{formatCurrency(g.saved)} {tr('ui.of')} {formatCurrency(g.target)}</span>
                     </div>
                   </div>
                 </div>

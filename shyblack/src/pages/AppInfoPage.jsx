@@ -1,5 +1,5 @@
 import { Info, ExternalLink } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 import { getSchemaVersion, APP_SCHEMA_VERSION } from '../utils/schema'
 import { safeStorage } from '../utils/safeStorage'
 import { PRIVACY_POLICY_URL } from '../utils/constants'
@@ -83,7 +83,7 @@ export default function AppInfoPage() {
         className="flex items-center justify-center gap-2 text-xs text-neon hover:underline"
       >
         <ExternalLink size={12} />
-        Privacy Policy
+        {tr('ui.privacy_policy')}
       </a>
     </div>
   )

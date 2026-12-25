@@ -3,7 +3,7 @@ import { Trash2, Pencil, User, Smartphone, Check } from 'lucide-react'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { ALL_CATEGORIES, PAYMENT_METHODS } from '../utils/constants'
 import CategoryIcon from './CategoryIcon'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { getOriginalAmount, formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
 
@@ -45,7 +45,7 @@ const TransactionItem = memo(function TransactionItem({ transaction, onDelete, o
           className={`shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-all ${
             selected ? 'bg-neon border-neon text-black' : 'border-white/15 text-transparent'
           }`}
-          aria-label="Select transaction"
+          aria-label={tr('ui.select_transaction')}
         >
           <Check size={12} strokeWidth={3} />
         </button>
@@ -58,7 +58,7 @@ const TransactionItem = memo(function TransactionItem({ transaction, onDelete, o
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate leading-tight">
-          {cat?.label || t('transactions.unknown_category')}
+          {trLabel(cat?.label) || t('transactions.unknown_category')}
         </p>
         {!compact && (
           <p className="text-xs text-gray-600 mt-0.5 truncate">
@@ -82,7 +82,7 @@ const TransactionItem = memo(function TransactionItem({ transaction, onDelete, o
               <>
                 <span className="text-gray-700">·</span>
                 <Smartphone size={10} className="shrink-0" />
-                {PAYMENT_METHODS.find((m) => m.id === transaction.paymentMethod)?.label || transaction.paymentMethod}
+                {trLabel(PAYMENT_METHODS.find((m) => m.id === transaction.paymentMethod)?.label) || transaction.paymentMethod}
               </>
             )}
           </p>
@@ -116,7 +116,7 @@ const TransactionItem = memo(function TransactionItem({ transaction, onDelete, o
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(transaction.id) }}
               className="p-1.5 rounded-lg text-gray-600 hover:text-neon hover:bg-neon/10 transition-all duration-150"
-              aria-label="Edit transaction"
+              aria-label={tr('ui.edit_transaction')}
             >
               <Pencil size={13} />
             </button>
@@ -125,7 +125,7 @@ const TransactionItem = memo(function TransactionItem({ transaction, onDelete, o
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(transaction.id) }}
               className="p-1.5 rounded-lg text-gray-600 hover:text-red-400 hover:bg-red-500/10 transition-all duration-150"
-              aria-label="Delete transaction"
+              aria-label={tr('ui.delete_transaction')}
             >
               <Trash2 size={13} />
             </button>

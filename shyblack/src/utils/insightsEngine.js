@@ -23,14 +23,14 @@ export function generateSpendingInsights(transactions) {
         type: 'spending_increase',
         severity: change > 30 ? 'high' : 'medium',
         message: `Spending increased ${Math.round(change)}% compared to last month.`,
-        detail: `₹${formatCurrency(currExpense - prevExpense)} more than last month`,
+        detail: `${formatCurrency(currExpense - prevExpense)} more than last month`,
       })
     } else if (change < -10) {
       insights.push({
         type: 'spending_decrease',
         severity: 'positive',
         message: `Spending decreased ${Math.round(Math.abs(change))}% compared to last month.`,
-        detail: `₹${formatCurrency(prevExpense - currExpense)} less than last month`,
+        detail: `${formatCurrency(prevExpense - currExpense)} less than last month`,
       })
     }
   }
@@ -43,7 +43,7 @@ export function generateSpendingInsights(transactions) {
       type: 'largest_category',
       severity: 'info',
       message: `Largest expense category: ${topCategory.category}`,
-      detail: `₹${formatCurrency(topCategory.amount)} spent this month`,
+      detail: `${formatCurrency(topCategory.amount)} spent this month`,
     })
 
     if (monthly.length >= 3) {
@@ -57,7 +57,7 @@ export function generateSpendingInsights(transactions) {
           type: 'fastest_growing',
           severity: 'medium',
           message: `${topCategory.category} spending grew ${Math.round((topCategory.amount / prevTop.amount - 1) * 100)}% this month.`,
-          detail: `₹${formatCurrency(topCategory.amount - prevTop.amount)} increase`,
+          detail: `${formatCurrency(topCategory.amount - prevTop.amount)} increase`,
         })
       }
     }
@@ -79,7 +79,7 @@ export function generateSpendingInsights(transactions) {
           type: 'income_drop',
           severity: 'high',
           message: `Income dropped ${Math.round((1 - latest / prev) * 100)}% compared to last month.`,
-          detail: `₹${formatCurrency(prev - latest)} less income`,
+          detail: `${formatCurrency(prev - latest)} less income`,
         })
       }
     }
@@ -115,15 +115,15 @@ export function generateSavingsInsights(transactions) {
   const insights = []
 
   if (sr.level === 'Excellent') {
-    insights.push({ type: 'savings_excellent', severity: 'positive', message: 'Excellent savings rate of ' + sr.rate + '%. Keep it up!', detail: `Saving ₹${formatCurrency(sr.savings)} per month on average` })
+    insights.push({ type: 'savings_excellent', severity: 'positive', message: 'Excellent savings rate of ' + sr.rate + '%. Keep it up!', detail: `Saving ${formatCurrency(sr.savings)} per month on average` })
   } else if (sr.level === 'Good') {
-    insights.push({ type: 'savings_good', severity: 'positive', message: `Good savings rate of ${sr.rate}%. Aim for 20%+.`, detail: `Saving ₹${formatCurrency(sr.savings)} per month` })
+    insights.push({ type: 'savings_good', severity: 'positive', message: `Good savings rate of ${sr.rate}%. Aim for 20%+.`, detail: `Saving ${formatCurrency(sr.savings)} per month` })
   } else if (sr.level === 'Average') {
-    insights.push({ type: 'savings_average', severity: 'info', message: `Savings rate at ${sr.rate}%. Try to increase it.`, detail: `Increase monthly savings by ₹${formatCurrency(Math.round(sr.income * 0.2 - sr.savings))} to reach 20%` })
+    insights.push({ type: 'savings_average', severity: 'info', message: `Savings rate at ${sr.rate}%. Try to increase it.`, detail: `Increase monthly savings by ${formatCurrency(Math.round(sr.income * 0.2 - sr.savings))} to reach 20%` })
   } else if (sr.level === 'Poor') {
-    insights.push({ type: 'savings_poor', severity: 'medium', message: `Low savings rate of ${sr.rate}%. Consider reducing expenses.`, detail: `Only ₹${formatCurrency(sr.savings)} saved per month` })
+    insights.push({ type: 'savings_poor', severity: 'medium', message: `Low savings rate of ${sr.rate}%. Consider reducing expenses.`, detail: `Only ${formatCurrency(sr.savings)} saved per month` })
   } else if (sr.level === 'Negative') {
-    insights.push({ type: 'savings_negative', severity: 'high', message: 'Expenses exceed income.', detail: `Spending ₹${formatCurrency(Math.abs(sr.savings))} more than you earn per month` })
+    insights.push({ type: 'savings_negative', severity: 'high', message: 'Expenses exceed income.', detail: `Spending ${formatCurrency(Math.abs(sr.savings))} more than you earn per month` })
   }
 
   return insights
@@ -151,15 +151,15 @@ export function generateEmiInsights(emis, monthlyIncome) {
       type: 'emi_burden',
       severity: burden > 35 ? 'high' : burden > 20 ? 'medium' : 'info',
       message: `EMI burden at ${Math.round(burden)}% of income. ${risk}.`,
-      detail: `Total EMI: ₹${formatCurrency(totalMonthlyEMI)} / month`,
+      detail: `Total EMI: ${formatCurrency(totalMonthlyEMI)} / month`,
     })
   }
 
   insights.push({
     type: 'emi_outstanding',
     severity: 'info',
-    message: `Total EMI outstanding: ₹${formatCurrency(totalOutstanding)}`,
-    detail: `${activeEmis.length} active loan(s) · ₹${formatCurrency(totalPaid)} already paid`,
+    message: `Total EMI outstanding: ${formatCurrency(totalOutstanding)}`,
+    detail: `${activeEmis.length} active loan(s) · ${formatCurrency(totalPaid)} already paid`,
   })
 
   return insights
@@ -174,7 +174,7 @@ export function generateDebtInsights(debts) {
   insights.push({
     type: 'debt_outstanding',
     severity: totalOutstanding > 100000 ? 'high' : 'medium',
-    message: `Total debt outstanding: ₹${formatCurrency(totalOutstanding)}`,
+    message: `Total debt outstanding: ${formatCurrency(totalOutstanding)}`,
     detail: `${activeDebts.length} active debt(s)`,
   })
 
@@ -194,7 +194,7 @@ export function generateDebtInsights(debts) {
       type: 'debt_payoff',
       severity: monthsToPayoff > 24 ? 'high' : monthsToPayoff > 12 ? 'medium' : 'positive',
       message: `At current pace, debt can be cleared in ${monthsToPayoff} months.`,
-      detail: `₹${formatCurrency(monthlyPayments)} / month repayment`,
+      detail: `${formatCurrency(monthlyPayments)} / month repayment`,
     })
   }
 
@@ -228,7 +228,7 @@ export function generateRecurringInsights(recurring) {
       type: 'recurring_upcoming',
       severity: upcomingExpense > upcomingIncome ? 'medium' : 'info',
       message: `${count} recurring transaction(s) due in the next 30 days.`,
-      detail: `₹${formatCurrency(upcomingExpense)} expenses · ₹${formatCurrency(upcomingIncome)} income`,
+      detail: `${formatCurrency(upcomingExpense)} expenses · ${formatCurrency(upcomingIncome)} income`,
     })
   }
 
@@ -272,7 +272,7 @@ export function calculateFinancialScore(transactions, budgets, debts, emis, _rec
   } else {
     debtScore = 15
   }
-  breakdown.push({ category: 'Debt Burden', score: debtScore, max: 25, detail: totalBurden > 0 ? `₹${formatCurrency(totalBurden)} total outstanding` : 'No debt' })
+  breakdown.push({ category: 'Debt Burden', score: debtScore, max: 25, detail: totalBurden > 0 ? `${formatCurrency(totalBurden)} total outstanding` : 'No debt' })
   totalScore += debtScore
 
   let expenseScore = 0
@@ -334,8 +334,8 @@ export function generateSmartRecommendations(transactions, budgets, debts, emis,
         type: 'budget_exceeded',
         category: b.category,
         priority: 'high',
-        message: `${b.name} exceeded by ₹${formatCurrency(excess)}.`,
-        action: `Reduce ${b.name} spending by ₹${formatCurrency(excess)} to stay within budget.`,
+        message: `${b.name} exceeded by ${formatCurrency(excess)}.`,
+        action: `Reduce ${b.name} spending by ${formatCurrency(excess)} to stay within budget.`,
       })
     } else if (b.spent > b.amount * 0.8) {
       const remaining = b.amount - b.spent
@@ -344,7 +344,7 @@ export function generateSmartRecommendations(transactions, budgets, debts, emis,
         category: b.category,
         priority: 'medium',
         message: `${b.name} at ${Math.round((b.spent / b.amount) * 100)}% of budget.`,
-        action: `Only ₹${formatCurrency(remaining)} left for ${b.name} this month.`,
+        action: `Only ${formatCurrency(remaining)} left for ${b.name} this month.`,
       })
     }
   }
@@ -358,7 +358,7 @@ export function generateSmartRecommendations(transactions, budgets, debts, emis,
         type: 'savings_target',
         priority: 'medium',
         message: `Savings rate at ${sr.rate}%.`,
-        action: `Increase monthly savings by ₹${formatCurrency(targetSavings - currentSavings)} to reach 20% target.`,
+        action: `Increase monthly savings by ${formatCurrency(targetSavings - currentSavings)} to reach 20% target.`,
       })
     }
   }
@@ -400,7 +400,7 @@ export function generateSmartRecommendations(transactions, budgets, debts, emis,
     recommendations.push({
       type: 'food_optimization',
       priority: 'low',
-      message: `Food spending at ₹${formatCurrency(foodSpend)} this month.`,
+      message: `Food spending at ${formatCurrency(foodSpend)} this month.`,
       action: 'Try meal planning to optimize food expenses.',
     })
   }

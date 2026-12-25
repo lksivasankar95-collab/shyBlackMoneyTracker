@@ -2,18 +2,26 @@ import { useState, useMemo, useCallback} from 'react'
 import {
   Plus, Trash2, Edit3, Archive, RotateCcw, Target, AlertTriangle,
   BarChart3, CircleDollarSign,
-  Search,
+  Search, Sparkles, Check,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency } from '../utils/helpers'
 import { getCategoriesForType } from '../utils/customCategories'
-import { BUDGET_PERIODS } from '../utils/budgetUtils'
+import { BUDGET_PERIODS, toCategoryLimits } from '../utils/budgetUtils'
+import { getAIBudgetSuggestions } from '../utils/budgets'
+import { getBudgetPace } from '../utils/budgetPace'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import CategoryIcon from '../components/CategoryIcon'
+
+const PACE_STYLE = {
+  on_track: 'text-neon bg-neon/10',
+  ahead: 'text-red-400 bg-red-500/10',
+  behind: 'text-blue-400 bg-blue-500/10',
+}
 
 const emptyForm = {
   name: '',
@@ -27,7 +35,7 @@ const emptyForm = {
 
 export default function BudgetCenterPage() {
   const { t } = useTranslation()
-  const { budgetsV2, addBudgetV2, updateBudgetV2, deleteBudgetV2, archiveBudgetV2, reactivateBudgetV2, budgetDashboardStats, budgetHealthV2, budgetAlerts, overspentCategories } = useFinance()
+  const { transactions, budgetsV2, addBudgetV2, updateBudgetV2, deleteBudgetV2, archiveBudgetV2, reactivateBudgetV2, budgetDashboardStats, budgetHealthV2, budgetAlerts, overspentCategories } = useFinance()
   const { addToast } = useToast()
   const budgetCategories = getCategoriesForType('expense')
   const [showForm, setShowForm] = useState(false)
@@ -107,6 +115,23 @@ export default function BudgetCenterPage() {
     return result
   }, [budgetsV2, filter, search])
 
+  const paceMap = useMemo(() => Object.fromEntries(
+    getBudgetPace(toCategoryLimits(budgetsV2), transactions).pace.map((p) => [p.category, p.status])
+  ), [budgetsV2, transactions])
+  const suggestions = useMemo(() => {
+    const have = new Set(budgetsV2.filter((b) => b.active).map((b) => b.category))
+    return getAIBudgetSuggestions(transactions)
+      .filter((s) => s.suggestedBudget > 0 && !have.has(s.category))
+      .map((s) => ({ ...s, cat: budgetCategories.find((c) => c.id === s.category) }))
+      .filter((s) => s.cat)
+      .slice(0, 5)
+  }, [transactions, budgetsV2, budgetCategories])
+  const catLabel = (cat) => (cat.id.startsWith('custom_') ? cat.label : t(`budgets.category_${cat.id}`))
+  const applySuggestion = (s) => {
+    addBudgetV2({ ...emptyForm, name: catLabel(s.cat), category: s.category, amount: s.suggestedBudget })
+    addToast(t('budgets.created'), 'success')
+  }
+
   const totalBudgeted = useMemo(() => budgetsV2.filter((b) => b.active).reduce((s, b) => s + b.amount, 0), [budgetsV2])
   const totalSpent = useMemo(() => budgetsV2.filter((b) => b.active).reduce((s, b) => s + b.spent, 0), [budgetsV2])
   const utilization = totalBudgeted > 0 ? Math.round((totalSpent / totalBudgeted) * 100) : 0
@@ -168,7 +193,7 @@ export default function BudgetCenterPage() {
             onClick={() => setFilter(tab.key)}
             className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all ${filter === tab.key ? 'bg-teal-500/20 text-teal-400' : 'bg-white/[0.03] text-gray-500 hover:text-gray-300'}`}
           >
-            {tab.label}{tab.count > 0 && <span className="ml-1.5">({tab.count})</span>}
+            {trLabel(tab.label)}{tab.count > 0 && <span className="ml-1.5">({tab.count})</span>}
           </button>
         ))}
       </div>
@@ -178,7 +203,7 @@ export default function BudgetCenterPage() {
           {budgetAlerts.slice(0, 3).map((alert) => (
             <div key={alert.budgetId + alert.type} className={`flex items-start gap-2 p-2.5 rounded-xl text-xs ${alert.type === 'exceeded' ? 'bg-red-500/10 text-red-400' : 'bg-amber-500/10 text-amber-400'}`}>
               <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-              <span>{alert.message}</span>
+              <span>{trLabel(alert.message)}</span>
             </div>
           ))}
         </div>
@@ -202,14 +227,14 @@ export default function BudgetCenterPage() {
                     className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-all ${form.category === cat.id ? 'border-teal-500/50 bg-teal-500/10 text-teal-400' : 'border-glass-border text-gray-500 hover:text-white'}`}
                   >
                     <CategoryIcon icon={cat.icon} size={12} />
-                    {cat.label && cat.id.startsWith('custom_') ? cat.label : t(`budgets.category_${cat.id}`)}
+                    {cat.label && cat.id.startsWith('custom_') ? trLabel(cat.label) : t(`budgets.category_${cat.id}`)}
                   </button>
                 ))}
               </div>
             </div>
             <input type="number" placeholder={t('budgets.amount_placeholder')} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} className="input-field text-sm" min="1" />
             <select value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} className="input-field text-sm">
-              {periodOptions.map((p) => (<option key={p.value} value={p.value}>{p.label}</option>))}
+              {periodOptions.map((p) => (<option key={p.value} value={p.value}>{trLabel(p.label)}</option>))}
             </select>
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-1.5 text-xs text-gray-400">
@@ -236,6 +261,20 @@ export default function BudgetCenterPage() {
               <button onClick={() => { setShowForm(false); setEditTarget(null) }} className="flex-1 btn-secondary text-sm">{t('budgets.cancel')}</button>
             </div>
           </div>
+        </GlassCard>
+      )}
+
+      {suggestions.length > 0 && !showForm && (
+        <GlassCard className="mb-3">
+          <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5">
+            <Sparkles size={12} className="text-neon" /> {t('budgets.ai_suggestions')}
+          </h3>
+          {suggestions.map((s) => (
+            <button key={s.category} onClick={() => applySuggestion(s)} className="w-full min-h-[44px] flex items-center justify-between text-xs text-left">
+              <span className="flex items-center gap-2 min-w-0"><CategoryIcon icon={s.cat.icon} size={14} /> <span className="truncate">{catLabel(s.cat)}</span></span>
+              <span className="text-neon flex items-center gap-1 tabular-nums"><Check size={12} /> {formatCurrency(s.suggestedBudget)}</span>
+            </button>
+          ))}
         </GlassCard>
       )}
 
@@ -287,9 +326,12 @@ export default function BudgetCenterPage() {
                     <p className="text-xs font-medium truncate">{b.name}</p>
                     {isExceeded && <span className="text-[10px] text-red-400 font-medium">{t('budgets.status_exceeded')}</span>}
                     {isWarning && <span className="text-[10px] text-amber-400 font-medium">{t('budgets.status_warning')}</span>}
+                    {b.active && b.period === 'monthly' && !isExceeded && !isWarning && PACE_STYLE[paceMap[b.category]] && (
+                      <span className={`text-[10px] font-medium px-1.5 rounded-full ${PACE_STYLE[paceMap[b.category]]}`}>{t(`budgets.pace_${paceMap[b.category]}`)}</span>
+                    )}
                     {!b.active && <span className="text-[10px] text-gray-500">{t('budgets.status_archived')}</span>}
                   </div>
-                  <p className="text-[10px] text-gray-500 capitalize">{cat ? (cat.label && cat.id.startsWith('custom_') ? cat.label : t(`budgets.category_${cat.id}`)) : b.category} · {b.period ? t(`budgets.${b.period}`) : ''}</p>
+                  <p className="text-[10px] text-gray-500 capitalize">{cat ? (cat.label && cat.id.startsWith('custom_') ? trLabel(cat.label) : t(`budgets.category_${cat.id}`)) : b.category} · {b.period ? t(`budgets.${b.period}`) : ''}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-semibold tabular-nums">{formatCurrency(b.spent)}</p>

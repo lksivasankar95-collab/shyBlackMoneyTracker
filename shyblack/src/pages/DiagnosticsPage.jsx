@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import { Terminal, Database, ShieldCheck, RefreshCw, Users, X, Camera, HardDrive, Smartphone, Activity, Bell } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
 import { getSchemaVersion, APP_SCHEMA_VERSION } from '../utils/schema'
 import { getActiveAdapterType } from '../utils/storageAdapter'
@@ -337,7 +337,7 @@ export default function DiagnosticsPage({ onNavigate }) {
           <span className="text-xs font-semibold">{t('diagnostics.android_stress_scenarios')}</span>
         </div>
         {ANDROID_STRESS_SCENARIOS.map((s) => (
-          <Row key={s.id} label={s.label} value={s.status === 'pass' ? t('diagnostics.protected') : t('diagnostics.untested')} mono />
+          <Row key={s.id} label={trLabel(s.label)} value={s.status === 'pass' ? t('diagnostics.protected') : t('diagnostics.untested')} mono />
         ))}
       </GlassCard>
 
@@ -351,12 +351,12 @@ export default function DiagnosticsPage({ onNavigate }) {
         <Row label={t('diagnostics.notif_pending_count')} value={notifDiag ? (notifDiag.pendingCount !== null ? notifDiag.pendingCount : t('common.error')) : '…'} mono />
         <Row label={t('diagnostics.notif_next_schedule')} value={notifDiag ? (notifDiag.nextSchedule || '—') : '…'} mono />
         <Row label={t('diagnostics.notif_platform')} value={notifDiag ? (notifDiag.platformAvailable ? t('common.yes') : t('common.no')) : '…'} mono />
-        <Row label="Battery Optimization" value={notifDiag ? (notifDiag.batteryOptimization || 'unknown') : '…'} mono />
-        <Row label="Exact Alarm" value={notifDiag ? (notifDiag.exactAlarmSupport || 'unknown') : '…'} mono />
-        <Row label="Channel Active" value={notifDiag ? (notifDiag.channelInfo ? t('common.yes') : 'No') : '…'} mono />
+        <Row label={tr('ui.battery_optimization')} value={notifDiag ? (notifDiag.batteryOptimization || 'unknown') : '…'} mono />
+        <Row label={tr('ui.exact_alarm')} value={notifDiag ? (notifDiag.exactAlarmSupport || 'unknown') : '…'} mono />
+        <Row label={tr('ui.channel_active')} value={notifDiag ? (notifDiag.channelInfo ? t('common.yes') : 'No') : '…'} mono />
         {notifDiag && notifDiag.pendingList && notifDiag.pendingList.length > 0 && (
           <div className="mt-1">
-            <span className="text-[9px] text-gray-600">Pending IDs: {notifDiag.pendingList.map(n => n.id).join(', ')}</span>
+            <span className="text-[9px] text-gray-600">{tr('ui.pending_ids')} {notifDiag.pendingList.map(n => n.id).join(', ')}</span>
           </div>
         )}
       </GlassCard>

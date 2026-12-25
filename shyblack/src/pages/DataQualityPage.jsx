@@ -3,7 +3,7 @@ import {
   AlertCircle, CheckCircle2, ShieldAlert, ArrowLeft, FileText, Tag, Calendar, Wallet, Link2, GitMerge,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
@@ -101,10 +101,10 @@ export default function DataQualityPage({ onNavigate }) {
 
       <div className="space-y-3">
         {checks.map((check) => (
-          <GlassCard key={check.name}>
+          <GlassCard key={trLabel(check.name)}>
             <div className="flex items-center gap-2 mb-2">
               <check.icon size={14} className="text-amber-400" />
-              <h2 className="text-xs font-semibold text-gray-300">{check.name}</h2>
+              <h2 className="text-xs font-semibold text-gray-300">{trLabel(check.name)}</h2>
               <span className="text-[10px] text-gray-600 ml-auto">{check.count !== 1 ? t('data_quality.issues_count_plural', { count: check.count }) : t('data_quality.issues_count', { count: check.count })}</span>
             </div>
             <div className="space-y-1.5">
@@ -112,9 +112,9 @@ export default function DataQualityPage({ onNavigate }) {
                 <div key={issue.id || Math.random()} className="flex items-start gap-2 py-1">
                   <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${SEVERITY_COLORS[issue.severity]?.split(' ')[0].replace('text-', 'bg-') || 'bg-gray-500'}`} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-400 truncate">{issue.issue}</p>
+                    <p className="text-xs text-gray-400 truncate">{trLabel(issue.issue)}</p>
                     {issue.note && <p className="text-[10px] text-gray-600 truncate">{issue.note} · {formatCurrency(Math.abs(issue.amount || 0))}</p>}
-                    {issue.title && <p className="text-[10px] text-gray-600 truncate">{issue.title}</p>}
+                    {issue.title && <p className="text-[10px] text-gray-600 truncate">{trLabel(issue.title)}</p>}
                     {issue.name && <p className="text-[10px] text-gray-600 truncate">{issue.name} · {formatCurrency(Math.abs(issue.balance || 0))}</p>}
                   </div>
                   {(check.name === 'Duplicate Transactions' || check.name === 'Similar Transactions') && issue.duplicateOf && !mergedIds.has(issue.id) && (
@@ -129,7 +129,7 @@ export default function DataQualityPage({ onNavigate }) {
                 </div>
               ))}
               {check.items.length > 10 && (
-                <p className="text-[10px] text-gray-600 text-center pt-1">+{check.items.length - 10} more</p>
+                <p className="text-[10px] text-gray-600 text-center pt-1">+{check.items.length - 10} {tr('ui.more')}</p>
               )}
             </div>
           </GlassCard>

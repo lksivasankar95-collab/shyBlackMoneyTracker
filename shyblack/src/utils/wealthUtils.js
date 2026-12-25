@@ -1,6 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
-import { isOpenDebt } from './debts'
+import { calculateNetWorth as calculateSharedNetWorth, getNetWorthHistory as getSharedNetWorthHistory } from './networth'
 
 /* ── Asset CRUD ── */
 
@@ -53,35 +53,20 @@ export function deleteWealthAsset(id) {
 
 /* ── Net Worth ── */
 
-export function calculateNetWorth(wealthAssets, accounts, emis, debts) {
-  const totalAssets = wealthAssets.reduce((s, a) => s + (a.currentValue || 0), 0)
-  const accountBalances = (accounts || []).reduce((s, a) => s + (a.balance || 0), 0)
-  const cash = wealthAssets.filter((a) => a.assetType === 'cash').reduce((s, a) => s + (a.currentValue || 0), 0)
-
-  const emiLiabilities = (emis || []).reduce((s, e) => s + Math.max(0, (e.remainingAmount ?? e.principalAmount ?? e.totalAmount ?? 0) - (e.paidAmount || 0)), 0)
-  const debtLiabilities = (debts || []).filter((d) => d.type === 'borrowed' && isOpenDebt(d)).reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0)
-  const totalLiabilities = emiLiabilities + debtLiabilities
-
-  const netWorth = totalAssets + accountBalances - totalLiabilities
-
-  return { totalAssets, totalLiabilities, netWorth, accountBalances, cash }
+/** The shared formula, split the way the Wealth Center shows it. */
+export function calculateNetWorth(wealthAssets, accounts, emis, debts, transactions = []) {
+  const nw = calculateSharedNetWorth(transactions, debts, accounts, emis, wealthAssets)
+  return {
+    totalAssets: nw.investments,
+    accountBalances: nw.totalAssets - nw.investments,
+    totalLiabilities: nw.totalLiabilities,
+    netWorth: nw.netWorth,
+    cash: wealthAssets.filter((a) => a.assetType === 'cash').reduce((s, a) => s + (a.currentValue || 0), 0),
+  }
 }
 
-export function getNetWorthHistory(wealthAssets, accounts, emis, debts, months = 12) {
-  const history = []
-  const now = new Date()
-  for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    history.push({
-      month: d.toLocaleString('default', { month: 'short', year: '2-digit' }),
-      netWorth: 0,
-    })
-  }
-  const current = calculateNetWorth(wealthAssets, accounts, emis, debts)
-  if (history.length > 0) {
-    history[history.length - 1].netWorth = current.netWorth
-  }
-  return history
+export function getNetWorthHistory(wealthAssets, accounts, emis, debts, months = 12, transactions = []) {
+  return getSharedNetWorthHistory(transactions, debts, accounts, months, emis, wealthAssets)
 }
 
 /* ── Portfolio Calculations ── */
@@ -115,10 +100,10 @@ export function getPortfolioSummary(wealthAssets) {
 
 /* ── Portfolio Health Score ── */
 
-export function calculateWealthScore(wealthAssets, accounts, emis, debts) {
+export function calculateWealthScore(wealthAssets, accounts, emis, debts, transactions = []) {
   const allocation = getAssetAllocation(wealthAssets)
   const portfolio = getPortfolioSummary(wealthAssets)
-  const nw = calculateNetWorth(wealthAssets, accounts, emis, debts)
+  const nw = calculateNetWorth(wealthAssets, accounts, emis, debts, transactions)
 
   if (wealthAssets.length === 0 && nw.totalLiabilities === 0) {
     return { diversificationScore: 0, liquidityScore: 0, debtRatio: 0, investmentRatio: 0, overallScore: 0, grade: 'N/A', breakdown: [] }
@@ -168,10 +153,10 @@ export function calculateWealthScore(wealthAssets, accounts, emis, debts) {
 
 /* ── Dashboard Stats ── */
 
-export function getWealthDashboardStats(wealthAssets, accounts, emis, debts) {
-  const nw = calculateNetWorth(wealthAssets, accounts, emis, debts)
+export function getWealthDashboardStats(wealthAssets, accounts, emis, debts, transactions = []) {
+  const nw = calculateNetWorth(wealthAssets, accounts, emis, debts, transactions)
   const summary = getPortfolioSummary(wealthAssets)
-  const score = calculateWealthScore(wealthAssets, accounts, emis, debts)
+  const score = calculateWealthScore(wealthAssets, accounts, emis, debts, transactions)
   const allocation = getAssetAllocation(wealthAssets)
   return {
     netWorth: nw.netWorth,

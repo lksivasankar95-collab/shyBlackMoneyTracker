@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { ArrowLeft, Store, TrendingUp, ChevronDown, ChevronUp, CalendarDays } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
 import { getMerchantSummary } from '../utils/merchantAnalytics'
 import GlassCard from '../components/GlassCard'
@@ -92,7 +92,7 @@ export default function MerchantAnalyticsPage({ onNavigate }) {
                   <p className="text-sm font-semibold text-white capitalize truncate">{m.merchant}</p>
                   <p className="text-[10px] text-gray-500">
                     {m.count} {m.count === 1 ? t('merchant_analytics.txn') : t('merchant_analytics.txns')} · {t('merchant_analytics.avg')} {fmt(m.avg)}
-                    {m.topCategory ? ` · ${m.topCategory}` : ''}
+                    {m.topCategory ? ` · ${trLabel(m.topCategory)}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -122,7 +122,7 @@ export default function MerchantAnalyticsPage({ onNavigate }) {
                       {m.weekday.map((w, i) => (
                         <div key={i} className="flex-1 text-center">
                           <div className="rounded bg-white/[0.06] py-1 text-[10px] text-gray-400 tabular-nums">{fmt(w)}</div>
-                          <span className="text-[8px] text-gray-600">{m.weeklyLabels[i]}</span>
+                          <span className="text-[8px] text-gray-600">{trLabel(m.weeklyLabels[i])}</span>
                         </div>
                       ))}
                     </div>

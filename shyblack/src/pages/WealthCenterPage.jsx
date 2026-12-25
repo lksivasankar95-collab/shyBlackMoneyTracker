@@ -11,6 +11,7 @@ import { formatCurrency } from '../utils/helpers'
 import { ASSET_TYPES } from '../utils/constants'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
+import { tr, trLabel } from '../i18n'
 import ConfirmationModal from '../components/ConfirmationModal'
 
 const ASSET_TYPE_ICONS = {
@@ -121,10 +122,10 @@ export default function WealthCenterPage({ onNavigate }) {
     }
     if (editTarget) {
       updateWealthAssetCb(editTarget.id, data)
-      addToast('Asset updated', 'success')
+      addToast(tr('ui.asset_updated'), 'success')
     } else {
       addWealthAsset(data)
-      addToast('Asset added', 'success')
+      addToast(tr('ui.asset_added'), 'success')
     }
     setShowForm(false)
     resetForm()
@@ -133,7 +134,7 @@ export default function WealthCenterPage({ onNavigate }) {
   const handleDelete = useCallback(() => {
     if (!deleteTarget) return
     deleteWealthAssetCb(deleteTarget.id)
-    addToast('Asset deleted', 'success')
+    addToast(tr('ui.asset_deleted'), 'success')
     setDeleteTarget(null)
   }, [deleteTarget, deleteWealthAssetCb, addToast])
 
@@ -149,8 +150,8 @@ export default function WealthCenterPage({ onNavigate }) {
           <ArrowLeft size={20} className="text-gray-400" />
         </button>
         <div className="flex-1">
-          <h1 className="text-lg font-bold text-white">Wealth Center</h1>
-          <p className="text-xs text-gray-500">Manage your assets & net worth</p>
+          <h1 className="text-lg font-bold text-white">{tr('ui.wealth_center')}</h1>
+          <p className="text-xs text-gray-500">{tr('ui.manage_your_assets_and_net_worth')}</p>
         </div>
         <button onClick={openAdd} className="p-2.5 rounded-xl bg-neon/10 text-neon hover:bg-neon/20 transition-colors">
           <Plus size={18} />
@@ -166,7 +167,7 @@ export default function WealthCenterPage({ onNavigate }) {
               activeTab === i ? 'bg-neon/10 text-neon' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
-            {label}
+            {trLabel(label)}
           </button>
         ))}
       </div>
@@ -240,9 +241,9 @@ export default function WealthCenterPage({ onNavigate }) {
       {deleteTarget && (
         <ConfirmationModal
           open={!!deleteTarget}
-          title="Delete Asset"
-          description={`Delete "${deleteTarget.assetName}"?`}
-          confirmLabel="Delete"
+          title={tr('ui.delete_asset')}
+          description={tr('ui.delete_named', { name: deleteTarget.assetName })}
+          confirmLabel={tr('ui.delete')}
           danger
           onConfirm={handleDelete}
           onClose={() => setDeleteTarget(null)}
@@ -257,23 +258,23 @@ function OverviewTab({ netWorthData, portfolioSummary, wealthScore, assetAllocat
   return (
     <div className="space-y-3">
       <GlassCard className="!p-4">
-        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">Net Worth</p>
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{tr('ui.net_worth')}</p>
         <p className={`text-2xl font-extrabold tracking-tight ${netWorthData.netWorth >= 0 ? 'text-neon' : 'text-red-400'}`}>
           {formatCurrency(netWorthData.netWorth)}
         </p>
         <div className="grid grid-cols-2 gap-3 mt-3">
           <div className="bg-white/[0.04] rounded-xl p-3">
-            <p className="text-[10px] text-gray-500 uppercase">Assets</p>
+            <p className="text-[10px] text-gray-500 uppercase">{tr('ui.assets')}</p>
             <p className="text-sm font-bold text-green-400">{formatCurrency(totalAssets)}</p>
           </div>
           <div className="bg-white/[0.04] rounded-xl p-3">
-            <p className="text-[10px] text-gray-500 uppercase">Liabilities</p>
+            <p className="text-[10px] text-gray-500 uppercase">{tr('ui.liabilities')}</p>
             <p className="text-sm font-bold text-red-400">{formatCurrency(netWorthData.totalLiabilities)}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 mt-2">
           <div className="bg-white/[0.04] rounded-xl p-3">
-            <p className="text-[10px] text-gray-500 uppercase">Invested</p>
+            <p className="text-[10px] text-gray-500 uppercase">{tr('ui.invested')}</p>
             <p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalInvested)}</p>
           </div>
           <div className="bg-white/[0.04] rounded-xl p-3">
@@ -291,27 +292,27 @@ function OverviewTab({ netWorthData, portfolioSummary, wealthScore, assetAllocat
       <div className="grid grid-cols-4 gap-2">
         <GlassCard className="!p-3 !text-center" onClick={() => onNavigate('investments')}>
           <p className="text-xs font-bold text-white">{investmentsCount}</p>
-          <p className="text-[10px] text-gray-500">Lots</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.lots')}</p>
         </GlassCard>
         <GlassCard className="!p-3 !text-center" onClick={() => onNavigate('networth')}>
           <p className="text-xs font-bold text-white">{accounts?.length || 0}</p>
-          <p className="text-[10px] text-gray-500">Accounts</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.accounts')}</p>
         </GlassCard>
         <GlassCard className="!p-3 !text-center">
           <p className={`text-xs font-bold ${wealthScore.grade === 'N/A' ? 'text-gray-400' : 'text-neon'}`}>
             {wealthScore.overallScore || '-'}
           </p>
-          <p className="text-[10px] text-gray-500">Score</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.score')}</p>
         </GlassCard>
         <GlassCard className="!p-3 !text-center" onClick={() => onNavigate('capital-gains')}>
-          <p className="text-xs font-bold text-amber-400">Gain</p>
-          <p className="text-[10px] text-gray-500">Tax</p>
+          <p className="text-xs font-bold text-amber-400">{tr('ui.gain')}</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.tax')}</p>
         </GlassCard>
       </div>
 
       {assetAllocation.length > 0 && (
         <GlassCard className="!p-4">
-          <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">Top Allocations</p>
+          <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{tr('ui.top_allocations')}</p>
           <div className="space-y-1.5">
             {assetAllocation.slice(0, 4).map((item) => {
               const AT = ASSET_TYPES.find((t) => t.id === item.type)
@@ -320,7 +321,7 @@ function OverviewTab({ netWorthData, portfolioSummary, wealthScore, assetAllocat
               return (
                 <div key={item.type} className="flex items-center gap-2">
                   <Icon size={12} className={color} />
-                  <span className="text-xs text-gray-400 flex-1">{AT?.label || item.type}</span>
+                  <span className="text-xs text-gray-400 flex-1">{trLabel(AT?.label) || item.type}</span>
                   <div className="w-20 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                     <div className={`h-full rounded-full ${color.replace('text-', 'bg-')}`} style={{ width: `${item.percentage}%` }} />
                   </div>
@@ -344,7 +345,7 @@ function AssetsTab({ assets, assetTypesWithAssets, viewType, setViewType, search
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search assets..."
+            placeholder={tr('ui.search_assets')}
             className="flex-1 bg-transparent text-xs text-white outline-none placeholder:text-gray-600"
           />
           {search && <X size={14} className="text-gray-500 cursor-pointer" onClick={() => setSearch('')} />}
@@ -353,7 +354,7 @@ function AssetsTab({ assets, assetTypesWithAssets, viewType, setViewType, search
 
       <div className="flex gap-1 mb-3 overflow-x-auto scrollbar-none">
         <button onClick={() => setViewType('all')} className={`px-2.5 py-1 rounded-lg text-[10px] font-medium whitespace-nowrap transition-colors ${viewType === 'all' ? 'bg-neon/10 text-neon' : 'bg-white/[0.04] text-gray-500'}`}>
-          All ({totalCurrent > 0 ? formatCurrency(totalCurrent) : '0'})
+          {tr('ui.all')}{totalCurrent > 0 ? formatCurrency(totalCurrent) : '0'})
         </button>
         {assetTypesWithAssets.map((t) => {
           const Icon = ASSET_TYPE_ICONS[t.id] || HelpCircle
@@ -361,14 +362,14 @@ function AssetsTab({ assets, assetTypesWithAssets, viewType, setViewType, search
           return (
             <button key={t.id} onClick={() => setViewType(t.id)} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium whitespace-nowrap transition-colors ${viewType === t.id ? 'bg-white/[0.08] text-white' : 'bg-white/[0.04] text-gray-500'}`}>
               <Icon size={10} className={color} />
-              {t.label}
+              {trLabel(t.label)}
             </button>
           )
         })}
       </div>
 
       {assets.length === 0 ? (
-        <EmptyState icon={Target} title="No assets" message="Add your first asset to start tracking wealth" />
+        <EmptyState icon={Target} title={tr('ui.no_assets')} message="Add your first asset to start tracking wealth" />
       ) : (
         <div className="space-y-2">
           {assets.map((asset) => {
@@ -384,8 +385,8 @@ function AssetsTab({ assets, assetTypesWithAssets, viewType, setViewType, search
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{asset.assetName}</p>
-                    <p className="text-[10px] text-gray-500">{AT?.label || asset.assetType}</p>
-                    {asset.quantity > 0 && <p className="text-[10px] text-gray-600">Qty: {asset.quantity}</p>}
+                    <p className="text-[10px] text-gray-500">{trLabel(AT?.label) || asset.assetType}</p>
+                    {asset.quantity > 0 && <p className="text-[10px] text-gray-600">{tr('ui.qty')} {asset.quantity}</p>}
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-white">{formatCurrency(asset.currentValue || 0)}</p>
@@ -422,12 +423,12 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
   return (
     <div className="space-y-3">
       <GlassCard className="!p-3">
-        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Portfolio Summary</p>
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">{tr('ui.portfolio_summary')}</p>
         <div className="grid grid-cols-2 gap-2">
-          <div><p className="text-[10px] text-gray-600">Invested</p><p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalInvested)}</p></div>
-          <div><p className="text-[10px] text-gray-600">Current</p><p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalCurrent)}</p></div>
+          <div><p className="text-[10px] text-gray-600">{tr('ui.invested')}</p><p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalInvested)}</p></div>
+          <div><p className="text-[10px] text-gray-600">{tr('ui.current')}</p><p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalCurrent)}</p></div>
           <div><p className="text-[10px] text-gray-600">P&L</p><p className={`text-sm font-bold ${portfolioSummary.totalProfitLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>{formatCurrency(portfolioSummary.totalProfitLoss)}</p></div>
-          <div><p className="text-[10px] text-gray-600">Return</p><p className={`text-sm font-bold ${portfolioSummary.profitLossPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>{portfolioSummary.profitLossPercent.toFixed(1)}%</p></div>
+          <div><p className="text-[10px] text-gray-600">{tr('ui.return')}</p><p className={`text-sm font-bold ${portfolioSummary.profitLossPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>{portfolioSummary.profitLossPercent.toFixed(1)}%</p></div>
         </div>
       </GlassCard>
 
@@ -435,11 +436,11 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
         <GlassCard className="!p-3">
           <div className="flex items-center gap-1.5 mb-2">
             <Bitcoin size={14} className="text-orange-400" />
-            <p className="text-xs font-semibold text-white">Crypto Portfolio</p>
+            <p className="text-xs font-semibold text-white">{tr('ui.crypto_portfolio')}</p>
           </div>
           {cryptoAssets.map((a) => (
             <div key={a.id} className="flex items-center justify-between py-1 border-b border-white/[0.04] last:border-0">
-              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">Qty: {a.quantity}</p></div>
+              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">{tr('ui.qty')} {a.quantity}</p></div>
               <div className="text-right">
                 <p className="text-xs font-bold text-white">{formatCurrency(a.currentValue || 0)}</p>
                 <p className={`text-[10px] ${(a.currentValue || 0) - (a.investedAmount || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -455,11 +456,11 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
         <GlassCard className="!p-3">
           <div className="flex items-center gap-1.5 mb-2">
             <TrendingUp size={14} className="text-purple-400" />
-            <p className="text-xs font-semibold text-white">Stock Portfolio</p>
+            <p className="text-xs font-semibold text-white">{tr('ui.stock_portfolio')}</p>
           </div>
           {stockAssets.map((a) => (
             <div key={a.id} className="flex items-center justify-between py-1 border-b border-white/[0.04] last:border-0">
-              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">Shares: {a.quantity}</p></div>
+              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">{tr('ui.shares')} {a.quantity}</p></div>
               <div className="text-right">
                 <p className="text-xs font-bold text-white">{formatCurrency(a.currentValue || 0)}</p>
                 <p className={`text-[10px] ${(a.currentValue || 0) - (a.investedAmount || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -475,11 +476,11 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
         <GlassCard className="!p-3">
           <div className="flex items-center gap-1.5 mb-2">
             <PieChart size={14} className="text-pink-400" />
-            <p className="text-xs font-semibold text-white">Mutual Funds</p>
+            <p className="text-xs font-semibold text-white">{tr('ui.mutual_funds')}</p>
           </div>
           {mfAssets.map((a) => (
             <div key={a.id} className="flex items-center justify-between py-1 border-b border-white/[0.04] last:border-0">
-              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">Units: {a.quantity}</p></div>
+              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">{tr('ui.units')} {a.quantity}</p></div>
               <div className="text-right">
                 <p className="text-xs font-bold text-white">{formatCurrency(a.currentValue || 0)}</p>
                 <p className={`text-[10px] ${(a.currentValue || 0) - (a.investedAmount || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -499,11 +500,11 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
         <GlassCard className="!p-3">
           <div className="flex items-center gap-1.5 mb-2">
             <Landmark size={14} className="text-amber-400" />
-            <p className="text-xs font-semibold text-white">Fixed Deposits</p>
+            <p className="text-xs font-semibold text-white">{tr('ui.fixed_deposits')}</p>
           </div>
           {fdAssets.map((a) => (
             <div key={a.id} className="flex items-center justify-between py-1 border-b border-white/[0.04] last:border-0">
-              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">Principal: {formatCurrency(a.investedAmount || 0)}</p></div>
+              <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">{tr('ui.principal')} {formatCurrency(a.investedAmount || 0)}</p></div>
               <div className="text-right">
                 <p className="text-xs font-bold text-white">{formatCurrency(a.currentValue || 0)}</p>
               </div>
@@ -514,7 +515,7 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
 
       {otherAssets.length > 0 && (
         <GlassCard className="!p-3">
-          <p className="text-xs font-semibold text-white mb-2">Other Assets</p>
+          <p className="text-xs font-semibold text-white mb-2">{tr('ui.other_assets')}</p>
           {otherAssets.map((a) => {
             const Icon = ASSET_TYPE_ICONS[a.assetType] || HelpCircle
             const color = ASSET_COLORS[a.assetType] || 'text-gray-400'
@@ -532,7 +533,7 @@ function PortfolioTab({ wealthAssets, portfolioSummary, formatCurrency }) {
       )}
 
       {wealthAssets.length === 0 && (
-        <EmptyState icon={Target} title="No portfolio" message="Add assets to see portfolio breakdown" />
+        <EmptyState icon={Target} title={tr('ui.no_portfolio')} message="Add assets to see portfolio breakdown" />
       )}
     </div>
   )
@@ -543,11 +544,11 @@ function GoldPortfolioSection({ assets, formatCurrency }) {
     <GlassCard className="!p-3">
       <div className="flex items-center gap-1.5 mb-2">
         <CircleDot size={14} className="text-yellow-400" />
-        <p className="text-xs font-semibold text-white">Gold / Silver</p>
+        <p className="text-xs font-semibold text-white">{tr('ui.gold_silver')}</p>
       </div>
       {assets.map((a) => (
         <div key={a.id} className="flex items-center justify-between py-1 border-b border-white/[0.04] last:border-0">
-          <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">Weight: {a.quantity}g</p></div>
+          <div><p className="text-xs text-white">{a.assetName}</p><p className="text-[10px] text-gray-600">{tr('ui.weight')} {a.quantity}g</p></div>
           <div className="text-right">
             <p className="text-xs font-bold text-white">{formatCurrency(a.currentValue || 0)}</p>
             <p className={`text-[10px] ${(a.currentValue || 0) - (a.investedAmount || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -565,9 +566,9 @@ function AllocationTab({ allocation, wealthAssets, formatCurrency }) {
   return (
     <div className="space-y-3">
       <GlassCard className="!p-4">
-        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-3">Asset Allocation</p>
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-3">{tr('ui.asset_allocation')}</p>
         {allocation.length === 0 ? (
-          <p className="text-xs text-gray-600 text-center py-4">No assets to allocate</p>
+          <p className="text-xs text-gray-600 text-center py-4">{tr('ui.no_assets_to_allocate')}</p>
         ) : (
           <div className="space-y-2">
             {allocation.map((item) => {
@@ -580,7 +581,7 @@ function AllocationTab({ allocation, wealthAssets, formatCurrency }) {
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-1.5">
                       <Icon size={12} className={color} />
-                      <span className="text-xs text-gray-400">{AT?.label || item.type}</span>
+                      <span className="text-xs text-gray-400">{trLabel(AT?.label) || item.type}</span>
                     </div>
                     <div className="text-right">
                       <span className="text-xs text-white font-medium">{formatCurrency(item.value)}</span>
@@ -596,7 +597,7 @@ function AllocationTab({ allocation, wealthAssets, formatCurrency }) {
           </div>
         )}
         {total > 0 && (
-          <p className="text-[10px] text-gray-600 text-center mt-3">Total: {formatCurrency(total)}</p>
+          <p className="text-[10px] text-gray-600 text-center mt-3">{tr('ui.total')} {formatCurrency(total)}</p>
         )}
       </GlassCard>
     </div>
@@ -616,14 +617,14 @@ function HealthTab({ score, netWorthData, portfolioSummary, assetAllocation, for
             {score.overallScore || '-'}
           </p>
           <p className="text-lg font-bold text-white">{score.grade}</p>
-          <p className="text-[10px] text-gray-500">Portfolio Health Score</p>
+          <p className="text-[10px] text-gray-500">{tr('ui.portfolio_health_score')}</p>
         </div>
 
         <div className="space-y-2">
           {score.breakdown.map((item) => (
             <div key={item.label}>
               <div className="flex items-center justify-between text-xs mb-0.5">
-                <span className="text-gray-400">{item.label}</span>
+                <span className="text-gray-400">{trLabel(item.label)}</span>
                 <span className="text-white font-medium">{item.score}/{item.max}</span>
               </div>
               <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
@@ -638,22 +639,22 @@ function HealthTab({ score, netWorthData, portfolioSummary, assetAllocation, for
       </GlassCard>
 
       <GlassCard className="!p-3">
-        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">Metrics</p>
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{tr('ui.metrics')}</p>
         <div className="grid grid-cols-2 gap-2">
           <div className="bg-white/[0.04] rounded-lg p-2">
-            <p className="text-[10px] text-gray-600">Debt Ratio</p>
+            <p className="text-[10px] text-gray-600">{tr('ui.debt_ratio')}</p>
             <p className={`text-sm font-bold ${ratio <= 30 ? 'text-green-400' : ratio <= 60 ? 'text-yellow-400' : 'text-red-400'}`}>{ratio}%</p>
           </div>
           <div className="bg-white/[0.04] rounded-lg p-2">
-            <p className="text-[10px] text-gray-600">Asset Types</p>
+            <p className="text-[10px] text-gray-600">{tr('ui.asset_types')}</p>
             <p className="text-sm font-bold text-white">{assetAllocation.length}</p>
           </div>
           <div className="bg-white/[0.04] rounded-lg p-2">
-            <p className="text-[10px] text-gray-600">Total Invested</p>
+            <p className="text-[10px] text-gray-600">{tr('ui.total_invested')}</p>
             <p className="text-sm font-bold text-white">{formatCurrency(portfolioSummary.totalInvested)}</p>
           </div>
           <div className="bg-white/[0.04] rounded-lg p-2">
-            <p className="text-[10px] text-gray-600">Return Rate</p>
+            <p className="text-[10px] text-gray-600">{tr('ui.return_rate')}</p>
             <p className={`text-sm font-bold ${portfolioSummary.profitLossPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>{portfolioSummary.profitLossPercent.toFixed(1)}%</p>
           </div>
         </div>
@@ -669,7 +670,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-lg bg-matte rounded-t-2xl sm:rounded-2xl p-4 max-h-[90vh] overflow-y-auto animate-slide-up">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold text-white">{editTarget ? 'Edit Asset' : 'Add Asset'}</h2>
+          <h2 className="text-base font-bold text-white">{editTarget ? tr('ui.edit_asset') : tr('ui.add_asset')}</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors">
             <X size={18} className="text-gray-400" />
           </button>
@@ -677,7 +678,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
 
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Asset Type</label>
+            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.asset_type')}</label>
             <div className="grid grid-cols-2 gap-1.5 mt-1">
               {ASSET_TYPES.map((at) => {
                 const Icon = ASSET_TYPE_ICONS[at.id] || HelpCircle
@@ -691,7 +692,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
                     }`}
                   >
                     <Icon size={12} />
-                    {at.label}
+                    {trLabel(at.label)}
                   </button>
                 )
               })}
@@ -699,18 +700,18 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
           </div>
 
           <div>
-            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Asset Name</label>
+            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.asset_name')}</label>
             <input
               value={form.assetName}
               onChange={(e) => setForm((prev) => ({ ...prev, assetName: e.target.value }))}
-              placeholder="e.g. HDFC Bank Savings"
+              placeholder={tr('ui.e_g_hdfc_bank_savings')}
               className="w-full bg-white/[0.04] rounded-xl px-3 py-2 text-sm text-white outline-none mt-1 placeholder:text-gray-600"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Quantity</label>
+              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.quantity')}</label>
               <input
                 type="number"
                 value={form.quantity}
@@ -720,7 +721,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
               />
             </div>
             <div>
-              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Purchase Price</label>
+              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.purchase_price')}</label>
               <input
                 type="number"
                 value={form.purchasePrice}
@@ -733,7 +734,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Current Value</label>
+              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.current_value')}</label>
               <input
                 type="number"
                 value={form.currentValue}
@@ -743,7 +744,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
               />
             </div>
             <div>
-              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Invested Amount</label>
+              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.invested_amount')}</label>
               <input
                 type="number"
                 value={form.investedAmount}
@@ -755,11 +756,11 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
           </div>
 
           <div>
-            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Notes</label>
+            <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.notes')}</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
-              placeholder="Optional notes..."
+              placeholder={tr('ui.optional_notes')}
               rows={2}
               className="w-full bg-white/[0.04] rounded-xl px-3 py-2 text-sm text-white outline-none mt-1 placeholder:text-gray-600 resize-none"
             />
@@ -767,13 +768,13 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
 
           {goalOptions.length > 0 && (
             <div>
-              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Link to Goal</label>
+              <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{tr('ui.link_to_goal')}</label>
               <select
                 value={form.goalId}
                 onChange={(e) => setForm((prev) => ({ ...prev, goalId: e.target.value }))}
                 className="w-full bg-white/[0.04] rounded-xl px-3 py-2 text-sm text-white outline-none mt-1"
               >
-                <option value="">No goal linked</option>
+                <option value="">{tr('ui.no_goal_linked')}</option>
                 {goalOptions.map((g) => (
                   <option key={g.id} value={g.id}>{g.name || g.title}</option>
                 ))}
@@ -785,7 +786,7 @@ function AssetFormModal({ form, setForm, editTarget, onClose, onSubmit, goals })
             onClick={onSubmit}
             className="w-full py-2.5 rounded-xl bg-neon text-matte font-bold text-sm hover:brightness-110 transition-all"
           >
-            {editTarget ? 'Update Asset' : 'Add Asset'}
+            {editTarget ? tr('ui.update_asset') : tr('ui.add_asset')}
           </button>
         </div>
       </div>

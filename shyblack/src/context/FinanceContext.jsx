@@ -5,7 +5,6 @@ import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
 import { buildIndexes } from '../utils/indexer'
 import { saveSnapshot, findRecoverySnapshot, getRecoveryChainSummary, detectCorruption } from '../utils/snapshotRecovery'
 import { getBackupHealth, getBackupStats } from '../utils/backupHealth'
-import { getBudgets, saveBudgets } from '../utils/budgets'
 import { getRecurringTransactions, saveRecurringTransactions, getDueRecurringTransactions, advanceItem, getNextDueDate, runDueRecurring, buildRecurringTransaction, isGeneratedBy } from '../utils/recurring'
 import { getTags, saveTags } from '../utils/tags'
 import { getSecuritySettings, saveSecuritySettings } from '../utils/security'
@@ -38,7 +37,7 @@ import {
 } from '../utils/emiNotifications'
 import { runAllDataChecks } from '../utils/dataQuality'
 import { generateReviewSummary } from '../utils/reviewCenter'
-import { getBudgetsV2, saveBudgetsV2, recalculateBudgetSpending, getBudgetDashboardStats, getBudgetHealthV2, getBudgetAlerts, getOverspentCategories, createBudget as createBudgetV2Util, updateBudget as updateBudgetV2Util, deleteBudget as deleteBudgetV2Util, archiveBudget, reactivateBudget } from '../utils/budgetUtils'
+import { saveBudgetsV2, migrateLegacyBudgets, toCategoryLimits, mergeCategoryLimits, recalculateBudgetSpending, getBudgetDashboardStats, getBudgetHealthV2, getBudgetAlerts, getOverspentCategories, createBudget as createBudgetV2Util, updateBudget as updateBudgetV2Util, deleteBudget as deleteBudgetV2Util, archiveBudget, reactivateBudget } from '../utils/budgetUtils'
 import { generateSmartRecommendations, generateSpendingInsights, calculateSavingsRate, generateEmiInsights, generateDebtInsights, generateRecurringInsights, calculateFinancialScore as calcFinancialScore } from '../utils/insightsEngine'
 import { getReceipts, saveReceipts, createReceipt as createReceiptUtil, updateReceipt as updateReceiptUtil, deleteReceipt as deleteReceiptUtil, getReceiptStats } from '../utils/receiptUtils'
 import { getWealthAssets, saveWealthAssets, createWealthAsset as createWealthAssetUtil, updateWealthAsset as updateWealthAssetUtil, deleteWealthAsset as deleteWealthAssetUtil, calculateNetWorth, getNetWorthHistory, getAssetAllocation, getPortfolioSummary, calculateWealthScore, getWealthDashboardStats } from '../utils/wealthUtils'
@@ -138,7 +137,6 @@ function loadInitialState() {
     return {
       transactions,
       savingsGoal: sanitizeSavingsGoal(safeStorage.get(STORAGE_KEYS.SAVINGS, { target: 0, saved: 0 })),
-      budgets: getBudgets(),
       recurring: getRecurringTransactions(),
       tags: getTags(),
       security: getSecuritySettings(),
@@ -148,7 +146,7 @@ function loadInitialState() {
       emis: getEmis(),
       accounts: getAccounts(),
       documents: docs,
-      budgetsV2: getBudgetsV2(),
+      budgetsV2: migrateLegacyBudgets(transactions),
       receipts: getReceipts(),
       wealthAssets: getWealthAssets(),
       splits: getSplits(),
@@ -160,7 +158,6 @@ function loadInitialState() {
     return {
       transactions: sanitizeTransactions(fallbackSnap?.transactions || []),
       savingsGoal: fallbackSnap?.savingsGoal || { target: 0, saved: 0 },
-      budgets: {},
       budgetsV2: [],
       receipts: [],
       wealthAssets: [],
@@ -180,7 +177,9 @@ function loadInitialState() {
 
 export function FinanceProvider({ children }) {
   const [state, setState] = useState(loadInitialState)
-  const { transactions, savingsGoal, budgets, budgetsV2, receipts, wealthAssets, recurring, tags, security, debts, goals, templates, emis, accounts, documents, splits, _recoverySnapshot } = state
+  const { transactions, savingsGoal, budgetsV2, receipts, wealthAssets, recurring, tags, security, debts, goals, templates, emis, accounts, documents, splits, _recoverySnapshot } = state
+  // Monthly limit per category, for alerts, forecasts and health scores.
+  const budgets = useMemo(() => toCategoryLimits(budgetsV2), [budgetsV2])
   const [notification, setNotification] = useState(null)
   const [recoverySnapshot, setRecoverySnapshot] = useState(_recoverySnapshot)
   const [backupVersion, setBackupVersion] = useState(0)
@@ -247,7 +246,7 @@ export function FinanceProvider({ children }) {
           saveSnapshot(transactionsRef.current, savingsGoalRef.current)
           const accts = safeStorage.get(STORAGE_KEYS.NET_WORTH_ACCOUNTS, [])
           const dts = safeStorage.get(STORAGE_KEYS.DEBTS, [])
-          saveNetWorthSnapshot(transactionsRef.current, dts, accts)
+          saveNetWorthSnapshot(transactionsRef.current, dts, accts, getEmis(), getWealthAssets())
         } catch { /* silent */ }
       }
     }
@@ -256,7 +255,6 @@ export function FinanceProvider({ children }) {
   }, [])
 
   useEffect(() => { try { safeStorage.set(STORAGE_KEYS.SAVINGS, savingsGoal) } catch { /* silent */ } }, [savingsGoal])
-  useEffect(() => { try { saveBudgets(budgets) } catch { /* silent */ } }, [budgets])
   useEffect(() => { try { saveRecurringTransactions(recurring) } catch { /* silent */ } }, [recurring])
   useEffect(() => { try { saveBudgetsV2(budgetsV2) } catch { /* silent */ } }, [budgetsV2])
   useEffect(() => { try { saveReceipts(receipts) } catch { /* silent */ } }, [receipts])
@@ -746,20 +744,6 @@ export function FinanceProvider({ children }) {
     setState((prev) => ({ ...prev, savingsGoal: { ...prev.savingsGoal, ...updates } }))
   }, [])
 
-  const updateBudgets = useCallback((newBudgets) => {
-    setState((prev) => ({ ...prev, budgets: newBudgets }))
-  }, [])
-
-  const updateBudgetLimit = useCallback((category, limit) => {
-    setState((prev) => ({
-      ...prev,
-      budgets: {
-        ...prev.budgets,
-        [category]: { ...prev.budgets[category], limit, spent: prev.budgets[category]?.spent || 0 },
-      },
-    }))
-  }, [])
-
   const addRecurring = useCallback((item) => {
     const newItem = { ...item, id: generateId(), createdAt: Date.now() }
     setState((prev) => ({ ...prev, recurring: [...prev.recurring, newItem] }))
@@ -1118,7 +1102,6 @@ export function FinanceProvider({ children }) {
     setState({
       transactions: [],
       savingsGoal: { target: 0, saved: 0 },
-      budgets: {},
       budgetsV2: [],
       recurring: [],
       tags: [],
@@ -1148,7 +1131,6 @@ export function FinanceProvider({ children }) {
       ...prev,
       ...(txs ? { transactions: txs } : {}),
       ...(svg ? { savingsGoal: svg } : {}),
-      ...(data.budgets ? { budgets: data.budgets } : {}),
       ...(data.recurring ? { recurring: data.recurring } : {}),
       ...(dts ? { debts: dts } : {}),
       ...(data.emis ? { emis: data.emis } : {}),
@@ -1157,7 +1139,10 @@ export function FinanceProvider({ children }) {
       ...(Array.isArray(data.goals) ? { goals: data.goals } : {}),
       ...(Array.isArray(data.tags) ? { tags: data.tags } : {}),
       ...(Array.isArray(data.templates) ? { templates: data.templates } : {}),
-      ...(Array.isArray(data.budgetsV2) ? { budgetsV2: data.budgetsV2 } : {}),
+      // Backups from older versions kept category limits in a separate section.
+      ...(Array.isArray(data.budgetsV2) || data.budgets
+        ? { budgetsV2: mergeCategoryLimits(Array.isArray(data.budgetsV2) ? data.budgetsV2 : prev.budgetsV2, data.budgets) }
+        : {}),
       ...(Array.isArray(data.receipts) ? { receipts: data.receipts } : {}),
       ...(Array.isArray(data.documents) ? { documents: data.documents } : {}),
       ...(Array.isArray(data.splits) ? { splits: data.splits } : {}),
@@ -1635,12 +1620,12 @@ export function FinanceProvider({ children }) {
   }, [])
 
   const netWorthData = useMemo(() => {
-    try { return calculateNetWorth(wealthAssets, accounts, emis, debts) } catch { return { totalAssets: 0, totalLiabilities: 0, netWorth: 0, accountBalances: 0, cash: 0 } }
-  }, [wealthAssets, accounts, emis, debts])
+    try { return calculateNetWorth(wealthAssets, accounts, emis, debts, transactions) } catch { return { totalAssets: 0, totalLiabilities: 0, netWorth: 0, accountBalances: 0, cash: 0 } }
+  }, [wealthAssets, accounts, emis, debts, transactions])
 
   const netWorthHistory = useMemo(() => {
-    try { return getNetWorthHistory(wealthAssets, accounts, emis, debts) } catch { return [] }
-  }, [wealthAssets, accounts, emis, debts])
+    try { return getNetWorthHistory(wealthAssets, accounts, emis, debts, 12, transactions) } catch { return [] }
+  }, [wealthAssets, accounts, emis, debts, transactions])
 
   const assetAllocation = useMemo(() => {
     try { return getAssetAllocation(wealthAssets) } catch { return [] }
@@ -1651,12 +1636,12 @@ export function FinanceProvider({ children }) {
   }, [wealthAssets])
 
   const wealthScore = useMemo(() => {
-    try { return calculateWealthScore(wealthAssets, accounts, emis, debts) } catch { return { diversificationScore: 0, liquidityScore: 0, debtRatio: 0, investmentRatio: 0, overallScore: 0, grade: 'N/A', breakdown: [] } }
-  }, [wealthAssets, accounts, emis, debts])
+    try { return calculateWealthScore(wealthAssets, accounts, emis, debts, transactions) } catch { return { diversificationScore: 0, liquidityScore: 0, debtRatio: 0, investmentRatio: 0, overallScore: 0, grade: 'N/A', breakdown: [] } }
+  }, [wealthAssets, accounts, emis, debts, transactions])
 
   const wealthDashboardStats = useMemo(() => {
-    try { return getWealthDashboardStats(wealthAssets, accounts, emis, debts) } catch { return { netWorth: 0, totalAssets: 0, totalLiabilities: 0, totalInvested: 0, totalCurrent: 0, totalProfitLoss: 0, profitLossPercent: 0, assetCount: 0, wealthScore: 0, wealthGrade: 'N/A', topAllocation: [] } }
-  }, [wealthAssets, accounts, emis, debts])
+    try { return getWealthDashboardStats(wealthAssets, accounts, emis, debts, transactions) } catch { return { netWorth: 0, totalAssets: 0, totalLiabilities: 0, totalInvested: 0, totalCurrent: 0, totalProfitLoss: 0, profitLossPercent: 0, assetCount: 0, wealthScore: 0, wealthGrade: 'N/A', topAllocation: [] } }
+  }, [wealthAssets, accounts, emis, debts, transactions])
 
   const documentStats = useMemo(() => {
     try { return getDocumentStats(documents) } catch { return { total: 0, totalFileSize: 0, thisMonth: 0, byCategory: {}, recent: [] } }
@@ -1836,7 +1821,7 @@ export function FinanceProvider({ children }) {
     ...receiptActions,
     ...wealthActions,
     ...splitActions,
-    updateSavings, updateBudgets, updateBudgetLimit, updateSecurity,
+    updateSavings, updateSecurity,
     updateAccounts, clearAllData, importData, dismissNotification,
     restoreFromSnapshot, reloadFromStorage, handleCreateBackup,
   }), [
@@ -1847,7 +1832,7 @@ export function FinanceProvider({ children }) {
     transactionActions, recurringActions, budgetActions, tagActions,
     debtActions, goalActions, templateActions, emiActions, documentActions, receiptActions, wealthActions,
     splitActions,
-    updateSavings, updateBudgets, updateBudgetLimit, updateSecurity,
+    updateSavings, updateSecurity,
     updateAccounts, clearAllData, importData, dismissNotification,
     restoreFromSnapshot, reloadFromStorage, handleCreateBackup,
   ])

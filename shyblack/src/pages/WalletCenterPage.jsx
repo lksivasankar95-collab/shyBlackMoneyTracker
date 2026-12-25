@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { ChevronLeft, Check, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useToast } from '../components/Toast'
 import GlassCard from '../components/GlassCard'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -89,7 +89,7 @@ export default function WalletCenterPage({ onNavigate }) {
           </div>
           <div>
             <p className="text-[10px] text-gray-500">{t('wallets.active')}</p>
-            <p className="text-sm font-semibold text-white">{wallets.find((wallet) => wallet.id === activeId)?.name}</p>
+            <p className="text-sm font-semibold text-white">{trLabel(wallets.find((wallet) => wallet.id === activeId)?.name)}</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -128,7 +128,7 @@ export default function WalletCenterPage({ onNavigate }) {
                   />
                 ) : (
                   <button onClick={() => handleSwitch(wallet.id)} className="flex-1 text-left min-w-0">
-                    <p className={`text-sm font-semibold truncate ${isActive ? 'text-neon' : 'text-white'}`}>{wallet.name}</p>
+                    <p className={`text-sm font-semibold truncate ${isActive ? 'text-neon' : 'text-white'}`}>{trLabel(wallet.name)}</p>
                     <p className="text-[10px] text-gray-600">{isActive ? t('wallets.current') : t('wallets.tap_to_switch')}</p>
                   </button>
                 )}

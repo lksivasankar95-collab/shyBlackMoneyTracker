@@ -6,7 +6,7 @@ import {
   Clock, FileText, Repeat2,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import {
   getTodayReview, getWeekReview, getBudgetReview,
@@ -41,7 +41,7 @@ function StatCard({ label, value, color = 'text-gray-300', sub }) {
   return (
     <div className="glass p-3 rounded-xl text-center min-w-0">
       <p className="text-[18px] font-bold tabular-nums leading-tight mb-0.5">{value}</p>
-      <p className={`text-[10px] ${color.includes('text-') ? color : 'text-gray-500'}`}>{label}</p>
+      <p className={`text-[10px] ${color.includes('text-') ? color : 'text-gray-500'}`}>{trLabel(label)}</p>
       {sub && <p className="text-[9px] text-gray-600 mt-0.5">{sub}</p>}
     </div>
   )
@@ -71,8 +71,8 @@ function CategoryBar({ label, amount, percentage, max, color = 'bg-blue-500' }) 
 function InsightCard({ insight }) {
   return (
     <div className={`p-3 rounded-xl border ${severityColors[insight.severity] || 'border-white/10'}`}>
-      <p className="text-xs font-medium mb-1">{insight.message}</p>
-      {insight.detail && <p className="text-[10px] text-gray-500">{insight.detail}</p>}
+      <p className="text-xs font-medium mb-1">{trLabel(insight.message)}</p>
+      {insight.detail && <p className="text-[10px] text-gray-500">{trLabel(insight.detail)}</p>}
     </div>
   )
 }
@@ -85,8 +85,8 @@ function AlertCard({ alert }) {
     <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/5">
       <Icon size={16} className={`mt-0.5 shrink-0 ${colorMap[alert.severity] || 'text-gray-400'}`} />
       <div className="min-w-0">
-        <p className="text-xs font-medium text-gray-300">{alert.message}</p>
-        {alert.detail && <p className="text-[10px] text-gray-500 mt-0.5">{alert.detail}</p>}
+        <p className="text-xs font-medium text-gray-300">{trLabel(alert.message)}</p>
+        {alert.detail && <p className="text-[10px] text-gray-500 mt-0.5">{trLabel(alert.detail)}</p>}
       </div>
     </div>
   )
@@ -99,7 +99,7 @@ function ReviewCard({ review, expanded, onToggle, t }) {
       <button onClick={onToggle} className="w-full text-left">
         <div className="flex items-center gap-2 mb-3">
           <Calendar size={14} className="text-blue-400" />
-          <h2 className="text-sm font-semibold text-gray-300">{review.label}</h2>
+          <h2 className="text-sm font-semibold text-gray-300">{trLabel(review.label)}</h2>
           {expanded ? <ChevronUp size={14} className="text-gray-500 ml-auto" /> : <ChevronDown size={14} className="text-gray-500 ml-auto" />}
         </div>
         <div className="grid grid-cols-3 gap-2 mb-2">
@@ -282,7 +282,7 @@ export default function ReviewCenterPage({ onNavigate }) {
             <ArrowLeft size={18} className="text-gray-400" />
           </button>
           <BarChart3 size={18} className="text-blue-400" />
-          <h1 className="text-xl font-bold">Smart Review Center</h1>
+          <h1 className="text-xl font-bold">{tr('ui.smart_review_center')}</h1>
         </div>
         <GlassCard>
           <EmptyState icon={FileText} title={t('review_center.no_data_title')} description={t('review_center.no_data_desc')} />
@@ -298,13 +298,13 @@ export default function ReviewCenterPage({ onNavigate }) {
   const sectionList = [
     { id: 'budget', title: 'Budget Review', icon: sectionIcons.budget, content: (
       budgetReview.length === 0 ? (
-        <p className="text-xs text-gray-500">No budgets set up yet</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_budgets_set_up_yet')}</p>
       ) : (
         <div className="space-y-2">
           {budgetReview.map((b) => (
             <div key={b.id}>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-gray-400">{b.label}</span>
+                <span className="text-gray-400">{trLabel(b.label)}</span>
                 <span className="text-gray-300 tabular-nums">
                   {formatCurrency(b.spent)} / {formatCurrency(b.limit)}
                 </span>
@@ -321,7 +321,7 @@ export default function ReviewCenterPage({ onNavigate }) {
                 <span className={b.status === 'exceeded' ? 'text-red-400' : b.status === 'warning' ? 'text-amber-400' : 'text-emerald-400'}>
                   {b.percentage}%
                 </span>
-                <span className="text-gray-500">{formatCurrency(b.remaining)} remaining</span>
+                <span className="text-gray-500">{formatCurrency(b.remaining)} {tr('ui.remaining')}</span>
               </div>
             </div>
           ))}
@@ -330,31 +330,31 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'spending', title: 'Spending Analysis', icon: sectionIcons.spending, content: (
       spendingReview.count === 0 ? (
-        <p className="text-xs text-gray-500">No expenses this month</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_expenses_this_month')}</p>
       ) : (
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
-            <StatCard label="Total" value={formatCurrency(spendingReview.total)} color="text-red-400" />
-            <StatCard label="Transactions" value={spendingReview.count} color="text-blue-400" />
-            <StatCard label="Average" value={formatCurrency(Math.round(spendingReview.average))} color="text-gray-300" />
+            <StatCard label={tr('ui.total')} value={formatCurrency(spendingReview.total)} color="text-red-400" />
+            <StatCard label={tr('ui.transactions')} value={spendingReview.count} color="text-blue-400" />
+            <StatCard label={tr('ui.average')} value={formatCurrency(Math.round(spendingReview.average))} color="text-gray-300" />
           </div>
           {spendingReview.topCategories.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Categories</p>
+              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('ui.categories')}</p>
               <div className="space-y-1.5">
                 {spendingReview.topCategories.map((c) => (
-                  <CategoryBar key={c.category} label={c.label} amount={c.amount} max={maxSpending} />
+                  <CategoryBar key={c.category} label={trLabel(c.label)} amount={c.amount} max={maxSpending} />
                 ))}
               </div>
             </div>
           )}
           {spendingReview.topMerchants.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Most Used Payees</p>
+              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('ui.most_used_payees')}</p>
               <div className="space-y-1">
                 {spendingReview.topMerchants.map((m, i) => (
                   <div key={i} className="flex items-center justify-between text-xs">
-                    <span className="text-gray-400 truncate mr-2">{m.name}</span>
+                    <span className="text-gray-400 truncate mr-2">{trLabel(m.name)}</span>
                     <span className="text-gray-500">{m.count}x</span>
                   </div>
                 ))}
@@ -366,20 +366,20 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'income', title: 'Income Analysis', icon: sectionIcons.income, content: (
       incomeReview.count === 0 ? (
-        <p className="text-xs text-gray-500">No income this month</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_income_this_month')}</p>
       ) : (
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
-            <StatCard label="Total" value={formatCurrency(incomeReview.total)} color="text-emerald-400" />
-            <StatCard label="Sources" value={incomeReview.count} color="text-blue-400" />
-            <StatCard label="Avg/Source" value={formatCurrency(incomeReview.count > 0 ? Math.round(incomeReview.total / incomeReview.count) : 0)} color="text-gray-300" />
+            <StatCard label={tr('ui.total')} value={formatCurrency(incomeReview.total)} color="text-emerald-400" />
+            <StatCard label={tr('ui.sources')} value={incomeReview.count} color="text-blue-400" />
+            <StatCard label={tr('ui.avg_source')} value={formatCurrency(incomeReview.count > 0 ? Math.round(incomeReview.total / incomeReview.count) : 0)} color="text-gray-300" />
           </div>
           {incomeReview.sources.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Income Sources</p>
+              <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('ui.income_sources')}</p>
               <div className="space-y-1.5">
                 {incomeReview.sources.map((s) => (
-                  <CategoryBar key={s.category} label={s.label} amount={s.amount} max={maxIncome} color="bg-emerald-500" />
+                  <CategoryBar key={s.category} label={trLabel(s.label)} amount={s.amount} max={maxIncome} color="bg-emerald-500" />
                 ))}
               </div>
             </div>
@@ -389,25 +389,25 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'debt', title: 'Debt Review', icon: sectionIcons.debt, content: (
       <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Owed to You" value={formatCurrency(debts?.filter((d) => d.type === 'lent' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0))} color="text-emerald-400" />
-        <StatCard label="You Owe" value={formatCurrency(debts?.filter((d) => d.type === 'borrowed' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0))} color="text-red-400" />
-        <StatCard label="Total Debts" value={debts?.length || 0} color="text-blue-400" />
-        <StatCard label="Overdue" value={debts?.filter((d) => d.dueDate && d.status !== 'settled' && new Date(d.dueDate) < new Date()).length || 0} color="text-amber-400" />
+        <StatCard label={tr('ui.owed_to_you')} value={formatCurrency(debts?.filter((d) => d.type === 'lent' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0))} color="text-emerald-400" />
+        <StatCard label={tr('ui.you_owe')} value={formatCurrency(debts?.filter((d) => d.type === 'borrowed' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0))} color="text-red-400" />
+        <StatCard label={tr('ui.total_debts')} value={debts?.length || 0} color="text-blue-400" />
+        <StatCard label={tr('ui.overdue')} value={debts?.filter((d) => d.dueDate && d.status !== 'settled' && new Date(d.dueDate) < new Date()).length || 0} color="text-amber-400" />
       </div>
     )},
     { id: 'trading', title: 'Trading Review', icon: sectionIcons.trading, content: (
       tradingReview.depositCount === 0 && tradingReview.withdrawalCount === 0 ? (
-        <p className="text-xs text-gray-500">No trading activity this month</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_trading_activity_this_month')}</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <StatCard label="Deposits" value={tradingReview.depositCount} sub={formatCurrency(tradingReview.depositAmount)} color="text-red-400" />
-          <StatCard label="Withdrawals" value={tradingReview.withdrawalCount} sub={formatCurrency(tradingReview.withdrawalAmount)} color="text-emerald-400" />
+          <StatCard label={tr('ui.deposits')} value={tradingReview.depositCount} sub={formatCurrency(tradingReview.depositAmount)} color="text-red-400" />
+          <StatCard label={tr('ui.withdrawals')} value={tradingReview.withdrawalCount} sub={formatCurrency(tradingReview.withdrawalAmount)} color="text-emerald-400" />
           <div className="col-span-2">
             <StatCard
-              label="Net Cash Flow"
+              label={tr('ui.net_cash_flow')}
               value={formatCurrency(Math.abs(tradingReview.netFlow))}
               color={tradingReview.netFlow >= 0 ? 'text-emerald-400' : 'text-red-400'}
-              sub={tradingReview.netFlow >= 0 ? 'Net positive (profit)' : 'Net negative (loss)'}
+              sub={tradingReview.netFlow >= 0 ? tr('ui.net_positive_profit') : tr('ui.net_negative_loss')}
             />
           </div>
         </div>
@@ -415,7 +415,7 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'goals', title: 'Goal Review', icon: sectionIcons.goals, content: (
       goalReview.length === 0 ? (
-        <p className="text-xs text-gray-500">No savings goals set up yet</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_savings_goals_set_up_yet')}</p>
       ) : (
         <div className="space-y-3">
           {goalReview.map((g) => (
@@ -434,8 +434,8 @@ export default function ReviewCenterPage({ onNavigate }) {
               </div>
               <div className="flex items-center justify-between text-[10px] mt-0.5">
                 <span className={g.achieved ? 'text-emerald-400' : 'text-purple-400'}>{g.percentage}%</span>
-                {!g.achieved && <span className="text-gray-500">{formatCurrency(g.remaining)} to go</span>}
-                {g.achieved && <span className="text-emerald-400">Achieved!</span>}
+                {!g.achieved && <span className="text-gray-500">{formatCurrency(g.remaining)} {tr('ui.to_go')}</span>}
+                {g.achieved && <span className="text-emerald-400">{tr('ui.achieved')}</span>}
               </div>
             </div>
           ))}
@@ -444,7 +444,7 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'insights', title: 'Financial Insights', icon: sectionIcons.insights, content: (
       smartInsights.length === 0 ? (
-        <p className="text-xs text-gray-500">Add more transactions to generate insights</p>
+        <p className="text-xs text-gray-500">{tr('ui.add_more_transactions_to_generate_insights')}</p>
       ) : (
         <div className="space-y-2">
           {smartInsights.slice(0, 6).map((insight, i) => (
@@ -455,7 +455,7 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'alerts', title: 'Smart Alerts', icon: sectionIcons.alerts, content: (
       alerts.length === 0 ? (
-        <p className="text-xs text-gray-500">No alerts — your finances look healthy!</p>
+        <p className="text-xs text-gray-500">{tr('ui.no_alerts_your_finances_look_healthy')}</p>
       ) : (
         <div className="space-y-2">
           {alerts.map((alert, i) => (
@@ -466,15 +466,15 @@ export default function ReviewCenterPage({ onNavigate }) {
     )},
     { id: 'charts', title: 'Charts (6-Month Trend)', icon: sectionIcons.charts, content: (
       chartData.length === 0 ? (
-        <p className="text-xs text-gray-500">Not enough data for charts</p>
+        <p className="text-xs text-gray-500">{tr('ui.not_enough_data_for_charts')}</p>
       ) : (
         <div className="space-y-3">
           <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Income vs Expense</p>
+            <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('ui.income_vs_expense')}</p>
             <div className="space-y-1.5">
               {chartData.map((m) => (
                 <div key={m.month} className="space-y-0.5">
-                  <span className="text-[10px] text-gray-500">{m.month}</span>
+                  <span className="text-[10px] text-gray-500">{trLabel(m.month)}</span>
                   <div className="flex items-center gap-1">
                     <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden flex">
                       <div
@@ -495,7 +495,7 @@ export default function ReviewCenterPage({ onNavigate }) {
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Monthly Savings</p>
+            <p className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('ui.monthly_savings')}</p>
             <div className="flex items-end gap-1.5 h-16">
               {chartData.map((m) => {
                 const allPositive = [...chartData.map((d) => d.savings)]
@@ -509,7 +509,7 @@ export default function ReviewCenterPage({ onNavigate }) {
                         style={{ height: `${height}%` }}
                       />
                     </div>
-                    <span className="text-[8px] text-gray-600">{m.month}</span>
+                    <span className="text-[8px] text-gray-600">{trLabel(m.month)}</span>
                   </div>
                 )
               })}
@@ -527,7 +527,7 @@ export default function ReviewCenterPage({ onNavigate }) {
           <ArrowLeft size={18} className="text-gray-400" />
         </button>
         <BarChart3 size={18} className="text-blue-400" />
-        <h1 className="text-xl font-bold">Smart Review Center</h1>
+        <h1 className="text-xl font-bold">{tr('ui.smart_review_center')}</h1>
       </div>
 
       <div className="flex gap-1.5 mb-4">
@@ -541,7 +541,7 @@ export default function ReviewCenterPage({ onNavigate }) {
                 : 'text-gray-500 hover:text-white'
             }`}
           >
-            {tab.label}
+            {trLabel(tab.label)}
           </button>
         ))}
       </div>
@@ -550,22 +550,22 @@ export default function ReviewCenterPage({ onNavigate }) {
         {activePeriod === 'today' && todayReview && (
           <div className="grid grid-cols-4 gap-2">
             <StatCard
-              label="Income"
+              label={tr('ui.income')}
               value={formatCurrency(todayReview.income)}
               color="text-emerald-400"
             />
             <StatCard
-              label="Spent"
+              label={tr('ui.spent')}
               value={formatCurrency(todayReview.expense)}
               color="text-red-400"
             />
             <StatCard
-              label="Savings"
+              label={tr('ui.savings')}
               value={formatCurrency(todayReview.savings)}
               color={todayReview.savings >= 0 ? 'text-emerald-400' : 'text-red-400'}
             />
             <StatCard
-              label="Txns"
+              label={tr('ui.txns')}
               value={todayReview.count}
               color="text-blue-400"
             />
@@ -574,17 +574,17 @@ export default function ReviewCenterPage({ onNavigate }) {
         {activePeriod === 'week' && weekReview && (
           <div className="space-y-3">
             <div className="grid grid-cols-4 gap-2">
-              <StatCard label="Income" value={formatCurrency(weekReview.income)} color="text-emerald-400" />
-              <StatCard label="Spent" value={formatCurrency(weekReview.expense)} color="text-red-400" />
-              <StatCard label="Savings" value={formatCurrency(weekReview.savings)} color={weekReview.savings >= 0 ? 'text-emerald-400' : 'text-red-400'} />
-              <StatCard label="Txns" value={weekReview.count} color="text-blue-400" />
+              <StatCard label={tr('ui.income')} value={formatCurrency(weekReview.income)} color="text-emerald-400" />
+              <StatCard label={tr('ui.spent')} value={formatCurrency(weekReview.expense)} color="text-red-400" />
+              <StatCard label={tr('ui.savings')} value={formatCurrency(weekReview.savings)} color={weekReview.savings >= 0 ? 'text-emerald-400' : 'text-red-400'} />
+              <StatCard label={tr('ui.txns')} value={weekReview.count} color="text-blue-400" />
             </div>
             {weekReview.topCategories.length > 0 && (
               <GlassCard>
-                <p className="text-[10px] font-semibold text-gray-500 uppercase mb-1.5">Top Categories</p>
+                <p className="text-[10px] font-semibold text-gray-500 uppercase mb-1.5">{tr('ui.top_categories')}</p>
                 {weekReview.topCategories.map((c) => (
                   <div key={c.category} className="flex items-center justify-between text-xs py-0.5">
-                    <span className="text-gray-400">{c.label}</span>
+                    <span className="text-gray-400">{trLabel(c.label)}</span>
                     <span className="text-gray-300 tabular-nums">{formatCurrency(c.amount)}</span>
                   </div>
                 ))}
@@ -605,7 +605,7 @@ export default function ReviewCenterPage({ onNavigate }) {
                       : 'text-gray-500 hover:text-white'
                   }`}
                 >
-                  {tab.label}
+                  {trLabel(tab.label)}
                 </button>
               ))}
             </div>
@@ -624,7 +624,7 @@ export default function ReviewCenterPage({ onNavigate }) {
           <SectionCard
             key={section.id}
             id={section.id}
-            title={section.title}
+            title={trLabel(section.title)}
             icon={section.icon}
             expanded={sections[section.id]}
             onToggle={() => toggleSection(section.id)}

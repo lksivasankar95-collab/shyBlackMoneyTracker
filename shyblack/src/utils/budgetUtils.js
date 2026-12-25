@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { ALL_CATEGORIES } from './constants'
 import { getCategoryBreakdown } from './analytics'
 
 export const BUDGET_PERIODS = {
@@ -40,6 +41,51 @@ function normalizeBudget(b) {
     createdAt: b.createdAt || Date.now(),
     updatedAt: b.updatedAt || Date.now(),
   }
+}
+
+const LEGACY_DEFAULTS = { food: 5000, fuel: 3000, bills: 8000, subscription: 2000, shopping: 5000 }
+
+/** Active monthly budgets as { category: { limit, spent, rollover } }. */
+export function toCategoryLimits(budgets) {
+  const out = {}
+  for (const b of budgets || []) {
+    if (!b.active || b.period !== BUDGET_PERIODS.MONTHLY || !(b.amount > 0)) continue
+    const prev = out[b.category]
+    out[b.category] = { limit: (prev?.limit || 0) + b.amount, spent: b.spent || 0, rollover: 0 }
+  }
+  return out
+}
+
+/** Adds old per-category limits as monthly budgets where the category has none. */
+export function mergeCategoryLimits(budgets, limits) {
+  const list = Array.isArray(budgets) ? budgets : []
+  const have = new Set(list.filter((b) => b.active !== false && (b.period || 'monthly') === 'monthly').map((b) => b.category))
+  const added = Object.entries(limits || {})
+    .filter(([category, b]) => Number(b?.limit) > 0 && !have.has(category))
+    .map(([category, b]) => normalizeBudget({
+      id: generateId(),
+      name: ALL_CATEGORIES.find((c) => c.id === category)?.label || category.replace(/_/g, ' '),
+      category,
+      amount: Number(b.limit),
+      spent: b.spent || 0,
+    }))
+  return added.length ? [...list, ...added] : list
+}
+
+/**
+ * There used to be two budget screens with separate data. Moves the old limits
+ * into this one, once. The sample limits every install started with are skipped
+ * unless the user changed at least one of them.
+ */
+export function migrateLegacyBudgets(transactions = []) {
+  const legacy = safeStorage.get(STORAGE_KEYS.BUDGETS, null)
+  const entries = Object.entries(legacy && typeof legacy === 'object' ? legacy : {})
+  if (entries.length === 0) return getBudgetsV2()
+  const untouched = entries.every(([c, b]) => LEGACY_DEFAULTS[c] === Number(b?.limit))
+  const merged = untouched ? getBudgetsV2() : mergeCategoryLimits(getBudgetsV2(), legacy)
+  if (safeStorage.set(STORAGE_KEYS.BUDGETS_V2, merged) === false) return merged
+  safeStorage.set(STORAGE_KEYS.BUDGETS, {})
+  return untouched ? merged : recalculateBudgetSpending(transactions)
 }
 
 export function createBudget(data) {

@@ -1,5 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import i18n from 'i18next'
+import { trLabel } from '../i18n'
 
 const CHANNEL_ID = 'finora_finance'
 const GROUP_KEY = 'finance_notifications'
@@ -128,8 +129,8 @@ export async function sendNotification(type, options = {}) {
   await initializeNotificationChannel()
 
   const id = options.id != null ? options.id : generateId(type)
-  const title = options.title || i18n.t(`notifications.${type}.title`)
-  const body = options.body || i18n.t(`notifications.${type}.body`, options.bodyParams || {})
+  const title = trLabel(options.title) || i18n.t(`notifications.${type}.title`)
+  const body = trLabel(options.body) || i18n.t(`notifications.${type}.body`, options.bodyParams || {})
 
   const notification = {
     id,

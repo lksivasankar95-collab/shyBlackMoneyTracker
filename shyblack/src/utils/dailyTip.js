@@ -1,3 +1,5 @@
+import { localTips } from '../i18n'
+
 const DAILY_TIPS = [
   // Expense Tracking
   "Track every expense, no matter how small. Awareness is the first step to financial control.",
@@ -457,5 +459,6 @@ function getDayOfYear() {
 }
 
 export function getTodaysTip() {
-  return DAILY_TIPS[getDayOfYear() % DAILY_TIPS.length]
+  const list = localTips() || DAILY_TIPS
+  return list[getDayOfYear() % list.length]
 }

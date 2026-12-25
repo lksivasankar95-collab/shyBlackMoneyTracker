@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from 'react'
 import { ArrowLeft, Upload, CheckCircle2, XCircle, Link2, Import, ShieldCheck, FileText, MessageSquareText, BookOpenText } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import { formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
@@ -165,7 +165,7 @@ export default function ReconciliationPage({ onNavigate }) {
 
   const header = (
     <div className="flex items-center gap-3 mb-5">
-      <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label="Back">
+      <button onClick={() => onNavigate?.('settings')} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" aria-label={tr('ui.back')}>
         <ArrowLeft size={18} />
       </button>
       <div>
@@ -268,7 +268,7 @@ export default function ReconciliationPage({ onNavigate }) {
                       <button
                         onClick={() => ledgerId && toggleCleared(ledgerId)}
                         className={`shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-all ${isCleared ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400' : 'border-white/15 text-transparent'}`}
-                        aria-label="toggle cleared"
+                        aria-label={tr('ui.toggle_cleared')}
                       >
                         <CheckCircle2 size={13} />
                       </button>

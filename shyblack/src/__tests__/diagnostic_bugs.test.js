@@ -672,16 +672,14 @@ describe('BUG #7 - Hardcoded English category labels', () => {
     console.log('  Food, Fuel, Bills, Subscription, Shopping, etc. (expense)')
   })
 
-  it('PROOF: AddTransaction.jsx renders cat.label directly without t()', () => {
+  it('FIXED: AddTransaction.jsx translates category labels', () => {
     const source = fs.readFileSync(
       path.resolve(__dirname, '../pages/AddTransaction.jsx'),
       'utf-8'
     )
     const hasDirectLabel = source.includes('{cat.label}')
-    expect(hasDirectLabel).toBe(true)
-    console.log('[BUG#7 PROOF] AddTransaction.jsx uses {cat.label} directly (line 336)')
-    console.log('[BUG#7 PROOF] Instead of translating via t("categories." + cat.id)')
-    console.log('[BUG#7 PROOF] This shows English labels regardless of language setting')
+    expect(hasDirectLabel).toBe(false)
+    expect(source).toContain('trLabel(cat.label)')
   })
 
   it('PROOF: RecurringTransactionsPage getCategoryLabel returns English only', () => {
@@ -735,29 +733,18 @@ describe('BUG #8 - RecurringTransactionsPage: No translation usage', () => {
     console.log('[BUG#8 FIXED] useTranslation imported ✓')
   })
 
-  it('REMAINING: Hardcoded strings still present in RecurringTransactionsPage', () => {
+  it('FIXED: no English sentences left in RecurringTransactionsPage', () => {
     const source = fs.readFileSync(
       path.resolve(__dirname, '../pages/RecurringTransactionsPage.jsx'),
       'utf-8'
     )
-    const hardcodedPatterns = [
-      'Recurring Transactions', '"Add"', 'Active', 'Monthly Total',
-      'Search recurring...', 'All', 'No matching recurring transactions',
-      'Try a different search or filter', 'Add First',
-      'Edit Recurring Transaction', 'Add Recurring Transaction',
-      'Type', 'Income', 'Expense', 'Category', 'Amount', 'Note',
-      'Recurrence Type', 'Start Date', 'End Date',
-      'Daily', 'Weekly', 'Monthly', 'Yearly',
-      'Update', 'Cancel', 'Delete', 'Save',
-      'Amount must be greater than 0', 'Start date is required',
-      'Recurrence type is required', 'Category is required',
-      'Recurring transaction updated', 'Recurring transaction added',
-      'Recurring transaction toggled', 'Recurring transaction deleted',
+    const english = [
+      '>Recurring Transactions<', 'Search recurring...', 'No matching recurring transactions',
+      'Try a different search or filter', 'Edit Recurring Transaction', 'Add Recurring Transaction',
+      'Amount must be greater than 0', 'Start date is required', 'Category is required',
+      'Recurring transaction updated', 'Recurring transaction added', 'Recurring transaction deleted',
     ]
-    const found = hardcodedPatterns.filter(p => source.includes(p))
-    expect(found.length).toBeGreaterThanOrEqual(20)
-    console.log(`[BUG#8 REMAINING] ${found.length} hardcoded strings still in RecurringTransactionsPage`)
-    console.log('[BUG#8 REMAINING] These need t() wrapping + translation keys in all 5 locales')
+    expect(english.filter((p) => source.includes(p))).toEqual([])
   })
 
   it('FIXED: t() calls now present in RecurringTransactionsPage', () => {

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { memo } from 'react'
 
 function SkeletonCard() {
@@ -52,13 +53,13 @@ const renderers = {
 const SkeletonLoader = memo(function SkeletonLoader({ variant = 'card', count = 1, className }) {
   const Renderer = renderers[variant] || renderers.card
   return (
-    <div className="animate-fade-in" role="status" aria-label="Loading">
+    <div className="animate-fade-in" role="status" aria-label={tr('ui.loading')}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className={variant === 'list' && i < count - 1 ? 'border-b border-glass-border' : ''}>
           <Renderer className={className} />
         </div>
       ))}
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{tr('ui.loading')}</span>
     </div>
   )
 })

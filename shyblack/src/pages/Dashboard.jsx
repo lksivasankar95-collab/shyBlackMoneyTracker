@@ -2,12 +2,12 @@ import { useState, useMemo, useCallback, memo, useEffect } from 'react'
 import {
   TrendingUp, TrendingDown, Eye, EyeOff, ChevronRight,
   AlertCircle, RefreshCw, Repeat2, RotateCcw, Sparkles, Target, Heart, FileText, BarChart3,
-  Calendar, ArrowLeftRight, CreditCard, Activity, PieChart, Award, FolderOpen, FileDown, Users, Wallet,
-  ShieldCheck, Shield, Printer, Bell, Clock, Receipt as ReceiptIcon, Zap, Lightbulb, Calculator, Search, FileUp,
+  Calendar, ArrowLeftRight, Activity, PieChart, Award, FolderOpen, FileDown, Users, Wallet,
+  ShieldCheck, Shield, Bell, Clock, Receipt as ReceiptIcon, Zap, Lightbulb, Calculator, Search, FileUp,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel, dateLocale } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { getUpcomingRecurringTransactions } from '../utils/recurring'
 import { getBills, getOverdueBills, getBillStats } from '../utils/bills'
@@ -30,7 +30,7 @@ import { shouldShowReviewBanner } from '../utils/reminders'
 import { isMonthlyReviewBannerDismissed, dismissMonthlyReviewBanner } from '../utils/review'
 import { shouldShowBackupBanner, isBackupBannerDismissed, dismissBackupBanner } from '../utils/backupHealth'
 import { getForecastDashboardStats } from '../utils/forecastEngine'
-import { getStoredNetWorthHistory, getNetWorthTrend, getAccountBalance } from '../utils/networth'
+import { getStoredNetWorthHistory, getNetWorthTrend, calculateNetWorth } from '../utils/networth'
 
 const DashboardContent = memo(function DashboardContent({ onNavigate }) {
   const { t } = useTranslation()
@@ -46,7 +46,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
     emiSummary, documentStats,
     dataQuality,
     receiptStats,
-    wealthDashboardStats, accounts,
+    wealthDashboardStats, accounts, wealthAssets,
     backupDashboardStats,
   } = useFinance()
 
@@ -91,13 +91,6 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
     setBackupBannerDismissed(true)
   }, [])
 
-  const totalCash = useMemo(
-    () => transactions
-      .filter((transaction) => !transaction.accountId)
-      .reduce((s, t) => s + (t.type === 'income' ? (t.amount || 0) : -(t.amount || 0)), 0),
-    [transactions],
-  )
-
   const forecastStats = useMemo(
     () => getForecastDashboardStats({ transactions, recurring, emis, debts, goals, budgets }),
     [transactions, recurring, emis, debts, goals, budgets]
@@ -126,10 +119,8 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
       })
       .join(' ')
   }, [nwTrend])
-  const totalAccountBal = useMemo(() => accounts.reduce((s, a) => s + getAccountBalance(a, transactions), 0), [accounts, transactions])
-  const lentDebts = useMemo(() => debts.filter((d) => d.type === 'lent' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0), [debts])
-  const borrowedDebts = useMemo(() => debts.filter((d) => d.type === 'borrowed' && d.status !== 'settled').reduce((s, d) => s + (d.currentBalance ?? d.remainingAmount ?? 0), 0), [debts])
-  const netWorth = useMemo(() => totalCash + totalAccountBal + lentDebts - borrowedDebts, [totalCash, totalAccountBal, lentDebts, borrowedDebts])
+  const nw = useMemo(() => calculateNetWorth(transactions, debts, accounts, emis, wealthAssets), [transactions, debts, accounts, emis, wealthAssets])
+  const netWorth = nw.netWorth
 
   const [milestoneCelebration, setMilestoneCelebration] = useState(null)
   const [linkedReceiptIds, setLinkedReceiptIds] = useState(() => new Set())
@@ -174,22 +165,15 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
 
   const featureLinks = [
     { route: 'wealth-center', Icon: BarChart3, color: 'text-amber-400', labelKey: 'dashboard.wealth_center' },
-    { route: 'health-center', Icon: ShieldCheck, color: 'text-neon', labelKey: 'dashboard.backup_health' },
     { route: 'recovery-center', Icon: ShieldCheck, color: 'text-neon', labelKey: 'dashboard.backup' },
-    { route: 'budget-center', Icon: Target, color: 'text-teal-400', labelKey: 'dashboard.budget_center' },
-    { route: 'networth', Icon: BarChart3, color: 'text-neon', labelKey: 'nav.networth' },
     { route: 'financial-health', Icon: Heart, color: 'text-neon', labelKey: 'nav.health' },
-    { route: 'statement-export', Icon: FileText, color: 'text-yellow-400', labelKey: 'nav.statements' },
     { route: 'search', Icon: Search, color: 'text-neon', labelKey: 'nav.search' },
+    { route: 'auto-entry', Icon: Bell, color: 'text-neon', labelKey: 'nav.auto_entry' },
     { route: 'income-report', Icon: FileText, color: 'text-neon', labelKey: 'nav.income_report' },
-    { route: 'reports', Icon: Printer, color: 'text-neon', labelKey: 'nav.reports' },
     { route: 'subscriptions', Icon: Repeat2, color: 'text-blue-400', labelKey: 'nav.subscriptions' },
-    { route: 'calendar', Icon: Calendar, color: 'text-neon', labelKey: 'nav.calendar' },
     { route: 'transfers', Icon: ArrowLeftRight, color: 'text-amber-400', labelKey: 'nav.transfer' },
-    { route: 'emi-center', Icon: CreditCard, color: 'text-purple-400', labelKey: 'nav.emis' },
     { route: 'forecast-center', Icon: Zap, color: 'text-amber-400', labelKey: 'dashboard.forecast' },
-    { route: 'cash-flow-forecast', Icon: Activity, color: 'text-cyan-400', labelKey: 'nav.forecast' },
-    { route: 'financial-timeline', Icon: PieChart, color: 'text-neon', labelKey: 'nav.timeline' },
+    { route: 'financial-timeline', Icon: PieChart, color: 'text-neon', labelKey: 'nav.progress_charts' },
     { route: 'achievements', Icon: Award, color: 'text-amber-400', labelKey: 'nav.badges' },
     { route: 'documents', Icon: FolderOpen, color: 'text-neon', labelKey: 'nav.documents' },
     { route: 'statements', Icon: FileDown, color: 'text-blue-400', labelKey: 'nav.statements_export' },
@@ -240,16 +224,16 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
         <h1 className="text-4xl font-extrabold text-gradient-brand mt-1 tracking-tight glow-neon-sm">
           {balanceHidden ? '••••••' : <AnimatedNumber value={netWorth} format={formatCurrency} />}
         </h1>
-        {transactions.length > 0 || accounts.length > 0 || debts.length > 0 ? (
+        {transactions.length > 0 || accounts.length > 0 || debts.length > 0 || emis.length > 0 ? (
           <div className="flex items-center gap-2 mt-1">
             <span className="flex items-center gap-1 text-[11px]">
               <span className="text-neon/60">{t('dashboard.assets')}</span>
-              <span className="text-neon font-medium">{balanceHidden ? '••••' : formatCurrency(Math.max(0, totalCash + totalAccountBal) + lentDebts)}</span>
+              <span className="text-neon font-medium">{balanceHidden ? '••••' : formatCurrency(nw.totalAssets)}</span>
             </span>
             <span className="text-gray-700">|</span>
             <span className="flex items-center gap-1 text-[11px]">
               <span className="text-red-400/60">{t('dashboard.liabilities')}</span>
-              <span className="text-red-400 font-medium">{balanceHidden ? '••••' : formatCurrency(Math.max(0, -(totalCash + totalAccountBal)) + borrowedDebts)}</span>
+              <span className="text-red-400 font-medium">{balanceHidden ? '••••' : formatCurrency(nw.totalLiabilities)}</span>
             </span>
           </div>
         ) : null}
@@ -391,7 +375,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
           label={t('dashboard.income')}
           value={balanceHidden ? '••••' : formatCurrency(monthly.income)}
           color="text-neon"
-          subtext={new Date().toLocaleString('en-US', { month: 'long' })}
+          subtext={new Date().toLocaleString(dateLocale(), { month: 'long' })}
           onClick={() => onNavigate('analytics')}
         />
         <StatCard
@@ -399,7 +383,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
           label={t('dashboard.expense')}
           value={balanceHidden ? '••••' : formatCurrency(monthly.expense)}
           color="text-red-400"
-          subtext={new Date().toLocaleString('en-US', { month: 'long' })}
+          subtext={new Date().toLocaleString(dateLocale(), { month: 'long' })}
           onClick={() => onNavigate('analytics')}
         />
         <StatCard
@@ -518,7 +502,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className={`w-2 h-2 rounded-full ${item.type === 'income' ? 'bg-neon' : 'bg-red-400'} shrink-0`} />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium truncate">{item.note || item.category}</p>
+                        <p className="text-xs font-medium truncate">{item.note || trLabel(item.category)}</p>
                         <p className="text-[10px] text-gray-500">{formatDate(item.nextDate)}</p>
                       </div>
                     </div>
@@ -576,7 +560,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
                         <div className="min-w-0">
                           <p className="text-xs font-medium truncate">
                             {bill.name}
-                            {bill.kind === 'recurring' && <span className="text-[9px] text-gray-600 ml-1 uppercase">· recurring</span>}
+                            {bill.kind === 'recurring' && <span className="text-[9px] text-gray-600 ml-1 uppercase">{tr('ui.recurring')}</span>}
                           </p>
                           <p className="text-[10px] text-gray-500">
                             {bill.dueDate ? formatDate(bill.dueDate) : '—'}
@@ -621,7 +605,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
               {receiptMatches.map((s) => (
                 <div key={s.receipt.id} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium truncate">{s.receipt.merchant || 'Receipt'}</p>
+                    <p className="text-xs font-medium truncate">{s.receipt.merchant || tr('ui.receipt')}</p>
                     <p className="text-[10px] text-gray-500">
                       {formatCurrency(s.receipt.amount)} · {t('dashboard.receipt_match_subtitle')}
                     </p>
@@ -688,7 +672,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
                 <GlassCard className="!p-3">
                   <ReceiptIcon size={14} className="text-neon mb-1" />
                   <p className="text-lg font-bold text-white tabular-nums">{billStats.overdue > 0 ? billStats.overdue : billStats.upcoming}</p>
-                  <p className="text-[10px] text-gray-500">{billStats.overdue > 0 ? 'Bills Overdue' : 'Bills Due'}</p>
+                  <p className="text-[10px] text-gray-500">{t(billStats.overdue > 0 ? 'dashboard.bills_overdue' : 'dashboard.bills_due')}</p>
                 </GlassCard>
               </button>
             )
@@ -722,15 +706,6 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
             </GlassCard>
           </button>
         )}
-        {wealthDashboardStats.netWorth !== 0 && (
-          <button onClick={() => onNavigate('wealth-center')} className="text-left">
-            <GlassCard className="!p-3">
-              <TrendingUp size={14} className="text-neon mb-1" />
-              <p className={`text-lg font-bold tabular-nums ${wealthDashboardStats.netWorth >= 0 ? 'text-neon' : 'text-red-400'}`}>{formatCurrency(wealthDashboardStats.netWorth)}</p>
-              <p className="text-[10px] text-gray-500">{t('dashboard.net_worth')}</p>
-            </GlassCard>
-          </button>
-        )}
         {backupDashboardStats.backupCount > 0 && (
           <button onClick={() => onNavigate('recovery-center')} className="text-left">
             <GlassCard className="!p-3">
@@ -740,13 +715,6 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
             </GlassCard>
           </button>
         )}
-        <button onClick={() => onNavigate('forecast-center')} className="text-left">
-          <GlassCard className="!p-3">
-            <Zap size={14} className="text-amber-400 mb-1" />
-            <p className="text-lg font-bold text-white tabular-nums">{transactions.length > 0 ? '✓' : '-'}</p>
-            <p className="text-[10px] text-gray-500">{t('dashboard.forecast')}</p>
-          </GlassCard>
-        </button>
         <button onClick={() => onNavigate('diagnostics')} className="text-left">
           <GlassCard className="!p-3">
             <Activity size={14} className="text-cyan-400 mb-1" />
@@ -754,15 +722,6 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
             <p className="text-[10px] text-gray-500">{t('dashboard.health')}</p>
           </GlassCard>
         </button>
-        {goals.length > 0 && (
-          <button onClick={() => onNavigate('goals')} className="text-left">
-            <GlassCard className="!p-3">
-              <Target size={14} className="text-purple-400 mb-1" />
-              <p className="text-lg font-bold text-white tabular-nums">{goals.length}</p>
-              <p className="text-[10px] text-gray-500">{t('nav.goals')}</p>
-            </GlassCard>
-          </button>
-        )}
         {transactions.length > 0 && (
           <button onClick={() => onNavigate('trends')} className="text-left">
             <GlassCard className="!p-3">
@@ -778,15 +737,6 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
               <Wallet size={14} className="text-cyan-400 mb-1" />
               <p className="text-lg font-bold text-white tabular-nums">{accounts.length}</p>
               <p className="text-[10px] text-gray-500">{t('nav.account_center')}</p>
-            </GlassCard>
-          </button>
-        )}
-        {insights.score.score > 0 && (
-          <button onClick={() => onNavigate('financial-health')} className="text-left">
-            <GlassCard className="!p-3">
-              <Heart size={14} className="text-neon mb-1" />
-              <p className="text-lg font-bold text-white tabular-nums">{Math.round(Number(insights.score.score) || 0)}</p>
-              <p className="text-[10px] text-gray-500">{t('health.score')}</p>
             </GlassCard>
           </button>
         )}
@@ -872,7 +822,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
             <Lightbulb size={14} className="text-amber-400" />
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-amber-400 mb-0.5">Daily Tip</p>
+            <p className="text-[10px] font-semibold text-amber-400 mb-0.5">{tr('ui.daily_tip')}</p>
             <p className="text-xs text-gray-400 leading-relaxed">{getTodaysTip()}</p>
           </div>
         </div>

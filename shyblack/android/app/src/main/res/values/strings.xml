@@ -7,4 +7,5 @@
     <string name="notification_channel_id">finora_finance</string>
     <string name="notification_channel_name">Expense Tracker - ShyBlack</string>
     <string name="notification_channel_description">Financial notifications for Expense Tracker - ShyBlack</string>
+    <string name="payment_reader_label">Payment alerts to entries</string>
 </resources>

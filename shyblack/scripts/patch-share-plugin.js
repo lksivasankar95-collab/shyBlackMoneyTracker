@@ -55,13 +55,23 @@ let changed = false
 const oldReg =
   'getActivity().registerReceiver(broadcastReceiver, new IntentFilter(Intent.EXTRA_CHOSEN_COMPONENT));'
 const newReg = [
-  'getActivity()',
+  'ContextCompat',
   '    .registerReceiver(',
+  '        getActivity(),',
   '        broadcastReceiver,',
   '        new IntentFilter(Intent.EXTRA_CHOSEN_COMPONENT),',
   '        ContextCompat.RECEIVER_NOT_EXPORTED',
   '    );',
 ].join('\n')
+// Without this the app crashes on launch on Android 14+ (targetSdk 34 and up).
+if (!src.includes('RECEIVER_NOT_EXPORTED')) {
+  if (!src.includes(oldReg)) {
+    console.error('[patch-share] unexpected file layout — registerReceiver call missing, aborting')
+    process.exit(1)
+  }
+  src = src.replace(oldReg, newReg)
+  changed = true
+}
 // Ensure ContextCompat is imported even when the receiver patch already exists.
 if (
   src.includes('ContextCompat.RECEIVER_NOT_EXPORTED') &&

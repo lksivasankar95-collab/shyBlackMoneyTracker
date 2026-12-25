@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { ArrowLeft, TrendingUp, TrendingDown, PiggyBank, Calendar, Trophy, AlertTriangle, PieChart } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import { getYearReview } from '../utils/yearReview'
 import GlassCard from '../components/GlassCard'
@@ -11,7 +11,7 @@ const SummaryCard = ({ label, value, icon: Icon, accent }) => (
   <GlassCard className="p-3">
     <div className={`flex items-center gap-1.5 mb-1 ${accent || 'text-gray-500'}`}>
       <Icon size={12} />
-      <p className="text-[10px] uppercase tracking-wider">{label}</p>
+      <p className="text-[10px] uppercase tracking-wider">{trLabel(label)}</p>
     </div>
     <p className="text-base font-bold tabular-nums text-white">{value}</p>
   </GlassCard>
@@ -33,7 +33,7 @@ export default function YearInReviewPage({ onNavigate }) {
   return (
     <div className="min-h-screen pb-24">
       <div className="sticky top-0 z-20 bg-matte-950/90 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-glass-border">
-        <button onClick={() => onNavigate('dashboard')} className="p-2 rounded-xl hover:bg-white/5" aria-label="Back">
+        <button onClick={() => onNavigate('dashboard')} className="p-2 rounded-xl hover:bg-white/5" aria-label={tr('ui.back')}>
           <ArrowLeft className="w-5 h-5 text-gray-400" />
         </button>
         <div className="flex-1">
@@ -78,7 +78,7 @@ export default function YearInReviewPage({ onNavigate }) {
                     <Trophy size={12} />
                     <p className="text-[10px] uppercase tracking-wider">{t('yearReview.best_month')}</p>
                   </div>
-                  <p className="text-base font-bold text-white">{review.bestMonth.label}</p>
+                  <p className="text-base font-bold text-white">{trLabel(review.bestMonth.label)}</p>
                   <p className="text-xs text-neon tabular-nums">{formatCurrency(review.bestMonth.savings)}</p>
                 </GlassCard>
               )}
@@ -88,7 +88,7 @@ export default function YearInReviewPage({ onNavigate }) {
                     <AlertTriangle size={12} />
                     <p className="text-[10px] uppercase tracking-wider">{t('yearReview.worst_month')}</p>
                   </div>
-                  <p className="text-base font-bold text-white">{review.worstMonth.label}</p>
+                  <p className="text-base font-bold text-white">{trLabel(review.worstMonth.label)}</p>
                   <p className="text-xs text-red-400 tabular-nums">{formatCurrency(review.worstMonth.expense)}</p>
                 </GlassCard>
               )}
@@ -99,14 +99,14 @@ export default function YearInReviewPage({ onNavigate }) {
               <div className="h-40 -mx-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 10 }} />
+                    <XAxis dataKey="name" tickFormatter={trLabel} axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 10 }} />
                     <YAxis hide />
                     <Tooltip
                       cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                       content={({ active, payload, label }) =>
                         active && payload?.length ? (
                           <div className="glass p-3 text-xs shadow-lg">
-                            <p className="text-gray-400 mb-1 font-medium">{label}</p>
+                            <p className="text-gray-400 mb-1 font-medium">{trLabel(label)}</p>
                             <p className="font-semibold tabular-nums">{formatCurrency(payload[0].value)}</p>
                           </div>
                         ) : null
@@ -131,7 +131,7 @@ export default function YearInReviewPage({ onNavigate }) {
                 <div className="space-y-2">
                   {review.topCategories.map((c, i) => (
                     <div key={c.category} className="flex items-center justify-between">
-                      <span className="text-xs capitalize text-gray-400">{c.category}</span>
+                      <span className="text-xs capitalize text-gray-400">{trLabel(c.category)}</span>
                       <span className={`text-xs font-semibold tabular-nums ${i === 0 ? 'text-neon' : 'text-gray-300'}`}>
                         {formatCurrency(c.amount)}
                       </span>

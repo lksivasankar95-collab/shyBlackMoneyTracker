@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { TrendingUp, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, BarChart3, DollarSign, Activity, Hash } from 'lucide-react'
 import GlassCard from './GlassCard'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 
 const scoreColors = {
   Excellent: { from: '#39ff14', to: '#22c55e', label: 'Excellent' },
@@ -50,7 +50,7 @@ export default function FinancialScore({ score, factors, compact, breakdown }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-extrabold tracking-tight text-gradient-brand">{Math.round(Number(score.score) || 0)}</span>
-            <span className="text-xs font-medium" style={{ color: colors.from }}>{level}</span>
+            <span className="text-xs font-medium" style={{ color: colors.from }}>{trLabel(level)}</span>
           </div>
           <p className="text-xs text-gray-500">{t('financial_score.subtitle')}</p>
         </div>
@@ -66,7 +66,7 @@ export default function FinancialScore({ score, factors, compact, breakdown }) {
                 <Icon size={11} className="text-gray-500 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[10px] text-gray-500 font-medium">{cat.label}</span>
+                    <span className="text-[10px] text-gray-500 font-medium">{trLabel(cat.label)}</span>
                     <span className="text-[10px] font-medium tabular-nums">{cat.score}/{cat.max}</span>
                   </div>
                   <div className="w-full h-1 bg-matte-200 rounded-full overflow-hidden">

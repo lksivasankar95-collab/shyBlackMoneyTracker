@@ -5,7 +5,7 @@ import {
   Search, Trash2, Edit3, Lock, Unlock, Calculator, 
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { EMI_STATUS, FREQUENCY_OPTIONS, FREQUENCIES, LOAN_TYPES, calculateEMI, getEmiDueDate, getEmiStatsForDashboard, getEmiInsights } from '../utils/emi'
 import GlassCard from '../components/GlassCard'
@@ -364,7 +364,7 @@ export default function EmiCenterPage({ _onNavigate }) {
             onClick={() => setFilter(tab.key)}
             className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all ${filter === tab.key ? 'bg-purple-500/20 text-purple-400' : 'bg-white/[0.03] text-gray-500 hover:text-gray-300'}`}
           >
-            {tab.label}
+            {trLabel(tab.label)}
             {tab.count > 0 && <span className="ml-1.5">({tab.count})</span>}
           </button>
         ))}

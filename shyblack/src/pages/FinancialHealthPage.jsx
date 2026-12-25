@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency } from '../utils/helpers'
 import {
   getHealthHistory, getScoreVelocity,
@@ -101,7 +101,7 @@ function LevelBadge({ level }) {
   }
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${colors[level] || 'bg-gray-500/10 text-gray-400'}`}>
-      {level}
+      {trLabel(level)}
     </span>
   )
 }
@@ -200,7 +200,7 @@ export default function FinancialHealthPage({ onNavigate }) {
       <GlassCard brand className="mb-4 text-center">
         <ScoreGauge score={scoreResults.overall} />
         <LevelBadge level={scoreResults.level} />
-        <p className="text-[11px] text-gray-500 mt-2">out of 100</p>
+        <p className="text-[11px] text-gray-500 mt-2">{tr('ui.out_of_100')}</p>
 
         {historyView.length >= 2 && (
           <div className="flex items-center justify-center gap-3 mt-2">
@@ -212,13 +212,13 @@ export default function FinancialHealthPage({ onNavigate }) {
                   <ArrowDownRight size={14} className="text-red-400" />
                 )}
                 <span className={`text-xs font-medium ${trend.direction === 'up' ? 'text-neon' : 'text-red-400'}`}>
-                  {trend.change > 0 ? '+' : ''}{trend.change} vs last month
+                  {trend.change > 0 ? '+' : ''}{trend.change} {tr('ui.vs_last_month')}
                 </span>
               </>
             )}
             {velocity && (
               <span className={`text-[10px] ${velocity.direction === 'up' ? 'text-neon' : velocity.direction === 'down' ? 'text-red-400' : 'text-gray-500'}`}>
-                (legacy: {velocity.delta > 0 ? '+' : ''}{velocity.delta})
+                {tr('ui.legacy')} {velocity.delta > 0 ? '+' : ''}{velocity.delta})
               </span>
             )}
           </div>
@@ -245,7 +245,7 @@ export default function FinancialHealthPage({ onNavigate }) {
             <GlassCard className="mb-4">
               <div className="flex items-center gap-2 mb-3">
                 <BarChart3 size={14} className="text-blue-400" />
-                <h2 className="text-sm font-semibold text-gray-300">All Categories</h2>
+                <h2 className="text-sm font-semibold text-gray-300">{tr('ui.all_categories')}</h2>
               </div>
               <div className="space-y-2">
                 {scoreResults.categories.map((cat) => {
@@ -256,7 +256,7 @@ export default function FinancialHealthPage({ onNavigate }) {
                       <Icon size={12} className="shrink-0" style={{ color }} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-0.5">
-                          <span className="text-[10px] text-gray-400 font-medium">{cat.label}</span>
+                          <span className="text-[10px] text-gray-400 font-medium">{trLabel(cat.label)}</span>
                           <span className="text-[10px] font-semibold tabular-nums">{cat.score}</span>
                         </div>
                         <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
@@ -277,7 +277,7 @@ export default function FinancialHealthPage({ onNavigate }) {
             <GlassCard className="mb-4">
               <div className="flex items-center gap-2 mb-3">
                 <AlertTriangle size={14} className="text-amber-400" />
-                <h2 className="text-sm font-semibold text-gray-300">Risk Indicators ({risks.length})</h2>
+                <h2 className="text-sm font-semibold text-gray-300">{tr('ui.risk_indicators')}{risks.length})</h2>
               </div>
               <div className="space-y-1.5">
                 {risks.map((risk, i) => {
@@ -287,8 +287,8 @@ export default function FinancialHealthPage({ onNavigate }) {
                     <div key={i} className={`flex items-start gap-2.5 p-2.5 rounded-lg bg-white/[0.03] border ${borderColor}`}>
                       <Icon size={14} className={`shrink-0 mt-0.5 ${risk.severity === 'high' ? 'text-red-400' : risk.severity === 'warning' ? 'text-amber-400' : 'text-blue-400'}`} />
                       <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-gray-300">{risk.message}</p>
-                        <p className="text-[9px] text-gray-500 mt-0.5">{risk.detail}</p>
+                        <p className="text-[11px] font-medium text-gray-300">{trLabel(risk.message)}</p>
+                        <p className="text-[9px] text-gray-500 mt-0.5">{trLabel(risk.detail)}</p>
                       </div>
                     </div>
                   )
@@ -319,7 +319,7 @@ export default function FinancialHealthPage({ onNavigate }) {
                 <GlassCard className="mb-4">
                   <div className="flex items-center gap-2 mb-3">
                     <ChartUp size={14} className="text-emerald-400" />
-                    <h2 className="text-sm font-semibold text-gray-300">Score Trend ({historyRange}m)</h2>
+                    <h2 className="text-sm font-semibold text-gray-300">{tr('ui.score_trend')}{historyRange}m)</h2>
                     {trend.direction !== 'stable' && (
                       <span className={`text-[10px] font-medium ml-auto ${trend.direction === 'up' ? 'text-emerald-400' : 'text-red-400'}`}>
                         {trend.direction === 'up' ? '+' : ''}{Math.round(trend.change)}
@@ -346,7 +346,7 @@ export default function FinancialHealthPage({ onNavigate }) {
                 <GlassCard className="mb-4">
                   <div className="flex items-center gap-2 mb-3">
                     <Activity size={14} className="text-blue-400" />
-                    <h2 className="text-sm font-semibold text-gray-300">Month Comparison</h2>
+                    <h2 className="text-sm font-semibold text-gray-300">{tr('ui.month_comparison')}</h2>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {historyView.slice(-4).map((h, i, arr) => {
@@ -374,12 +374,12 @@ export default function FinancialHealthPage({ onNavigate }) {
             <GlassCard className="mb-4">
               <div className="flex items-center gap-2 mb-3">
                 <ChartUp size={14} className="text-emerald-400" />
-                <h2 className="text-sm font-semibold text-gray-300">Score History</h2>
+                <h2 className="text-sm font-semibold text-gray-300">{tr('ui.score_history')}</h2>
               </div>
               <div className="h-24 -mx-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={oldHistory} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                    <XAxis dataKey="label" tick={{ fontSize: 8, fill: '#6b7280' }} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="label" tickFormatter={trLabel} tick={{ fontSize: 8, fill: '#6b7280' }} tickLine={false} axisLine={false} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 8, fill: '#6b7280' }} tickLine={false} axisLine={false} tickCount={3} />
                     <Tooltip
                       contentStyle={{ background: '#111', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: 10 }}
@@ -407,10 +407,10 @@ export default function FinancialHealthPage({ onNavigate }) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-gray-300">{cat.label}</h3>
+                      <h3 className="text-sm font-semibold text-gray-300">{trLabel(cat.label)}</h3>
                       <span className="text-xs font-bold tabular-nums" style={{ color }}>{cat.score}</span>
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">{cat.detail}</p>
+                    <p className="text-[10px] text-gray-500 mt-1">{trLabel(cat.detail)}</p>
                     <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden mt-2">
                       <div
                         className="h-full rounded-full transition-all duration-500"
@@ -450,8 +450,8 @@ export default function FinancialHealthPage({ onNavigate }) {
                   <Lightbulb size={15} />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
-                  <p className="text-xs text-gray-300 font-medium">{rec.action}</p>
-                  <p className="text-[10px] text-gray-500">{rec.reason}</p>
+                  <p className="text-xs text-gray-300 font-medium">{trLabel(rec.action)}</p>
+                  <p className="text-[10px] text-gray-500">{trLabel(rec.reason)}</p>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${
                       rec.priority === 'high' ? 'bg-red-500/10 text-red-400' :
@@ -464,7 +464,7 @@ export default function FinancialHealthPage({ onNavigate }) {
                       {rec.difficulty}
                     </span>
                     <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.04] text-gray-400">
-                      {rec.estimatedImpact}
+                      {trLabel(rec.estimatedImpact)}
                     </span>
                   </div>
                 </div>
@@ -475,7 +475,7 @@ export default function FinancialHealthPage({ onNavigate }) {
           {allInsights.length > 0 && (
             <GlassCard>
               <h3 className="text-xs font-semibold text-amber-400 mb-2 flex items-center gap-1.5">
-                <BarChart3 size={12} /> Insights
+                <BarChart3 size={12} /> {tr('ui.insights')}
               </h3>
               <div className="space-y-1.5">
                 {allInsights.map((ins, i) => (
@@ -487,8 +487,8 @@ export default function FinancialHealthPage({ onNavigate }) {
                   }`}>
                     <Lightbulb size={12} className="shrink-0 mt-0.5" />
                     <div>
-                      <p>{ins.message}</p>
-                      <p className="text-gray-600 mt-0.5">{ins.detail}</p>
+                      <p>{trLabel(ins.message)}</p>
+                      <p className="text-gray-600 mt-0.5">{trLabel(ins.detail)}</p>
                     </div>
                   </div>
                 ))}
@@ -530,7 +530,7 @@ export default function FinancialHealthPage({ onNavigate }) {
                   <Lightbulb size={15} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-gray-300">{rec.action}</p>
+                  <p className="text-xs text-gray-300">{trLabel(rec.action)}</p>
                   <span className={`text-[10px] font-medium mt-1 inline-block ${
                     rec.priority === 'high' ? 'text-red-400' :
                     rec.priority === 'medium' ? 'text-amber-400' :

@@ -4,7 +4,7 @@ import {
   SquareCheck, CheckCheck, Tags as TagsIcon, Trash2, FolderInput, CircleSlash,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatDate, groupBy } from '../utils/helpers'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from '../utils/constants'
 import TransactionItem from '../components/TransactionItem'
@@ -402,7 +402,7 @@ export default function History({ onNavigate }) {
                       : 'text-gray-500 border border-white/[0.06] hover:text-white'
                   }`}
                 >
-                  {p.label}
+                  {trLabel(p.label)}
                 </button>
               ))}
             </div>
@@ -451,7 +451,7 @@ export default function History({ onNavigate }) {
                       : 'text-gray-500 border border-white/[0.06] hover:text-white'
                   }`}
                 >
-                  {t.label}
+                  {trLabel(t.label)}
                 </button>
               ))}
             </div>
@@ -462,7 +462,7 @@ export default function History({ onNavigate }) {
             >
               <option value="">{filterType === 'all' ? t('transactions.all_categories') : filterType === 'income' ? t('transactions.all_income') : t('transactions.all_expenses')}</option>
               {categoriesForType.map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.label}</option>
+                <option key={cat.id} value={cat.id}>{trLabel(cat.label)}</option>
               ))}
             </select>
           </div>
@@ -510,7 +510,7 @@ export default function History({ onNavigate }) {
                       : 'text-gray-500 border border-white/[0.06] hover:text-white'
                   }`}
                 >
-                  {opt.label}
+                  {trLabel(opt.label)}
                 </button>
               ))}
             </div>
@@ -579,7 +579,7 @@ export default function History({ onNavigate }) {
                 className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-neon/10 border border-transparent hover:border-neon/30 transition-all text-left"
               >
                 <CategoryIcon icon={cat.icon} size={15} />
-                <span className="text-xs font-medium">{cat.label}</span>
+                <span className="text-xs font-medium">{trLabel(cat.label)}</span>
               </button>
             ))}
             {(!selectionTypes.allExpense && !selectionTypes.allIncome ? INCOME_CATEGORIES : selectionTypes.allIncome ? INCOME_CATEGORIES : []).map((cat) => (
@@ -589,7 +589,7 @@ export default function History({ onNavigate }) {
                 className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-neon/10 border border-transparent hover:border-neon/30 transition-all text-left"
               >
                 <CategoryIcon icon={cat.icon} size={15} />
-                <span className="text-xs font-medium">{cat.label}</span>
+                <span className="text-xs font-medium">{trLabel(cat.label)}</span>
               </button>
             ))}
           </div>

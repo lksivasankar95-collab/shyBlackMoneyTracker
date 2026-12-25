@@ -4,7 +4,7 @@ import {
   Loader2, Scan, Receipt,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency, formatDate, EXPENSE_CATEGORIES } from '../utils/helpers'
 import { scanReceipt } from '../utils/receiptParser'
@@ -232,7 +232,7 @@ export default function ReceiptCenterPage({ _onNavigate }) {
                     className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium border transition-all ${editParsed.category === cat.id ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400' : 'border-glass-border text-gray-500 hover:text-white'}`}
                   >
                     <CategoryIcon icon={cat.icon} size={12} />
-                    {cat.label}
+                    {trLabel(cat.label)}
                   </button>
                 ))}
               </div>
@@ -275,7 +275,7 @@ export default function ReceiptCenterPage({ _onNavigate }) {
             onClick={() => setFilter(tab.key)}
             className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all ${filter === tab.key ? 'bg-blue-500/20 text-blue-400' : 'bg-white/[0.03] text-gray-500 hover:text-gray-300'}`}
           >
-            {tab.label}{tab.count > 0 && tab.key === 'all' && <span className="ml-1.5">({tab.count})</span>}
+            {trLabel(tab.label)}{tab.count > 0 && tab.key === 'all' && <span className="ml-1.5">({tab.count})</span>}
           </button>
         ))}
       </div>
@@ -300,11 +300,11 @@ export default function ReceiptCenterPage({ _onNavigate }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <p className="text-xs font-medium truncate">{r.merchant || 'Unknown'}</p>
+                    <p className="text-xs font-medium truncate">{r.merchant || tr('ui.unknown')}</p>
                     {r.transactionId && <span className="text-[10px] text-emerald-400 font-medium">{t('receipts.imported_label')}</span>}
                   </div>
                   <p className="text-[10px] text-gray-500">
-                    {cat?.label || r.category} · {formatDate(r.createdAt)}
+                    {trLabel(cat?.label) || r.category} · {formatDate(r.createdAt)}
                   </p>
                 </div>
                 <div className="text-right">

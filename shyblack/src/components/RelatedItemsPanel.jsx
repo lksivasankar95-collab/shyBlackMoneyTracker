@@ -4,7 +4,7 @@ import {
 } from 'lucide-react'
 import { getRelatedEntities, getEntityLabel, getAllEntitiesByType, createRelationship, deleteRelationship, ENTITY_TYPES } from '../utils/relationships'
 import GlassCard from './GlassCard'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 
 const TYPE_ICONS = {
   emi: Landmark,
@@ -91,7 +91,7 @@ export default function RelatedItemsPanel({ entityType, entityId, onNavigate: _o
               className="w-full px-2.5 py-1.5 rounded-lg bg-matte-200 border border-glass-border text-xs text-white focus:outline-none focus:border-neon/30"
             >
               {ENTITY_TYPES.filter((t) => t.id !== entityType).map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
+                <option key={t.id} value={t.id}>{trLabel(t.label)}</option>
               ))}
             </select>
 
@@ -100,9 +100,9 @@ export default function RelatedItemsPanel({ entityType, entityId, onNavigate: _o
               onChange={(e) => setLinkTargetId(e.target.value)}
               className="w-full px-2.5 py-1.5 rounded-lg bg-matte-200 border border-glass-border text-xs text-white focus:outline-none focus:border-neon/30"
             >
-              <option value="">Select {ENTITY_TYPES.find((t) => t.id === linkTargetType)?.label}...</option>
+              <option value="">{tr('ui.select')} {trLabel(ENTITY_TYPES.find((t) => t.id === linkTargetType)?.label)}...</option>
               {targetEntities.map((e) => (
-                <option key={e.id} value={e.id}>{e.label} {e.sublabel ? `(${e.sublabel})` : ''}</option>
+                <option key={e.id} value={e.id}>{trLabel(e.label)} {e.sublabel ? `(${e.sublabel})` : ''}</option>
               ))}
             </select>
 
@@ -152,14 +152,14 @@ export default function RelatedItemsPanel({ entityType, entityId, onNavigate: _o
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-white truncate">{item.label2}</p>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-gray-600">{ENTITY_TYPES.find((t) => t.id === item.relatedType)?.label || item.relatedType}</span>
-                    {item.label && <span className="text-[10px] text-neon/60">{item.label}</span>}
+                    <span className="text-[10px] text-gray-600">{trLabel(ENTITY_TYPES.find((t) => t.id === item.relatedType)?.label) || item.relatedType}</span>
+                    {trLabel(item.label) && <span className="text-[10px] text-neon/60">{trLabel(item.label)}</span>}
                   </div>
                 </div>
                 <button
                   onClick={() => handleUnlink(item.relationshipId)}
                   className="p-1 rounded opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-400 transition-all"
-                  title="Unlink"
+                  title={tr('ui.unlink')}
                 >
                   <X size={12} />
                 </button>

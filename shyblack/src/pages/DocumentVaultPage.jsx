@@ -1,3 +1,4 @@
+import { openSavedFile } from '../utils/downloadService'
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import {
   Search, Plus, X, FileText, FolderOpen, ArrowUpDown,
@@ -5,7 +6,7 @@ import {
   CheckCircle2, Loader2, ExternalLink, 
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatDate } from '../utils/helpers'
 import {
   DOCUMENT_CATEGORIES, DOCUMENT_SORT_OPTIONS, FILTER_DATE_OPTIONS,
@@ -398,7 +399,7 @@ export default function DocumentVaultPage({ onNavigate }) {
         >
           <option value="all">{t('documents.allCategories')}</option>
           {DOCUMENT_CATEGORIES.map((cat) => (
-            <option key={cat.id} value={cat.id}>{cat.label}</option>
+            <option key={cat.id} value={cat.id}>{trLabel(cat.label)}</option>
           ))}
         </select>
         <select
@@ -407,7 +408,7 @@ export default function DocumentVaultPage({ onNavigate }) {
           className="px-3 py-1.5 rounded-lg bg-matte-200 border border-glass-border text-xs text-gray-300 focus:outline-none focus:border-neon/30"
         >
           {FILTER_DATE_OPTIONS.map((opt) => (
-            <option key={opt.id} value={opt.id}>{opt.label}</option>
+            <option key={opt.id} value={opt.id}>{trLabel(opt.label)}</option>
           ))}
         </select>
         <select
@@ -416,7 +417,7 @@ export default function DocumentVaultPage({ onNavigate }) {
           className="px-3 py-1.5 rounded-lg bg-matte-200 border border-glass-border text-xs text-gray-300 focus:outline-none focus:border-neon/30"
         >
           {DOCUMENT_SORT_OPTIONS.map((opt) => (
-            <option key={opt.id} value={opt.id}>{opt.label}</option>
+            <option key={opt.id} value={opt.id}>{trLabel(opt.label)}</option>
           ))}
         </select>
         <button
@@ -552,7 +553,7 @@ export default function DocumentVaultPage({ onNavigate }) {
                   className="w-full px-3 py-2.5 rounded-xl bg-matte-200 border border-glass-border text-sm text-white focus:outline-none focus:border-neon/30"
                 >
                   {DOCUMENT_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.label}</option>
+                    <option key={cat.id} value={cat.id}>{trLabel(cat.label)}</option>
                   ))}
                 </select>
               </div>
@@ -576,7 +577,7 @@ export default function DocumentVaultPage({ onNavigate }) {
                 {!uploading && previewUrl && (
                   <div className="mt-2 relative">
                     {isImageType(formData.fileType) ? (
-                      <img src={previewUrl} alt="Preview" className="w-full h-32 object-cover rounded-lg" />
+                      <img src={previewUrl} alt={tr('ui.preview')} className="w-full h-32 object-cover rounded-lg" />
                     ) : (
                       <div className="w-full h-16 rounded-lg bg-matte-200 flex items-center justify-center gap-2 text-xs text-gray-500">
                         <FileText size={16} /> {formData.fileName || t('documents.pdfSelected')}
@@ -830,10 +831,8 @@ export default function DocumentVaultPage({ onNavigate }) {
               {downloadResult.uri && (
                 <button
                   onClick={async () => {
-                    try {
-                      const { Share } = await import('@capacitor/share')
-                      await Share.share({ url: downloadResult.uri })
-                    } catch { /* silent */ }
+                    const res = await openSavedFile(downloadResult.uri, downloadResult.mimeType)
+                    if (!res.opened) addToast(t('export.open_failed'), 'info')
                   }}
                   className="flex-1 py-2.5 rounded-xl bg-white/[0.05] text-gray-400 text-sm font-medium hover:bg-white/[0.08] transition-colors flex items-center justify-center gap-2"
                 >

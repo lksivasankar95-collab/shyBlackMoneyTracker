@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react'
+import { tr, trLabel } from '../i18n'
 import { CheckCircle, XCircle, AlertCircle, AlertTriangle, RotateCcw, X } from 'lucide-react'
 
 const ToastContext = createContext()
@@ -40,7 +41,7 @@ function ToastItem({ toast, onRemove, onUndo }) {
       className={`pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-lg animate-[toastSlideIn_0.3s_ease-out] ${colors[toast.type] || colors.info} relative overflow-hidden`}
     >
       <Icon size={16} className="shrink-0 mt-0.5" />
-      <span className="text-sm font-medium flex-1">{toast.message}</span>
+      <span className="text-sm font-medium flex-1">{trLabel(toast.message)}</span>
       {toast.action && (
         <button
           onClick={() => {
@@ -49,14 +50,14 @@ function ToastItem({ toast, onRemove, onUndo }) {
           }}
           className="shrink-0 px-2 py-0.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition-colors"
         >
-          {toast.action.label || 'Action'}
+          {trLabel(toast.action.label) || tr('ui.action')}
         </button>
       )}
       {toast.undoAction && (
         <button
           onClick={() => onUndo(toast.id, toast.undoAction)}
           className="shrink-0 p-1 rounded-lg hover:bg-white/5 transition-colors"
-          aria-label="Undo"
+          aria-label={tr('ui.undo')}
         >
           <RotateCcw size={14} />
         </button>
@@ -64,7 +65,7 @@ function ToastItem({ toast, onRemove, onUndo }) {
       <button
         onClick={() => onRemove(toast.id)}
         className="shrink-0 p-1 rounded-lg hover:bg-white/5 transition-colors opacity-50 hover:opacity-100"
-        aria-label="Close"
+        aria-label={tr('ui.close')}
       >
         <X size={14} />
       </button>

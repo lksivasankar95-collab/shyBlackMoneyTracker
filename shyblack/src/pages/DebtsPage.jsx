@@ -6,7 +6,7 @@ import {
   ArrowUpDown,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { getLedgerStatement, generateLedgerExportData, searchLedgers, filterLedgers, sortLedgers, SORT_OPTIONS } from '../utils/debts'
@@ -234,7 +234,7 @@ export default function DebtsPage({ _onNavigate }) {
           {ledgerInsights.slice(0, 3).map((insight, i) => (
             <div key={i} className="text-[11px] text-gray-400 flex items-center gap-1.5">
               <span className="w-1 h-1 rounded-full bg-neon shrink-0" />
-              {insight}
+              {trLabel(insight)}
             </div>
           ))}
         </div>

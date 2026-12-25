@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { Plus, Trash2, Pencil, FlaskConical, Wand2, ArrowLeft, ShieldCheck, ToggleLeft, ToggleRight } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -112,7 +112,7 @@ export default function RulesPage({ onNavigate }) {
   return (
     <div className="min-h-screen pb-24">
       <div className="sticky top-0 z-20 bg-matte-950/90 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-glass-border">
-        <button onClick={() => onNavigate('settings')} className="p-2 rounded-xl hover:bg-white/5" aria-label="Back">
+        <button onClick={() => onNavigate('settings')} className="p-2 rounded-xl hover:bg-white/5" aria-label={tr('ui.back')}>
           <ArrowLeft className="w-5 h-5 text-gray-400" />
         </button>
         <div className="flex-1">
@@ -159,7 +159,7 @@ export default function RulesPage({ onNavigate }) {
                   {t('rules.matches')}{' '}
                   <span className="font-semibold">{currentMatch.match}</span>
                   {' → '}
-                  {currentMatch.type === 'flag' ? t('rules.flags_transaction') : (ALL_CATEGORIES.find((c) => c.id === currentMatch.category)?.label || currentMatch.category)}
+                  {currentMatch.type === 'flag' ? t('rules.flags_transaction') : (trLabel(ALL_CATEGORIES.find((c) => c.id === currentMatch.category)?.label) || currentMatch.category)}
                 </p>
               ) : (
                 <p className="text-gray-500">{t('rules.no_match')}</p>
@@ -179,7 +179,7 @@ export default function RulesPage({ onNavigate }) {
                 <div>
                   <p className="text-sm font-medium text-white">{s.match}</p>
                   <p className="text-xs text-gray-400">
-                    {ALL_CATEGORIES.find((c) => c.id === s.category)?.label || s.category} · {s.uses}×
+                    {trLabel(ALL_CATEGORIES.find((c) => c.id === s.category)?.label) || s.category} · {s.uses}×
                   </p>
                 </div>
                 <button onClick={() => addSuggestion(s)} className="btn-secondary text-xs px-3 py-1.5">
@@ -211,7 +211,7 @@ export default function RulesPage({ onNavigate }) {
                         {rule.mode === 'regex' ? `/${rule.match}/i` : rule.match}
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5">
-                        {cat ? cat.label : rule.category}
+                        {cat ? trLabel(cat.label) : rule.category}
                         {' · '}
                         {RULE_SCOPES[rule.scope] || rule.scope}
                         {rule.type === 'flag' && ' · ' + t('rules.flags_transaction')}
@@ -222,14 +222,14 @@ export default function RulesPage({ onNavigate }) {
                       <button
                         onClick={() => handleToggle(rule)}
                         className="p-1.5 text-gray-400 hover:text-neon"
-                        aria-label="Toggle rule"
+                        aria-label={tr('ui.toggle_rule')}
                       >
                         {rule.enabled ? <ToggleRight className="w-5 h-5 text-neon" /> : <ToggleLeft className="w-5 h-5" />}
                       </button>
-                      <button onClick={() => openEdit(rule)} className="p-1.5 text-gray-400 hover:text-white" aria-label="Edit rule">
+                      <button onClick={() => openEdit(rule)} className="p-1.5 text-gray-400 hover:text-white" aria-label={tr('ui.edit_rule')}>
                         <Pencil className="w-4 h-4" />
                       </button>
-                      <button onClick={() => setDeleteTarget(rule)} className="p-1.5 text-gray-400 hover:text-red-400" aria-label="Delete rule">
+                      <button onClick={() => setDeleteTarget(rule)} className="p-1.5 text-gray-400 hover:text-red-400" aria-label={tr('ui.delete_rule')}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -287,7 +287,7 @@ export default function RulesPage({ onNavigate }) {
             >
               <option value="">{t('rules.select_category')}</option>
               {ALL_CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>{c.label}</option>
+                <option key={c.id} value={c.id}>{trLabel(c.label)}</option>
               ))}
             </select>
           </div>
@@ -296,7 +296,7 @@ export default function RulesPage({ onNavigate }) {
             <input
               value={form.tags}
               onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
-              placeholder="work, tax, travel"
+              placeholder={tr('ui.work_tax_travel')}
               className="input-field w-full mt-1"
             />
           </div>

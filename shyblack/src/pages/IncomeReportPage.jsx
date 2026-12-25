@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Download, FileText, Info, Share2, Square, SquareCheckBig, Upload } from 'lucide-react'
+import { ArrowLeft, FileText, Info, Square, SquareCheckBig, Upload } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import GlassCard from '../components/GlassCard'
+import ExportButtons from '../components/ExportButtons'
 import EmptyState from '../components/EmptyState'
 import { formatCurrency } from '../utils/helpers'
-import { downloadBlob, shareBlob } from '../utils/downloadUtils'
 import { isPdfPrintable } from '../utils/pdfText'
 import { lastFullMonths, getIncomeSources, buildIncomeReport, generateIncomeReportPdf, monthLabel } from '../utils/incomeReport'
 
@@ -15,36 +14,21 @@ const PERIODS = [3, 6, 12]
 export default function IncomeReportPage({ onNavigate }) {
   const { t } = useTranslation()
   const { transactions } = useFinance()
-  const { addToast } = useToast()
   const [period, setPeriod] = useState(6)
   const [name, setName] = useState('')
   const [overrides, setOverrides] = useState({})
-  const [busy, setBusy] = useState(false)
 
   const months = useMemo(() => lastFullMonths(period), [period])
   const sources = useMemo(() => getIncomeSources(transactions, months), [transactions, months])
   const isOn = (s) => overrides[s.key] ?? s.suggested
   const report = buildIncomeReport(sources.filter(isOn), months)
   const nameOk = isPdfPrintable(name)
-  const canExport = name.trim() && nameOk && report.total > 0 && !busy
+  const canExport = name.trim() && nameOk && report.total > 0
 
-  const exportPdf = async (mode) => {
-    setBusy(true)
-    try {
-      const blob = await generateIncomeReportPdf(report, name.trim())
-      const filename = `Income_Report_${months[0]}_to_${months[months.length - 1]}.pdf`
-      if (mode === 'share') {
-        const res = await shareBlob(blob, filename, t('income_report.title'))
-        if (!res.shared && res.method !== 'cancelled') addToast(res.error || t('notifications.share_unsupported'), 'error')
-      } else {
-        const res = await downloadBlob(blob, filename)
-        addToast(res.success ? t('income_report.saved') : (res.error || t('income_report.failed')), res.success ? 'success' : 'error')
-      }
-    } catch {
-      addToast(t('income_report.failed'), 'error')
-    }
-    setBusy(false)
-  }
+  const buildPdf = async () => ({
+    blob: await generateIncomeReportPdf(report, name.trim()),
+    filename: `Income_Report_${months[0]}_to_${months[months.length - 1]}.pdf`,
+  })
 
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
@@ -93,7 +77,7 @@ export default function IncomeReportPage({ onNavigate }) {
                   <button key={s.key} onClick={() => setOverrides((o) => ({ ...o, [s.key]: !on }))} role="checkbox" aria-checked={on}
                     className="w-full min-h-[44px] flex items-center gap-3 py-2 text-left border-b border-glass-border last:border-0">
                     {on ? <SquareCheckBig size={18} className="text-neon shrink-0" /> : <Square size={18} className="text-gray-500 shrink-0" />}
-                    <span className={`flex-1 min-w-0 truncate text-sm ${on ? 'text-gray-200' : 'text-gray-500'}`}>{s.label || t('income_report.other')} <span className="text-xs text-gray-500">×{s.items.length}</span></span>
+                    <span className={`flex-1 min-w-0 truncate text-sm ${on ? 'text-gray-200' : 'text-gray-500'}`}>{trLabel(s.label) || t('income_report.other')} <span className="text-xs text-gray-500">×{s.items.length}</span></span>
                     <span className={`text-sm tabular-nums ${on ? 'text-gray-200' : 'text-gray-500'}`}>{formatCurrency(s.total)}</span>
                   </button>
                 )
@@ -105,7 +89,7 @@ export default function IncomeReportPage({ onNavigate }) {
             <h2 className="text-sm font-semibold mb-2">{t('income_report.monthly')}</h2>
             {report.monthly.map((m) => (
               <div key={m.month} className="flex justify-between py-1.5 text-sm">
-                <span className="text-gray-400">{monthLabel(m.month)}</span>
+                <span className="text-gray-400">{trLabel(monthLabel(m.month))}</span>
                 <span className="tabular-nums">{formatCurrency(m.total)}</span>
               </div>
             ))}
@@ -117,10 +101,7 @@ export default function IncomeReportPage({ onNavigate }) {
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('income_report.name_placeholder')} className="input-field w-full" autoComplete="name" />
             </label>
             {!nameOk && <p className="text-xs text-amber-400">{t('income_report.non_english_name')}</p>}
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => exportPdf('download')} disabled={!canExport} className="btn-primary text-sm flex items-center justify-center gap-2 disabled:opacity-40"><Download size={15} /> {t('income_report.download')}</button>
-              <button onClick={() => exportPdf('share')} disabled={!canExport} className="btn-secondary text-sm flex items-center justify-center gap-2 disabled:opacity-40"><Share2 size={15} /> {t('income_report.share')}</button>
-            </div>
+            <ExportButtons build={buildPdf} title={t('income_report.title')} disabled={!canExport} />
             <p className="text-xs text-gray-400 flex gap-2 leading-relaxed"><Info size={14} className="shrink-0 mt-0.5" /> {t('income_report.disclaimer')}</p>
           </GlassCard>
         </>

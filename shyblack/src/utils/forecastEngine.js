@@ -1,3 +1,4 @@
+import { calculateNetWorth } from './networth'
 import { getMonthlyData } from './analytics'
 import { calculateHealthScore } from './financialHealth'
 import { isOpenDebt } from './debts'
@@ -290,10 +291,11 @@ export function forecastWealth({
   emis = [],
   model = 'balanced',
 } = {}) {
-  const totalAssets = wealthAssets.reduce((s, a) => s + (a.currentValue || 0), 0)
-  const accountBalances = (accounts || []).reduce((s, a) => s + (a.balance || 0), 0)
-  const totalLiabilities = [...(emis || []), ...(debts || [])]
-    .reduce((s, e) => s + ((e.remainingAmount ?? e.currentBalance ?? 0)), 0)
+  // Money lent out is an asset here, not a debt as it was counted before.
+  const nw = calculateNetWorth(transactions, debts, accounts, emis, wealthAssets)
+  const totalAssets = nw.investments
+  const accountBalances = nw.totalAssets - nw.investments
+  const totalLiabilities = nw.totalLiabilities
 
   const monthly = monthlyFromTxs(transactions, 6)
   const avgSavings = monthly.length > 0 ? avg(monthly.map((m) => m.income - m.expense)) : 0

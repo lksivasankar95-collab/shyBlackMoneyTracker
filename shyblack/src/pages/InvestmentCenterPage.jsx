@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { Plus, Trash2, ArrowLeft, TrendingUp, TrendingDown, Landmark, Wallet, ShieldCheck } from 'lucide-react'
 import { useToast } from '../components/Toast'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -104,7 +104,7 @@ export default function InvestmentCenterPage({ onNavigate }) {
   return (
     <div className="min-h-screen pb-24">
       <div className="sticky top-0 z-20 bg-matte-950/90 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-glass-border">
-        <button onClick={() => onNavigate('wealth-center')} className="p-2 rounded-xl hover:bg-white/5" aria-label="Back">
+        <button onClick={() => onNavigate('wealth-center')} className="p-2 rounded-xl hover:bg-white/5" aria-label={tr('ui.back')}>
           <ArrowLeft className="w-5 h-5 text-gray-400" />
         </button>
         <div className="flex-1">
@@ -124,7 +124,7 @@ export default function InvestmentCenterPage({ onNavigate }) {
               <button onClick={() => setView(null)} className="text-xs text-gray-400 hover:text-white">
                 ← {t('investments.back')}
               </button>
-              <button onClick={() => setDeleteTarget(view)} className="p-1.5 text-gray-500 hover:text-red-400" aria-label="Delete asset">
+              <button onClick={() => setDeleteTarget(view)} className="p-1.5 text-gray-500 hover:text-red-400" aria-label={tr('ui.delete_asset')}>
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
@@ -264,7 +264,7 @@ export default function InvestmentCenterPage({ onNavigate }) {
                           {h.unrealizedGain != null ? fmt(h.unrealizedGain) : ''}
                         </p>
                         <p className={`text-[10px] ${holdingXirr(h.name) >= 0 ? 'text-neon' : 'text-red-400'}`}>
-                          XIRR {fmtPct(holdingXirr(h.name))}
+                          {tr('ui.xirr')} {fmtPct(holdingXirr(h.name))}
                         </p>
                       </div>
                     </div>
@@ -281,7 +281,7 @@ export default function InvestmentCenterPage({ onNavigate }) {
           {error && <p className="text-xs text-red-400 bg-red-500/10 rounded-lg px-3 py-2">{error}</p>}
           <div>
             <label className="text-xs text-gray-400">{t('investments.name')}</label>
-            <input value={buyForm.name} onChange={(e) => setBuyForm((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. NIFTY 50, RELIANCE, BTC" className="input-field w-full mt-1" />
+            <input value={buyForm.name} onChange={(e) => setBuyForm((f) => ({ ...f, name: e.target.value }))} placeholder={tr('ui.e_g_nifty_50_reliance_btc')} className="input-field w-full mt-1" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -357,8 +357,8 @@ export default function InvestmentCenterPage({ onNavigate }) {
             <div>
               <label className="text-xs text-gray-400">{t('investments.kind')}</label>
               <select value={divForm.kind} onChange={(e) => setDivForm((f) => ({ ...f, kind: e.target.value }))} className="input-field w-full mt-1">
-                <option value="dividend">Dividend</option>
-                <option value="interest">Interest</option>
+                <option value="dividend">{tr('ui.dividend')}</option>
+                <option value="interest">{tr('ui.interest')}</option>
               </select>
             </div>
           </div>

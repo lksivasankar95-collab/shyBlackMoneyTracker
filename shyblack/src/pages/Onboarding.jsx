@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import {
   Shield, Database, TrendingUp, Handshake,
   ChevronRight, Check, ArrowLeft, FileText, Scale,
@@ -234,7 +234,7 @@ export default function Onboarding({ onComplete }) {
                   className="input-field"
                 >
                   {CURRENCIES.map((c) => (
-                    <option key={c.code} value={c.code}>{c.label}</option>
+                    <option key={c.code} value={c.code}>{trLabel(c.label)}</option>
                   ))}
                 </select>
               </div>
@@ -364,7 +364,7 @@ export default function Onboarding({ onComplete }) {
                           : 'border-glass-border hover:border-gray-500'
                       }`}
                     >
-                      <span className="text-[10px] font-medium text-gray-400">{cat.label}</span>
+                      <span className="text-[10px] font-medium text-gray-400">{trLabel(cat.label)}</span>
                     </button>
                   ))}
                 </div>

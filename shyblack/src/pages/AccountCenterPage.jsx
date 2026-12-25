@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import {
   ChevronLeft, Wallet, TrendingUp, TrendingDown, ArrowLeftRight, Landmark, Search, Plus} from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel } from '../i18n'
 import { formatCurrency, formatDate, generateId } from '../utils/helpers'
 import { saveAccounts, getAccountBalance } from '../utils/networth'
 import { getEmis } from '../utils/emi'
@@ -79,7 +79,7 @@ export default function AccountCenterPage({ onNavigate }) {
           </button>
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold text-white truncate">{accountDetail.account.name}</h1>
-            <p className="text-xs text-gray-500">{accountDetail.account.type}</p>
+            <p className="text-xs text-gray-500">{trLabel(accountDetail.account.type)}</p>
           </div>
           <p className="text-lg font-bold text-neon">{formatCurrency(accountDetail.balance)}</p>
         </div>
@@ -98,7 +98,7 @@ export default function AccountCenterPage({ onNavigate }) {
                     <p className="text-xs font-medium">{e.name}</p>
                     <p className="text-[10px] text-gray-600">{e.lender}</p>
                   </div>
-                  <p className="text-xs font-semibold">{formatCurrency(e.amount)}/mo</p>
+                  <p className="text-xs font-semibold">{formatCurrency(e.amount)}{tr('ui.mo')}</p>
                 </div>
               ))}
             </GlassCard>
@@ -137,7 +137,7 @@ export default function AccountCenterPage({ onNavigate }) {
                         {tx.type === 'income' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                       </div>
                       <div>
-                        <p className="text-xs">{tx.note || tx.category}</p>
+                        <p className="text-xs">{tx.note || trLabel(tx.category)}</p>
                         <p className="text-[10px] text-gray-600">{formatDate(tx.date)}</p>
                       </div>
                     </div>
@@ -248,7 +248,7 @@ export default function AccountCenterPage({ onNavigate }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-white group-hover:text-neon transition-colors">{acct.name}</p>
-                  <p className="text-[10px] text-gray-600 capitalize">{acct.type}</p>
+                  <p className="text-[10px] text-gray-600 capitalize">{trLabel(acct.type)}</p>
                 </div>
                 <p className="text-lg font-bold text-neon tabular-nums">{formatCurrency(acct.calculatedBalance)}</p>
               </div>

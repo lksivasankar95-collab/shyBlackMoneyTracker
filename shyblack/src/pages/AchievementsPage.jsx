@@ -4,7 +4,7 @@ import {
   Landmark, Star, PiggyBank, Heart, Flame, ArrowLeftRight, CreditCard,
   Repeat2, Download, Calendar, Trophy,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel, dateLocale } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { getStoredNetWorthHistory } from '../utils/networth'
 import { calculateHealthScore } from '../utils/financialHealth'
@@ -116,7 +116,7 @@ export default function AchievementsPage() {
             <Trophy size={24} className="text-amber-400 mx-auto mb-1" />
             <p className="text-xs font-bold text-amber-400">{t('achievements.newAchievementUnlocked', { count: justUnlocked.length })}</p>
             {justUnlocked.map((a) => (
-              <p key={a.id} className="text-[10px] text-gray-400 mt-0.5">{a.name}: {a.description}</p>
+              <p key={a.id} className="text-[10px] text-gray-400 mt-0.5">{trLabel(a.name)}: {trLabel(a.description)}</p>
             ))}
           </div>
         </GlassCard>
@@ -135,7 +135,7 @@ export default function AchievementsPage() {
           </div>
           <div className="flex justify-center gap-3 mt-2 text-[9px] text-gray-600">
             {Object.entries(stats.byCategory).map(([cat, data]) => (
-              <span key={cat}>{CATEGORY_LABELS[cat] || cat}: {data.unlocked}/{data.total}</span>
+              <span key={cat}>{trLabel(CATEGORY_LABELS[cat] || cat)}: {data.unlocked}/{data.total}</span>
             ))}
           </div>
         </div>
@@ -177,11 +177,11 @@ export default function AchievementsPage() {
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center ${catColor.bg}`}>
                     <Icon size={16} className={ach.unlocked ? catColor.text : 'text-gray-600'} />
                   </div>
-                  <p className="text-[11px] font-semibold leading-tight">{ach.name}</p>
-                  <p className="text-[9px] text-gray-500 leading-tight">{ach.description}</p>
+                  <p className="text-[11px] font-semibold leading-tight">{trLabel(ach.name)}</p>
+                  <p className="text-[9px] text-gray-500 leading-tight">{trLabel(ach.description)}</p>
                   {ach.unlocked && ach.unlockedAt && (
                     <p className="text-[8px] text-gray-600">
-                      {new Date(ach.unlockedAt).toLocaleDateString()}
+                      {new Date(ach.unlockedAt).toLocaleDateString(dateLocale())}
                     </p>
                   )}
                 </div>

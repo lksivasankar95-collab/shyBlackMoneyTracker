@@ -102,19 +102,33 @@ export function calculateEMI(principal, annualRate, tenureMonths) {
   }
 }
 
+// EMIs used to be stored twice, and backups and wallets only knew one of the two
+// copies: a restored backup was overwritten by the other copy, and a new wallet
+// showed the old wallet's loans. Now there is one copy, and the second is removed.
 export function migrateFromOldStorage() {
-  const oldData = safeStorage.get(STORAGE_KEYS.EMIS, null)
-  const newData = safeStorage.get(STORAGE_KEYS.EMI_TRACKER, null)
-  if (newData !== null) return false
-  if (oldData === null || !Array.isArray(oldData)) return false
-  const migrated = oldData.map((item) => normalizeEmiItem(item))
-  safeStorage.set(STORAGE_KEYS.EMI_TRACKER, migrated)
+  const second = safeStorage.get(STORAGE_KEYS.EMI_TRACKER, null)
+  if (second === null) return false
+  if (safeStorage.get(STORAGE_KEYS.EMIS, null) === null && Array.isArray(second)) {
+    if (safeStorage.set(STORAGE_KEYS.EMIS, second.map(normalizeEmiItem)) === false) return false
+  }
+  safeStorage.remove(STORAGE_KEYS.EMI_TRACKER)
   return true
 }
 
+/** Statements, exports and forecasts read these older names, so every EMI carries both. */
+const withAliases = (e) => ({
+  ...e,
+  name: e.name || e.loanName || '',
+  amount: e.emiAmount ?? e.amount ?? 0,
+  totalAmount: e.principalAmount ?? e.totalAmount ?? 0,
+  totalMonths: e.tenureMonths ?? e.totalMonths ?? 0,
+  lender: e.lenderName || e.lender || '',
+})
+
 export function normalizeEmiItem(item) {
   const loanName = item.loanName || item.name || ''
-  return {
+  return withAliases({
+    ...item,
     id: item.id || generateId(),
     name: loanName,
     loanName,
@@ -140,18 +154,18 @@ export function normalizeEmiItem(item) {
     status: item.status || EMI_STATUS.ACTIVE,
     notes: item.notes || '',
     createdAt: item.createdAt || Date.now(),
-    updatedAt: Date.now(),
-  }
+    updatedAt: item.updatedAt || Date.now(),
+  })
 }
 
 export function getEmis() {
   migrateFromOldStorage()
-  return safeStorage.get(STORAGE_KEYS.EMI_TRACKER, [])
+  const list = safeStorage.get(STORAGE_KEYS.EMIS, [])
+  return Array.isArray(list) ? list.map(normalizeEmiItem) : []
 }
 
 export function saveEmis(emis) {
-  safeStorage.set(STORAGE_KEYS.EMI_TRACKER, emis)
-  safeStorage.set(STORAGE_KEYS.EMIS, emis.map(normalizeEmiItem))
+  return safeStorage.set(STORAGE_KEYS.EMIS, emis.map(normalizeEmiItem))
 }
 
 export function getFrequencyLabel(frequency) {

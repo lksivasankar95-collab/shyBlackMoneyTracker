@@ -4,7 +4,7 @@ import {
   ChevronRight, AlertTriangle, PauseCircle, Play, SkipForward,
   Bell, BellOff, Shield, Zap, Briefcase, Building2, CreditCard, TrendingUp,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, tr, trLabel, dateLocale } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
 import { formatCurrency, formatDate } from '../utils/helpers'
@@ -141,10 +141,10 @@ export default function RecurringTransactionsPage() {
 
   const handleSave = useCallback(() => {
     const amount = parseFloat(form.amount)
-    if (!amount || amount <= 0) { addToast('Amount must be greater than 0', 'error'); return }
-    if (!form.startDate) { addToast('Start date is required', 'error'); return }
-    if (!form.recurrenceType) { addToast('Recurrence type is required', 'error'); return }
-    if (!form.category) { addToast('Category is required', 'error'); return }
+    if (!amount || amount <= 0) { addToast(tr('ui.amount_must_be_greater_than_0'), 'error'); return }
+    if (!form.startDate) { addToast(tr('ui.start_date_is_required'), 'error'); return }
+    if (!form.recurrenceType) { addToast(tr('ui.recurrence_type_is_required'), 'error'); return }
+    if (!form.category) { addToast(tr('ui.category_is_required'), 'error'); return }
 
     const data = {
       type: form.type,
@@ -164,10 +164,10 @@ export default function RecurringTransactionsPage() {
 
     if (editTarget) {
       updateRecurring(editTarget.id, data)
-      addToast('Recurring transaction updated', 'success')
+      addToast(tr('ui.recurring_transaction_updated'), 'success')
     } else {
       addRecurring(data)
-      addToast('Recurring transaction added', 'success')
+      addToast(tr('ui.recurring_transaction_added'), 'success')
     }
 
     setShowAddModal(false)
@@ -176,22 +176,22 @@ export default function RecurringTransactionsPage() {
 
   const handleToggle = useCallback((id) => {
     toggleRecurring(id)
-    addToast('Recurring transaction toggled', 'info')
+    addToast(tr('ui.recurring_transaction_toggled'), 'info')
   }, [toggleRecurring, addToast])
 
   const handlePause = useCallback((id) => {
     pauseRecurring(id)
-    addToast('Recurring paused', 'info')
+    addToast(tr('ui.recurring_paused'), 'info')
   }, [pauseRecurring, addToast])
 
   const handleResume = useCallback((id) => {
     resumeRecurring(id)
-    addToast('Recurring resumed', 'success')
+    addToast(tr('ui.recurring_resumed'), 'success')
   }, [resumeRecurring, addToast])
 
   const handleSkip = useCallback((id) => {
     skipNextOccurrence(id)
-    addToast('Next occurrence skipped', 'info')
+    addToast(tr('ui.next_occurrence_skipped'), 'info')
   }, [skipNextOccurrence, addToast])
 
   const handleEditFuture = useCallback(() => {
@@ -201,25 +201,25 @@ export default function RecurringTransactionsPage() {
     if (futureForm.category) updates.category = futureForm.category
     updates.note = futureForm.note.trim()
     editFutureOccurrences(editFutureTarget.id, updates)
-    addToast('Future occurrences updated', 'success')
+    addToast(tr('ui.future_occurrences_updated'), 'success')
     setShowEditFutureModal(false)
     setEditFutureTarget(null)
   }, [editFutureTarget, futureForm, editFutureOccurrences, addToast])
 
   const handleNotifyToggle = useCallback((item) => {
     updateRecurring(item.id, { notify: !(item.notify ?? true) })
-    addToast(item.notify === false ? 'Notifications enabled' : 'Notifications disabled', 'info')
+    addToast(item.notify === false ? tr('ui.notifications_enabled') : tr('ui.notifications_disabled'), 'info')
   }, [updateRecurring, addToast])
 
   const getCategoryLabel = (catId) => {
     const cat = ALL_CATEGORIES.find((c) => c.id === catId)
-    return cat ? cat.label : catId
+    return trLabel(cat ? cat.label : catId)
   }
 
   const getFrequencyLabel = (item) => {
     const freq = item.recurrenceType || item.frequency || 'monthly'
     const r = RECURRENCE_TYPES.find((t) => t.id === freq)
-    return r ? r.label : freq
+    return trLabel(r ? r.label : freq)
   }
 
   const isItemActive = (item) => item.isActive !== undefined ? item.isActive : (item.active !== false)
@@ -269,7 +269,7 @@ export default function RecurringTransactionsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search recurring..."
+            placeholder={tr('ui.search_recurring')}
             className="input-field !pl-9 text-xs"
           />
         </div>
@@ -282,7 +282,7 @@ export default function RecurringTransactionsPage() {
                 filterType === f ? 'border-neon/50 bg-neon/10 text-neon' : 'border-glass-border text-gray-500 hover:text-white'
               }`}
             >
-              {f.charAt(0).toUpperCase() + f.slice(1)}
+              {trLabel(f.charAt(0).toUpperCase() + f.slice(1))}
             </button>
           ))}
         </div>
@@ -293,7 +293,7 @@ export default function RecurringTransactionsPage() {
         className="w-full flex items-center justify-center gap-2 py-2 mb-4 rounded-xl border border-glass-border text-xs text-gray-500 hover:text-white hover:bg-white/[0.03] transition-all"
       >
         <Calendar size={14} />
-        {showCalendar ? 'Hide Calendar' : 'Show Calendar'}
+        {showCalendar ? tr('ui.hide_calendar') : tr('ui.show_calendar')}
         <ChevronRight size={12} className={`transition-transform ${showCalendar ? 'rotate-90' : ''}`} />
       </button>
 
@@ -310,7 +310,7 @@ export default function RecurringTransactionsPage() {
               <ChevronRight size={14} className="rotate-180" />
             </button>
             <span className="text-xs font-semibold">
-              {new Date(calendarYear, calendarMonth - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })}
+              {new Date(calendarYear, calendarMonth - 1).toLocaleString(dateLocale(), { month: 'long', year: 'numeric' })}
             </span>
             <button
               onClick={() => {
@@ -323,7 +323,7 @@ export default function RecurringTransactionsPage() {
             </button>
           </div>
           {calendarData.length === 0 && (
-            <p className="text-xs text-gray-500 text-center py-4">No recurring items this month</p>
+            <p className="text-xs text-gray-500 text-center py-4">{tr('ui.no_recurring_items_this_month')}</p>
           )}
           {calendarData.slice(0, 14).map((day) => (
             <div key={day.date} className="flex items-center gap-2 py-1.5 border-b border-white/[0.03] last:border-0">
@@ -338,7 +338,7 @@ export default function RecurringTransactionsPage() {
             </div>
           ))}
           {calendarData.length > 14 && (
-            <p className="text-[10px] text-gray-600 text-center mt-2">+{calendarData.length - 14} more days</p>
+            <p className="text-[10px] text-gray-600 text-center mt-2">+{calendarData.length - 14} {tr('ui.more_days')}</p>
           )}
         </GlassCard>
       )}
@@ -347,8 +347,8 @@ export default function RecurringTransactionsPage() {
         <div className="mb-4 p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-start gap-2.5">
           <AlertTriangle size={14} className="text-yellow-400 shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-semibold text-yellow-400">Duplicate Warning</p>
-            <p className="text-[10px] text-yellow-300/70">{duplicateStatus.filter((d) => d.generatedToday).length} recurring transactions already generated today</p>
+            <p className="text-xs font-semibold text-yellow-400">{tr('ui.duplicate_warning')}</p>
+            <p className="text-[10px] text-yellow-300/70">{duplicateStatus.filter((d) => d.generatedToday).length} {tr('ui.recurring_transactions_already_generated_today')}</p>
           </div>
         </div>
       )}
@@ -356,11 +356,11 @@ export default function RecurringTransactionsPage() {
       {filtered.length === 0 && (
         <EmptyState
           icon={Repeat2}
-          title={search || filterType !== 'all' ? 'No matching recurring transactions' : 'No recurring transactions yet'}
-          description={search || filterType !== 'all' ? 'Try a different search or filter' : 'Add your first recurring transaction to automate income and expenses'}
+          title={search || filterType !== 'all' ? tr('ui.no_matching_recurring_transactions') : tr('ui.no_recurring_transactions_yet')}
+          description={search || filterType !== 'all' ? tr('ui.try_a_different_search_or_filter') : tr('ui.add_your_first_recurring_transaction_to_automate_income_and_')}
           action={
             !search && filterType === 'all' ? (
-              <button onClick={openAdd} className="btn-primary text-xs !px-4 !py-2">Add First</button>
+              <button onClick={openAdd} className="btn-primary text-xs !px-4 !py-2">{tr('ui.add_first')}</button>
             ) : undefined
           }
         />
@@ -390,7 +390,7 @@ export default function RecurringTransactionsPage() {
                       isPaused ? 'bg-yellow-500/10 text-yellow-400' :
                       isItemActive(item) ? 'bg-neon/10 text-neon' : 'bg-gray-500/10 text-gray-500'
                     }`}>
-                      {isPaused ? 'Paused' : getFrequencyLabel(item)}
+                      {isPaused ? tr('ui.paused') : getFrequencyLabel(item)}
                     </span>
                   </div>
                   <p className="text-xs text-gray-500">
@@ -400,14 +400,14 @@ export default function RecurringTransactionsPage() {
                   {item.nextDate && (
                     <p className="text-[10px] text-gray-600 flex items-center gap-1 mt-0.5">
                       <Calendar size={10} />
-                      Next: {formatDate(item.nextDate)}
-                      {item.endDate && ` · Ends: ${formatDate(item.endDate)}`}
+                      {tr('ui.next')} {formatDate(item.nextDate)}
+                      {item.endDate && ` · ${tr('ui.ends')}: ${formatDate(item.endDate)}`}
                     </p>
                   )}
                   {dup && dup.generatedToday && (
                     <p className="text-[10px] text-yellow-400 flex items-center gap-1 mt-0.5">
                       <CheckCircle2 size={10} />
-                      Generated today
+                      {tr('ui.generated_today')}
                     </p>
                   )}
                 </div>
@@ -419,7 +419,7 @@ export default function RecurringTransactionsPage() {
                         ? 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10'
                         : 'text-gray-600 hover:text-gray-400 hover:bg-white/[0.05]'
                     }`}
-                    title={(item.notify ?? true) ? 'Disable notifications' : 'Enable notifications'}
+                    title={(item.notify ?? true) ? tr('ui.disable_notifications') : tr('ui.enable_notifications')}
                   >
                     {(item.notify ?? true) ? <Bell size={14} /> : <BellOff size={14} />}
                   </button>
@@ -427,7 +427,7 @@ export default function RecurringTransactionsPage() {
                     <button
                       onClick={() => handleResume(item.id)}
                       className="p-1.5 rounded-lg text-green-400 hover:text-green-300 hover:bg-green-500/10 transition-all"
-                      title="Resume"
+                      title={tr('ui.resume')}
                     >
                       <Play size={14} />
                     </button>
@@ -435,7 +435,7 @@ export default function RecurringTransactionsPage() {
                     <button
                       onClick={() => handlePause(item.id)}
                       className="p-1.5 rounded-lg text-gray-500 hover:text-yellow-400 hover:bg-yellow-500/10 transition-all"
-                      title="Pause"
+                      title={tr('ui.pause')}
                     >
                       <PauseCircle size={14} />
                     </button>
@@ -443,14 +443,14 @@ export default function RecurringTransactionsPage() {
                   <button
                     onClick={() => handleSkip(item.id)}
                     className="p-1.5 rounded-lg text-gray-500 hover:text-purple-400 hover:bg-purple-500/10 transition-all"
-                    title="Skip Next"
+                    title={tr('ui.skip_next')}
                   >
                     <SkipForward size={14} />
                   </button>
                   <button
                     onClick={() => openEditFuture(item)}
                     className="p-1.5 rounded-lg text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"
-                    title="Edit Future"
+                    title={tr('ui.edit_future')}
                   >
                     <Edit3 size={14} />
                   </button>
@@ -461,21 +461,21 @@ export default function RecurringTransactionsPage() {
                         ? 'text-gray-500 hover:text-yellow-400 hover:bg-yellow-500/10'
                         : 'text-neon hover:text-neon hover:bg-neon/10'
                     }`}
-                    title={isItemActive(item) ? 'Disable' : 'Enable'}
+                    title={isItemActive(item) ? tr('ui.disable') : tr('ui.enable')}
                   >
                     {isItemActive(item) ? <XCircle size={14} /> : <CheckCircle2 size={14} />}
                   </button>
                   <button
                     onClick={() => openEdit(item)}
                     className="p-1.5 rounded-lg text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 transition-all"
-                    title="Edit"
+                    title={tr('ui.edit')}
                   >
                     <Edit3 size={14} />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(item.id)}
                     className="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all"
-                    title="Delete"
+                    title={tr('ui.delete')}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -489,11 +489,11 @@ export default function RecurringTransactionsPage() {
       <Modal
         open={showAddModal}
         onClose={() => { setShowAddModal(false); setEditTarget(null) }}
-        title={editTarget ? 'Edit Recurring Transaction' : 'Add Recurring Transaction'}
+        title={editTarget ? tr('ui.edit_recurring_transaction') : tr('ui.add_recurring_transaction')}
       >
         <div className="space-y-4">
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Type</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.type')}</label>
             <div className="flex gap-2">
               {['expense', 'income'].map((t) => (
                 <button
@@ -506,14 +506,14 @@ export default function RecurringTransactionsPage() {
                       : 'border-glass-border text-gray-500 hover:text-white'
                   }`}
                 >
-                  {t === 'income' ? 'Income' : 'Expense'}
+                  {t === 'income' ? tr('ui.income') : tr('ui.expense')}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Category</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.category')}</label>
             <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
               {categories.map((cat) => (
                 <button
@@ -526,14 +526,14 @@ export default function RecurringTransactionsPage() {
                       : 'border-glass-border text-gray-500 hover:text-white'
                   }`}
                 >
-                  {cat.label}
+                  {trLabel(cat.label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Amount</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.amount')}</label>
             <input
               type="text"
               inputMode="numeric"
@@ -545,19 +545,19 @@ export default function RecurringTransactionsPage() {
           </div>
 
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Note</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.note')}</label>
             <input
               type="text"
               value={form.note}
               onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-              placeholder="Rent, Salary, etc."
+              placeholder={tr('ui.rent_salary_etc')}
               className="input-field"
               maxLength={100}
             />
           </div>
 
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Recurrence Type</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.recurrence_type')}</label>
             <div className="flex gap-2">
               {RECURRENCE_TYPES.map((rt) => (
                 <button
@@ -570,14 +570,14 @@ export default function RecurringTransactionsPage() {
                       : 'border-glass-border text-gray-500 hover:text-white'
                   }`}
                 >
-                  {rt.label}
+                  {trLabel(rt.label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">Start Date</label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.start_date')}</label>
             <input
               type="date"
               value={form.startDate}
@@ -588,7 +588,7 @@ export default function RecurringTransactionsPage() {
 
           <div>
             <label className="text-xs text-gray-500 font-medium mb-1.5 block">
-              End Date <span className="text-gray-600">(optional)</span>
+              {tr('ui.end_date')} <span className="text-gray-600">{tr('ui.optional')}</span>
             </label>
             <input
               type="date"
@@ -607,8 +607,8 @@ export default function RecurringTransactionsPage() {
               {form.isActive ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
             </button>
             <div className="flex-1">
-              <p className="text-xs font-medium">Active</p>
-              <p className="text-[11px] text-gray-500">Auto-generate transactions when due</p>
+              <p className="text-xs font-medium">{tr('ui.active')}</p>
+              <p className="text-[11px] text-gray-500">{tr('ui.auto_generate_transactions_when_due')}</p>
             </div>
           </div>
 
@@ -618,9 +618,9 @@ export default function RecurringTransactionsPage() {
               disabled={!form.amount || !form.startDate || !form.recurrenceType || !form.category}
               className="flex-1 btn-primary text-sm disabled:opacity-40"
             >
-              {editTarget ? 'Update' : 'Add'}
+              {editTarget ? tr('ui.update') : tr('ui.add')}
             </button>
-            <button onClick={() => { setShowAddModal(false); setEditTarget(null) }} className="flex-1 btn-secondary text-sm">Cancel</button>
+            <button onClick={() => { setShowAddModal(false); setEditTarget(null) }} className="flex-1 btn-secondary text-sm">{tr('ui.cancel')}</button>
           </div>
         </div>
       </Modal>
@@ -628,10 +628,10 @@ export default function RecurringTransactionsPage() {
       <Modal
         open={showEditFutureModal}
         onClose={() => { setShowEditFutureModal(false); setEditFutureTarget(null) }}
-        title="Edit Future Occurrences"
+        title={tr('ui.edit_future_occurrences')}
       >
         <div className="space-y-4">
-          <p className="text-xs text-gray-500">Update amount, category, or note for all future occurrences of this recurring transaction.</p>
+          <p className="text-xs text-gray-500">{tr('ui.update_amount_category_or_note_for_all_future_occurrences_of')}</p>
           {editFutureTarget && (
             <div className="p-3 rounded-xl bg-white/[0.03]">
               <p className="text-xs font-semibold">{editFutureTarget.note || getCategoryLabel(editFutureTarget.category)}</p>
@@ -639,18 +639,18 @@ export default function RecurringTransactionsPage() {
             </div>
           )}
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">New Amount <span className="text-gray-600">(optional)</span></label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.new_amount')} <span className="text-gray-600">{tr('ui.optional')}</span></label>
             <input
               type="text"
               inputMode="numeric"
               value={futureForm.amount}
               onChange={(e) => setFutureForm((f) => ({ ...f, amount: e.target.value.replace(/\D/g, '') }))}
-              placeholder="Leave empty to keep current"
+              placeholder={tr('ui.leave_empty_to_keep_current')}
               className="input-field text-lg font-bold tabular-nums"
             />
           </div>
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">New Category <span className="text-gray-600">(optional)</span></label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.new_category')} <span className="text-gray-600">{tr('ui.optional')}</span></label>
             <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
               {(editFutureTarget?.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((cat) => (
                 <button
@@ -663,18 +663,18 @@ export default function RecurringTransactionsPage() {
                       : 'border-glass-border text-gray-500 hover:text-white'
                   }`}
                 >
-                  {cat.label}
+                  {trLabel(cat.label)}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <label className="text-xs text-gray-500 font-medium mb-1.5 block">New Note <span className="text-gray-600">(optional)</span></label>
+            <label className="text-xs text-gray-500 font-medium mb-1.5 block">{tr('ui.new_note')} <span className="text-gray-600">{tr('ui.optional')}</span></label>
             <input
               type="text"
               value={futureForm.note}
               onChange={(e) => setFutureForm((f) => ({ ...f, note: e.target.value }))}
-              placeholder="Leave empty to keep current"
+              placeholder={tr('ui.leave_empty_to_keep_current')}
               className="input-field"
               maxLength={100}
             />
@@ -685,9 +685,9 @@ export default function RecurringTransactionsPage() {
               disabled={!futureForm.amount && !futureForm.category && !futureForm.note.trim()}
               className="flex-1 btn-primary text-sm disabled:opacity-40"
             >
-              Update Future
+              {tr('ui.update_future')}
             </button>
-            <button onClick={() => { setShowEditFutureModal(false); setEditFutureTarget(null) }} className="flex-1 btn-secondary text-sm">Cancel</button>
+            <button onClick={() => { setShowEditFutureModal(false); setEditFutureTarget(null) }} className="flex-1 btn-secondary text-sm">{tr('ui.cancel')}</button>
           </div>
         </div>
       </Modal>
@@ -695,11 +695,11 @@ export default function RecurringTransactionsPage() {
       <ConfirmationModal
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => { removeRecurring(deleteTarget); addToast('Recurring transaction deleted', 'info'); setDeleteTarget(null) }}
-        title="Delete Recurring Transaction"
-        description="This will permanently remove this recurring transaction. Future transactions will not be auto-generated."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        onConfirm={() => { removeRecurring(deleteTarget); addToast(tr('ui.recurring_transaction_deleted'), 'info'); setDeleteTarget(null) }}
+        title={tr('ui.delete_recurring_transaction')}
+        description={tr('ui.this_will_permanently_remove_this_recurring_transaction_futu')}
+        confirmLabel={tr('ui.delete')}
+        cancelLabel={tr('ui.cancel')}
         danger
       />
     </div>

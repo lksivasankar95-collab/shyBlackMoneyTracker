@@ -5,7 +5,7 @@ import {
   FileText, Link2, FileWarning, PieChart, HeartHandshake, Lightbulb,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { generateRelationshipInsights } from '../utils/relationshipInsights'
 import GlassCard from '../components/GlassCard'
@@ -195,7 +195,7 @@ export default function PersonCenterPage({ onNavigate }) {
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${Style.iconBg}`}>
                     <Icon size={13} />
                   </div>
-                  <p className="text-[11px] leading-relaxed text-gray-300 pt-0.5">{insight.text}</p>
+                  <p className="text-[11px] leading-relaxed text-gray-300 pt-0.5">{trLabel(insight.text)}</p>
                 </div>
               )
             })}

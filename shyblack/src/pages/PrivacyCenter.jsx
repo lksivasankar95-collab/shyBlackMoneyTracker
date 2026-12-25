@@ -1,5 +1,6 @@
 import { Shield, ChevronLeft, ExternalLink } from 'lucide-react'
 import GlassCard from '../components/GlassCard'
+import { tr } from '../i18n'
 import { PRIVACY_POLICY_URL } from '../utils/constants'
 
 export default function PrivacyCenter({ onNavigate }) {
@@ -15,61 +16,50 @@ export default function PrivacyCenter({ onNavigate }) {
           <Shield size={18} className="text-neon" />
         </div>
         <div>
-          <h1 className="text-base font-bold">Privacy Center</h1>
-          <p className="text-[10px] text-gray-500">Your data, your control</p>
+          <h1 className="text-base font-bold">{tr('ui.privacy_center')}</h1>
+          <p className="text-[10px] text-gray-500">{tr('ui.your_data_your_control')}</p>
         </div>
       </div>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">Offline-First Architecture</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.offline_first_architecture')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          Expense Tracker - ShyBlack is built on an offline-first architecture. All your financial data
-          is stored locally on your device. There are no remote servers, no cloud sync,
-          and no data transmission to external services.
+          {tr('ui.expense_tracker_shyblack_is_built_on_an_offline_first_archit')}
         </p>
       </GlassCard>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">Data Ownership</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.data_ownership')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          You own 100% of your data. The app never collects, transmits, or shares your
-          financial information. You can export your complete data at any time via
-          Settings → Export Backup, and import it back on any device.
+          {tr('ui.you_own_100_of_your_data_the_app_never_collects_transmits_or')}
         </p>
       </GlassCard>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">Local Storage</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.local_storage')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          All data is stored using the browser&apos;s localStorage API (or an equivalent
-          Capacitor storage adapter on mobile). No data leaves your device unless you
-          explicitly export a backup file.
+          {tr('ui.all_data_is_stored_using_the_browser_s_localstorage_api_or_a')}
         </p>
       </GlassCard>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">PIN Protection</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.pin_protection')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          You can enable PIN-based access control in Settings → Security. When enabled,
-          the app locks after a configurable timeout. Biometric authentication is also
-          supported on compatible devices.
+          {tr('ui.you_can_enable_pin_based_access_control_in_settings_security')}
         </p>
       </GlassCard>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">Backup & Recovery</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.backup_and_recovery')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          Backups are stored locally on your device. You can export encrypted or
-          unencrypted backup files, and restore them when needed. We recommend
-          storing encrypted backups for sensitive data.
+          {tr('ui.backups_are_stored_locally_on_your_device_you_can_export_enc')}
         </p>
       </GlassCard>
 
       <GlassCard className="mb-3">
-        <h3 className="text-xs font-semibold text-gray-300 mb-2">No Tracking</h3>
+        <h3 className="text-xs font-semibold text-gray-300 mb-2">{tr('ui.no_tracking')}</h3>
         <p className="text-[11px] text-gray-400 leading-relaxed">
-          The app contains no analytics SDKs, no tracking pixels, no ads, and no
-          third-party data collection. Your financial habits remain private.
+          {tr('ui.the_app_contains_no_analytics_sdks_no_tracking_pixels_no_ads')}
         </p>
       </GlassCard>
 
@@ -80,10 +70,10 @@ export default function PrivacyCenter({ onNavigate }) {
         className="flex items-center justify-center gap-2 text-xs text-neon hover:underline mt-4"
       >
         <ExternalLink size={12} />
-        Read our full Privacy Policy
+        {tr('ui.read_our_full_privacy_policy')}
       </a>
       <p className="text-[10px] text-gray-700 text-center mt-2">
-        Last updated: June 2026
+        {tr('ui.last_updated_june_2026')}
       </p>
     </div>
   )

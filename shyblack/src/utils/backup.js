@@ -502,73 +502,7 @@ function logExport(stage, details = '') {
   return msg
 }
 
-/* ── Base64 Encoding (UTF-8 safe, no deprecated APIs) ── */
-
-function utf8ToBase64(str) {
-  const uint8 = new TextEncoder().encode(str)
-  let binary = ''
-  const chunkSize = 8192
-  for (let i = 0; i < uint8.length; i += chunkSize) {
-    const chunk = uint8.subarray(i, Math.min(i + chunkSize, uint8.length))
-    binary += String.fromCharCode.apply(null, chunk)
-  }
-  return btoa(binary)
-}
-
-/* ── Share Helper ── */
-
-async function shareExportedFile(blob, filename) {
-  try {
-    const { shareBlob } = await import('./downloadUtils')
-    const result = await shareBlob(blob, filename, 'Expense Tracker Backup')
-    if (result.shared) {
-      logExport('SHARE_OK', `method: ${result.method}`)
-      return { shared: true, method: result.method }
-    }
-    if (result.method !== 'cancelled') {
-      logExport('SHARE_FAILED', result.error || 'unknown')
-    }
-    return { shared: false, reason: result.method }
-  } catch (err) {
-    logExport('SHARE_ERROR', err.message)
-    return { shared: false, reason: 'error', error: err.message }
-  }
-}
-
-/* ── Capacitor Filesystem Helpers ── */
-
-let _filesystemModule = null
-
-async function getFilesystem() {
-  if (!_filesystemModule) {
-    try {
-      _filesystemModule = await import('@capacitor/filesystem')
-    } catch (err) {
-      logExport('FILESYSTEM_IMPORT_FAILED', err.message)
-      throw new Error('Capacitor Filesystem not available: ' + (err.message || 'import failed'))
-    }
-  }
-  return _filesystemModule
-}
-
-async function verifyFileExists(path, directory) {
-  try {
-    const { Filesystem } = await getFilesystem()
-    const stat = await Filesystem.stat({ path, directory })
-    const exists = stat && typeof stat.size === 'number'
-    if (exists) {
-      logExport('VERIFY_SUCCESS', `${path} — size: ${stat.size} bytes`)
-    }
-    return exists ? { exists: true, size: stat.size, uri: stat.uri, mtime: stat.mtime } : { exists: false }
-  } catch (err) {
-    logExport('VERIFY_FAILED', `${path} — ${err.message}`)
-    return { exists: false, error: err.message }
-  }
-}
-
 /* ── Export Configuration ── */
-
-const EXPORT_DIRECTORY = 'ExpenseTracker'
 
 function getExportFilename(prefix = 'etracker_backup') {
   const date = toDateStr()
@@ -578,15 +512,15 @@ function getExportFilename(prefix = 'etracker_backup') {
 
 /* ── Production Export — with full verification ── */
 
-export async function exportBackup() {
+/** Backup as { blob, filename }, ready for the shared Download / Share buttons. */
+export async function buildBackupFile() {
   logExport('EXPORT_STARTED')
-  const startTime = Date.now()
 
   const validation = validateBeforeExport()
   if (!validation.canExport) {
     const msg = 'Pre-export validation failed: ' + validation.errors.join('; ')
     logExport('VALIDATION_FAILED', msg)
-    return { success: false, error: msg, stage: 'validation' }
+    throw new Error(msg)
   }
   logExport('VALIDATION_PASSED', validation.warnings.length ? `warnings: ${validation.warnings.join(', ')}` : 'clean')
 
@@ -607,118 +541,17 @@ export async function exportBackup() {
   if (jsonSize === 0) {
     const msg = 'Generated backup JSON is empty'
     logExport('EXPORT_FAILED', msg)
-    return { success: false, error: msg, stage: 'serialization' }
+    throw new Error(msg)
   }
 
   const filename = getExportFilename('etracker_backup')
-  const fullPath = `${EXPORT_DIRECTORY}/${filename}`
-  const base64 = utf8ToBase64(json)
-  logExport('BASE64_ENCODED', `length: ${base64.length}`)
-
-  let filesystem = null
-  try {
-    filesystem = await getFilesystem()
-  } catch (err) {
-    logExport('FILESYSTEM_UNAVAILABLE', err.message)
-    const fallbackOk = fallbackDownload(json, filename)
-    if (fallbackOk) {
-      logExport('FALLBACK_DOWNLOAD_OK')
-      recordBackupEvent('export', true)
-      return { success: true, method: 'web-fallback', filename, path: filename }
-    }
-    recordBackupEvent('export', false)
-    return { success: false, error: err.message, stage: 'filesystem-init' }
-  }
-
-  try {
-    const { Filesystem, Directory } = filesystem
-
-    const savedFile = await Filesystem.writeFile({
-      path: fullPath,
-      data: base64,
-      directory: Directory.External,
-      recursive: true,
-    })
-    logExport('WRITE_SUCCESS', `uri: ${savedFile.uri}`)
-
-    const verification = await verifyFileExists(fullPath, Directory.External)
-    if (!verification.exists) {
-      const msg = 'File write reported success but file not found on disk'
-      logExport('VERIFICATION_FAILED', msg)
-      recordBackupEvent('export', false)
-      return { success: false, error: msg, stage: 'verification', filename }
-    }
-
-    if (verification.size === 0) {
-      const msg = 'File exists but is empty (0 bytes)'
-      logExport('VERIFICATION_EMPTY', msg)
-      recordBackupEvent('export', false)
-      return { success: false, error: msg, stage: 'verification-size', filename }
-    }
-
-    const elapsed = Date.now() - startTime
-    logExport('EXPORT_COMPLETED', `file: ${filename}, size: ${verification.size}, time: ${elapsed}ms`)
-    recordBackupEvent('export', true)
-
-    const blob = new Blob([json], { type: 'application/json' })
-    const share = await shareExportedFile(blob, filename)
-
-    return {
-      success: true,
-      method: 'filesystem',
-      filename,
-      path: `External/${fullPath}`,
-      uri: savedFile.uri,
-      size: verification.size,
-      elapsed,
-      shared: share.shared,
-      shareMethod: share.method,
-      shareError: share.shared ? null : (share.error || null),
-      backupId: enriched.backupId,
-      recordCounts,
-      checksum,
-    }
-  } catch (err) {
-    logExport('WRITE_FAILED', err.message || 'Unknown error')
-
-    const fallbackOk = fallbackDownload(json, filename)
-    if (fallbackOk) {
-      logExport('FALLBACK_DOWNLOAD_OK')
-      recordBackupEvent('export', true)
-      return { success: true, method: 'web-fallback', filename, path: filename }
-    }
-
-    recordBackupEvent('export', false)
-    return { success: false, error: err.message || 'File write failed', stage: 'filesystem-write', filename }
-  }
-}
-
-function fallbackDownload(content, filename) {
-  try {
-    const blob = new Blob([content], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.style.display = 'none'
-    document.body.appendChild(a)
-    a.click()
-    setTimeout(() => {
-      try { document.body.removeChild(a) } catch (e) { /* already removed */ }
-      try { URL.revokeObjectURL(url) } catch (e) { /* already revoked */ }
-    }, 30000)
-    return true
-  } catch (err) {
-    logExport('FALLBACK_FAILED', err.message || 'Unknown error')
-    return false
-  }
+  return { blob: new Blob([json], { type: 'application/json' }), filename }
 }
 
 /* ── Encrypted Export — with full verification ── */
 
-export async function exportEncryptedBackup(password) {
+export async function buildEncryptedBackupFile(password) {
   logExport('ENCRYPTED_EXPORT_STARTED')
-  const startTime = Date.now()
 
   const validation = validateBeforeExport()
   if (!validation.canExport) {
@@ -752,78 +585,7 @@ export async function exportEncryptedBackup(password) {
   logExport('JSON_GENERATED', `size: ${jsonSize} bytes`)
 
   const filename = getExportFilename('etracker_encrypted')
-  const fullPath = `${EXPORT_DIRECTORY}/${filename}`
-  const base64 = utf8ToBase64(json)
-
-  let filesystem
-  try {
-    filesystem = await getFilesystem()
-  } catch (err) {
-    logExport('FILESYSTEM_UNAVAILABLE', err.message)
-    const fallbackOk = fallbackDownload(json, filename)
-    if (fallbackOk) {
-      logExport('ENCRYPTED_FALLBACK_OK')
-      recordBackupEvent('encrypted_export', true)
-      return { success: true, method: 'web-fallback', filename }
-    }
-    recordBackupEvent('encrypted_export', false)
-    throw new Error('Filesystem not available and fallback failed: ' + err.message)
-  }
-
-  try {
-    const { Filesystem, Directory } = filesystem
-
-    const savedFile = await Filesystem.writeFile({
-      path: fullPath,
-      data: base64,
-      directory: Directory.External,
-      recursive: true,
-    })
-    logExport('ENCRYPTED_WRITE_SUCCESS', `uri: ${savedFile.uri}`)
-
-    const verification = await verifyFileExists(fullPath, Directory.External)
-    if (!verification.exists || verification.size === 0) {
-      const msg = verification.size === 0 ? 'File is empty' : 'File not found after write'
-      logExport('ENCRYPTED_VERIFICATION_FAILED', msg)
-      recordBackupEvent('encrypted_export', false)
-      throw new Error(msg)
-    }
-
-    const elapsed = Date.now() - startTime
-    logExport('ENCRYPTED_EXPORT_COMPLETED', `size: ${verification.size}, time: ${elapsed}ms`)
-    recordBackupEvent('encrypted_export', true)
-
-    const blob = new Blob([json], { type: 'application/json' })
-    const share = await shareExportedFile(blob, filename)
-
-    return {
-      success: true,
-      method: 'filesystem',
-      filename,
-      path: `External/${fullPath}`,
-      uri: savedFile.uri,
-      size: verification.size,
-      elapsed,
-      shared: share.shared,
-      shareMethod: share.method,
-      shareError: share.shared ? null : (share.error || null),
-      backupId: enriched.backupId,
-      recordCounts,
-      checksum,
-    }
-  } catch (err) {
-    logExport('ENCRYPTED_WRITE_FAILED', err.message || 'Unknown error')
-
-    const fallbackOk = fallbackDownload(json, filename)
-    if (fallbackOk) {
-      logExport('ENCRYPTED_FALLBACK_OK')
-      recordBackupEvent('encrypted_export', true)
-      return { success: true, method: 'web-fallback', filename }
-    }
-
-    recordBackupEvent('encrypted_export', false)
-    throw new Error(err.message || 'Encrypted export failed')
-  }
+  return { blob: new Blob([json], { type: 'application/json' }), filename }
 }
 
 export function validateBackupData(data) {

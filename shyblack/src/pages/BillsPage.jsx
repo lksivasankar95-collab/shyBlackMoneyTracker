@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback} from 'react'
 import { Receipt, Plus, Trash2, CheckCircle2, Calendar, Bell, BellOff, CreditCard, Wifi, Smartphone, Droplets, Flame, Shield, Banknote, Zap } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel, dateLocale } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency } from '../utils/helpers'
 import { getBills, addBill, updateBill, deleteBill, markBillPaid, getBillStats, getNextUnpaidDueDate, BILL_TYPES } from '../utils/bills'
@@ -214,7 +214,7 @@ export default function BillsPage({ _onNavigate }) {
                   isActive ? 'bg-neon text-black' : 'bg-matte-100 text-gray-500 hover:text-white'
                 }`}
               >
-                {f.label} {count > 0 && <span className={`ml-1 ${isActive ? 'text-black/60' : 'text-gray-600'}`}>({count})</span>}
+                {trLabel(f.label)} {count > 0 && <span className={`ml-1 ${isActive ? 'text-black/60' : 'text-gray-600'}`}>({count})</span>}
               </button>
             )
           })}
@@ -281,7 +281,7 @@ export default function BillsPage({ _onNavigate }) {
                     <div className="flex items-center gap-1 mt-0.5">
                       <Calendar size={10} className="text-gray-600" />
                       <span className="text-[10px] text-gray-600">
-                        {dueDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dueDate.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })}
                         {bill.recurring && ` (${t('bills.recurring_tag')})`}
                       </span>
                     </div>

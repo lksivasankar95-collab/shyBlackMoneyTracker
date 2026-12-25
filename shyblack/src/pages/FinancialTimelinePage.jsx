@@ -3,7 +3,7 @@ import {
   TrendingDown, BarChart3, Target,
   Activity, Heart, DollarSign, PieChart,
 } from 'lucide-react'
-import { useTranslation } from '../i18n'
+import { useTranslation, trLabel } from '../i18n'
 import { useFinance } from '../hooks/useFinance'
 import { formatCurrency } from '../utils/helpers'
 import { getStoredNetWorthHistory } from '../utils/networth'
@@ -79,7 +79,7 @@ export default function FinancialTimelinePage() {
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-neon/20 to-purple-500/20 flex items-center justify-center">
           <PieChart size={18} className="text-neon" />
         </div>
-        <h1 className="text-xl font-bold">{t('timeline.title')}</h1>
+        <h1 className="text-xl font-bold">{t('nav.progress_charts')}</h1>
       </div>
 
       {/* Insights Cards */}
@@ -89,8 +89,8 @@ export default function FinancialTimelinePage() {
             <GlassCard key={i}>
               <p className={`text-[10px] font-medium ${
                 ins.direction === 'up' ? 'text-emerald-400' : ins.direction === 'down' ? 'text-red-400' : 'text-gray-500'
-              }`}>{ins.summary}</p>
-              <p className="text-[9px] text-gray-600 mt-0.5">{ins.label}</p>
+              }`}>{trLabel(ins.summary)}</p>
+              <p className="text-[9px] text-gray-600 mt-0.5">{trLabel(ins.label)}</p>
             </GlassCard>
           ))}
         </div>
@@ -106,7 +106,7 @@ export default function FinancialTimelinePage() {
               period === p.id ? 'bg-neon text-black' : 'text-gray-500 hover:text-white'
             }`}
           >
-            {p.label}
+            {trLabel(p.label)}
           </button>
         ))}
       </div>
@@ -124,7 +124,7 @@ export default function FinancialTimelinePage() {
             }`}
           >
             <tab.icon size={12} className={tab.color} />
-            {tab.label}
+            {trLabel(tab.label)}
           </button>
         ))}
       </div>
@@ -132,7 +132,7 @@ export default function FinancialTimelinePage() {
       {/* Bar Chart */}
       <GlassCard className="mb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold">{tabs.find((tab) => tab.id === activeTab)?.label || activeTab}</h2>
+          <h2 className="text-xs font-semibold">{trLabel(tabs.find((tab) => tab.id === activeTab)?.label) || activeTab}</h2>
         </div>
 
         {chartData.length === 0 ? (
@@ -161,7 +161,7 @@ export default function FinancialTimelinePage() {
                           style={{ height: `${Math.max(expenseH, 2)}%` }}
                         />
                       </div>
-                      <span className="text-[7px] text-gray-600 mt-1 truncate w-full text-center">{d.label}</span>
+                      <span className="text-[7px] text-gray-600 mt-1 truncate w-full text-center">{trLabel(d.label)}</span>
                     </div>
                   )
                 }
@@ -182,7 +182,7 @@ export default function FinancialTimelinePage() {
                         style={{ height: `${Math.max(height, 2)}%` }}
                       />
                     </div>
-                    <span className="text-[7px] text-gray-600 mt-1 truncate w-full text-center">{d.label}</span>
+                    <span className="text-[7px] text-gray-600 mt-1 truncate w-full text-center">{trLabel(d.label)}</span>
                   </div>
                 )
               })}
@@ -210,7 +210,7 @@ export default function FinancialTimelinePage() {
           chartData.map((d, i) => (
             <GlassCard key={i}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium">{d.label}</span>
+                <span className="text-xs font-medium">{trLabel(d.label)}</span>
                 <span className={`text-xs font-semibold tabular-nums ${
                   activeTab === 'income'
                     ? 'text-emerald-400'
