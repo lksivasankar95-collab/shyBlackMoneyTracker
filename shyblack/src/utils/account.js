@@ -1,5 +1,5 @@
 import { registerPlugin } from '@capacitor/core'
-import { SUPABASE_KEY, SUPABASE_URL } from '../config/account'
+import { BILLING_URL, FIREBASE_API_KEY } from '../config/account'
 import { isAndroidNative } from './downloadService'
 
 const GoogleLogin = registerPlugin('GoogleLogin')
@@ -16,13 +16,13 @@ export class AccountError extends Error {
   constructor(code) { super(code); this.code = code }
 }
 
-async function request(path, { method = 'POST', body, token } = {}) {
+async function request(url, body, token) {
   let res
   try {
-    res = await fetch(`${SUPABASE_URL}${path}`, {
-      method,
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout?.(20000),
     })
   } catch {
@@ -30,20 +30,13 @@ async function request(path, { method = 'POST', body, token } = {}) {
   }
   const data = await res.json().catch(() => ({}))
   if (res.ok) return data
-  const code = data.error_code || data.error || ''
-  if (res.status === 429) throw new AccountError('too_many')
-  if (['already_on', 'no_device', 'not_configured'].includes(code)) throw new AccountError(code)
-  const err = new AccountError(res.status === 401 || res.status === 403 ? 'signed_out' : 'server')
+  const reason = String(data.error?.message || '')
+  if (res.status === 429 || reason.startsWith('TOO_MANY_ATTEMPTS')) throw new AccountError('too_many')
+  if (['already_on', 'no_device'].includes(reason)) throw new AccountError(reason)
+  const err = new AccountError(res.status === 401 ? 'signed_out' : 'server')
   err.status = res.status
   throw err
 }
-
-const toSession = (d) => ({
-  accessToken: d.access_token,
-  refreshToken: d.refresh_token,
-  expiresAt: Date.now() + (d.expires_in || 3600) * 1000,
-  email: d.user?.email || read().session?.email || '',
-})
 
 export const getSession = () => read().session || null
 const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -64,11 +57,20 @@ export async function signInWithGoogle() {
   }
   let data
   try {
-    data = await request('/auth/v1/token?grant_type=id_token', { body: { provider: 'google', id_token: idToken, nonce } })
+    data = await request(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FIREBASE_API_KEY}`, {
+      postBody: new URLSearchParams({ id_token: idToken, providerId: 'google.com', nonce }).toString(),
+      requestUri: 'http://localhost',
+      returnSecureToken: true,
+    })
   } catch (err) {
     throw [400, 401, 403].includes(err.status) ? new AccountError('google') : err
   }
-  write({ session: toSession(data) })
+  write({ session: {
+    accessToken: data.idToken,
+    refreshToken: data.refreshToken,
+    expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000,
+    email: data.email || '',
+  } })
 }
 
 async function deviceId() {
@@ -81,10 +83,8 @@ export function forgetSession() {
 }
 
 export async function signOut() {
-  const session = getSession()
   forgetSession()
   if (isAndroidNative()) await GoogleLogin.signOut().catch(() => {})
-  if (session) await request('/auth/v1/logout?scope=local', { token: session.accessToken }).catch(() => {})
 }
 
 let refreshing = null
@@ -92,8 +92,14 @@ async function accessToken() {
   const session = getSession()
   if (!session) throw new AccountError('signed_out')
   if (session.expiresAt - Date.now() > 60000 && session.expiresAt - Date.now() < 7 * 86400000) return session.accessToken
-  refreshing ||= request('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: session.refreshToken } })
-    .then((data) => { const next = toSession(data); patch({ session: next }); return next.accessToken })
+  refreshing ||= request(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+    grant_type: 'refresh_token', refresh_token: session.refreshToken,
+  })
+    .then((data) => {
+      const next = { ...session, accessToken: data.id_token, refreshToken: data.refresh_token, expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000 }
+      patch({ session: next })
+      return next.accessToken
+    })
     // A refused refresh means the sign-in ended. No network must never sign anyone out.
     .catch((err) => { throw [400, 401, 403].includes(err.status) ? new AccountError('signed_out') : err })
     .finally(() => { refreshing = null })
@@ -101,7 +107,8 @@ async function accessToken() {
 }
 
 async function billing(action, extra) {
-  return request('/functions/v1/billing', { body: { action, device: await deviceId(), ...extra }, token: await accessToken() })
+  const { result } = await request(BILLING_URL, { data: { action, device: await deviceId(), ...extra } }, await accessToken())
+  return result
 }
 
 function remember(data) {

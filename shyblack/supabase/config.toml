@@ -1,7 +1,0 @@
-# Both functions check the caller themselves: billing asks Supabase Auth who the
-# token belongs to, and the webhook checks Razorpay's signature.
-[functions.billing]
-verify_jwt = false
-
-[functions.razorpay-webhook]
-verify_jwt = false
