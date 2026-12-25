@@ -30,6 +30,7 @@ import { getCurrencySettings, setCurrencyRate, setBaseCurrency, setMultiCurrency
 import { getAutoBackupSettings, saveAutoBackupSettings, AUTO_BACKUP_FREQUENCIES, runAutoBackupIfDue } from '../utils/autoBackup'
 import { formatDate } from '../utils/helpers'
 import { getCustomCategories, addCustomCategory, removeCustomCategory } from '../utils/customCategories'
+import { toDateStr } from '../utils/dates'
 
 const LANGUAGES = [
   { code: 'en', label: 'English', nativeLabel: 'English' },
@@ -599,7 +600,7 @@ export default function Settings({ onNavigate }) {
               <span className="text-xs text-gray-400">{t('settings.auto_backup_last')}</span>
               <span className="text-xs text-gray-500 tabular-nums">
                 {autoBackup.lastRunAt
-                  ? `${formatDate(new Date(autoBackup.lastRunAt).toISOString().split('T')[0])}${autoBackup.lastStatus && !autoBackup.lastStatus.ok ? ` · ${t('settings.auto_backup_failed')}` : ''}`
+                  ? `${formatDate(toDateStr(new Date(autoBackup.lastRunAt)))}${autoBackup.lastStatus && !autoBackup.lastStatus.ok ? ` · ${t('settings.auto_backup_failed')}` : ''}`
                   : t('settings.auto_backup_never')}
               </span>
             </div>

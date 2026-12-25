@@ -4,6 +4,7 @@ const jsPDF = jsPDFLib.jsPDF || jsPDFLib.default || jsPDFLib
 applyPlugin(jsPDF)
 import { formatCurrency } from './helpers'
 import { ALL_CATEGORIES } from './constants'
+import { pdfSafe } from './pdfText'
 import { isOpenDebt } from './debts'
 
 // ═══════════════════════════════════════════════════════════════════
@@ -45,7 +46,7 @@ function getCatLabel(id) {
 }
 
 function fmt(n) {
-  return formatCurrency(n)
+  return pdfSafe(formatCurrency(n))
 }
 
 function getMonthName(m) {

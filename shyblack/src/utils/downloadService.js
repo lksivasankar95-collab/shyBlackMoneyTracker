@@ -1,4 +1,5 @@
 import { registerPlugin, Capacitor } from '@capacitor/core'
+import { toDateStr } from './dates'
 
 /* ── Constants ── */
 
@@ -161,7 +162,7 @@ export function buildReportFilename(reportType, { month = new Date().getMonth(),
       name = `Expense_Report_${dateFrom || 'start'}_to_${dateTo || 'end'}`
       break
     default:
-      name = `Expense_Report_${new Date().toISOString().split('T')[0]}`
+      name = `Expense_Report_${toDateStr()}`
   }
   return `${name}.${ext}`
 }

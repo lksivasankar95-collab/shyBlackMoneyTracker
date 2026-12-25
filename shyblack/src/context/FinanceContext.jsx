@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { generateId, extractPeopleFromTransactions, formatCurrency } from '../utils/helpers'
 import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
@@ -5,19 +6,19 @@ import { buildIndexes } from '../utils/indexer'
 import { saveSnapshot, findRecoverySnapshot, getRecoveryChainSummary, detectCorruption } from '../utils/snapshotRecovery'
 import { getBackupHealth, getBackupStats } from '../utils/backupHealth'
 import { getBudgets, saveBudgets } from '../utils/budgets'
-import { getRecurringTransactions, saveRecurringTransactions, getDueRecurringTransactions, advanceNextDate, autoExecuteDueRecurring, normalizeRecurringItem, detectDuplicateGeneration } from '../utils/recurring'
+import { getRecurringTransactions, saveRecurringTransactions, getDueRecurringTransactions, advanceItem, getNextDueDate, runDueRecurring, buildRecurringTransaction, isGeneratedBy } from '../utils/recurring'
 import { getTags, saveTags } from '../utils/tags'
 import { getSecuritySettings, saveSecuritySettings } from '../utils/security'
 import { saveDebts, createDebt, applyRepayment, DEBT_TYPES, DEBT_STATUS, addPayment, undoLastPayment, editPayment, deletePayment, settleLedger, getLedgerSummary, getLedgerInsights } from '../utils/debts'
 import { getGoals, saveGoals, createGoal, updateGoal, deleteGoal, getGoalProjection, migrateLegacySavingsGoal, getGoalTransactionDelta } from '../utils/goals'
 import { getTemplates, saveTemplates, createTemplate, deleteTemplate } from '../utils/templates'
-import { getEmis, saveEmis, createEmi, EMI_STATUS, getEmiSummary, getEnhancedEmiSummary, undoPayment } from '../utils/emi'
+import { getEmis, saveEmis, createEmi, EMI_STATUS, getEmiSummary, getEnhancedEmiSummary, undoPayment, splitEmiPayment, getOutstandingPrincipal, calculateNextDueDate } from '../utils/emi'
 import { getAccounts, saveAccounts, saveNetWorthSnapshot } from '../utils/networth'
 import {
   getDocuments, saveDocuments, createDocument, updateDocument, deleteDocument,
   getDocumentStats,
 } from '../utils/documents'
-import { archiveOldTransactions } from '../utils/archiveEngine'
+import { mergeArchiveBack } from '../utils/archiveEngine'
 import { runIntegrityCheck, applyRepairs } from '../utils/dataIntegrity'
 import {
   calculateFinancialScore, detectOverspending, getSavingsRecommendations,
@@ -50,6 +51,7 @@ import { shouldAlertLargeExpense } from '../utils/spendingPulse'
 import { createUndoStack, applyUndoEntry, applyRedoEntry } from '../utils/undoManager'
 import { mergeDuplicateTransactions } from '../utils/duplicateMerge'
 import { ensureWalletStorage } from '../utils/wallets'
+import { toDateStr } from '../utils/dates'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const FinanceContext = createContext()
@@ -128,11 +130,7 @@ function loadInitialState() {
     // Integrity check is deferred to a post-mount useEffect to avoid blocking
     // the JavaScript main thread synchronously, which can cause ANR on Android.
 
-    const archiveResult = archiveOldTransactions(transactions)
-    if (archiveResult.archivedCount > 0) {
-      safeStorage.set(STORAGE_KEYS.TRANSACTIONS, archiveResult.active)
-      transactions = sanitizeTransactions(archiveResult.active)
-    }
+    if (!recoverySnapshot) transactions = sanitizeTransactions(mergeArchiveBack(transactions))
 
     const goals = getGoals()
     if (goals.length === 0) migrateLegacySavingsGoal()
@@ -185,7 +183,7 @@ export function FinanceProvider({ children }) {
   const { transactions, savingsGoal, budgets, budgetsV2, receipts, wealthAssets, recurring, tags, security, debts, goals, templates, emis, accounts, documents, splits, _recoverySnapshot } = state
   const [notification, setNotification] = useState(null)
   const [recoverySnapshot, setRecoverySnapshot] = useState(_recoverySnapshot)
-  const [, setBackupVersion] = useState(0)
+  const [backupVersion, setBackupVersion] = useState(0)
   const overspendTimer = useRef(null)
   const txPersistTimer = useRef(null)
   const undoStackRef = useRef(createUndoStack())
@@ -211,7 +209,11 @@ export function FinanceProvider({ children }) {
     if (txPersistTimer.current) clearTimeout(txPersistTimer.current)
     txPersistTimer.current = setTimeout(() => {
       try {
-        safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactions)
+        const saved = safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactions)
+        if (saved === false) {
+          setNotification({ severity: 'high', message: i18n.t('notifications.storage_full') })
+          return
+        }
         saveSnapshot(transactions, savingsGoalRef.current)
       } catch { /* silent */ }
     }, 300)
@@ -232,7 +234,7 @@ export function FinanceProvider({ children }) {
     }
   }, [])
 
-  // Flush + snapshot + archive on app background to prevent Android lifecycle data loss
+  // Flush + snapshot on app background to prevent Android lifecycle data loss
   useEffect(() => {
     const handleVisibility = () => {
       if (document.hidden) {
@@ -241,11 +243,6 @@ export function FinanceProvider({ children }) {
           txPersistTimer.current = null
         }
         try {
-          const archiveResult = archiveOldTransactions(transactionsRef.current)
-          if (archiveResult.archivedCount > 0) {
-            safeStorage.set(STORAGE_KEYS.TRANSACTIONS, archiveResult.active)
-            return
-          }
           safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactionsRef.current)
           saveSnapshot(transactionsRef.current, savingsGoalRef.current)
           const accts = safeStorage.get(STORAGE_KEYS.NET_WORTH_ACCOUNTS, [])
@@ -335,46 +332,20 @@ export function FinanceProvider({ children }) {
     return () => clearTimeout(timer)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isFirstMount = useRef(true)
+  // Runs once per launch. It must not depend on transactions/recurring: any change
+  // in the first 1.5 s used to cancel the timer and skip recurring entries.
   useEffect(() => {
-    if (!isFirstMount.current) return
-    isFirstMount.current = false
     const timer = setTimeout(() => {
       try {
-        const normalized = recurring.map(normalizeRecurringItem)
-        const today = new Date().toISOString().split('T')[0]
-        const duplicateCheck = detectDuplicateGeneration(normalized, transactions)
-        autoExecuteDueRecurring(normalized.filter((item) => {
-          const dup = duplicateCheck.find((d) => d.recurring.id === item.id)
-          return !(dup && dup.generatedToday)
-        }), (item) => {
-          const newTx = {
-            type: item.type,
-            amount: item.amount,
-            category: item.category,
-            note: item.note || '',
-            date: today,
-            tags: item.tags || [],
-            source: item.source || 'recurring',
-            accountId: item.accountId,
-            id: generateId(),
-            createdAt: Date.now(),
-          }
-          const nextDate = advanceNextDate(item.nextDate, item.frequency || 'monthly')
-          setState((prev) => ({
-            ...prev,
-            transactions: [newTx, ...prev.transactions],
-            recurring: prev.recurring.map((r) =>
-              r.id === item.id
-                ? { ...r, nextDate, lastExecutedAt: Date.now(), updatedAt: Date.now() }
-                : r
-            ),
-          }))
+        setState((prev) => {
+          const run = runDueRecurring(prev.recurring, prev.transactions, generateId)
+          if (run.created.length === 0 && run.recurring.every((r, i) => r === prev.recurring[i])) return prev
+          return { ...prev, transactions: [...run.created, ...prev.transactions], recurring: run.recurring }
         })
       } catch { /* silent */ }
     }, 1500)
     return () => clearTimeout(timer)
-  }, [recurring, transactions])
+  }, [])
   useEffect(() => { try { saveTags(tags) } catch { /* silent */ } }, [tags])
   useEffect(() => { try { saveSecuritySettings(security) } catch { /* silent */ } }, [security])
   useEffect(() => { try { saveDebts(debts) } catch { /* silent */ } }, [debts])
@@ -454,7 +425,7 @@ export function FinanceProvider({ children }) {
     const newTx = {
       ...prepared,
       id: generateId(),
-      date: prepared.date || new Date().toISOString().split('T')[0],
+      date: prepared.date || toDateStr(),
       createdAt: Date.now(),
     }
     let withRule = newTx
@@ -496,7 +467,7 @@ export function FinanceProvider({ children }) {
 
   const addTransactionsBulk = useCallback((list) => {
     if (!Array.isArray(list) || list.length === 0) return []
-    const now = new Date().toISOString().split('T')[0]
+    const now = toDateStr()
     const prepared = list.map((t) => {
       const base = { ...t }
       const hasCustomCurrency = t.currency && t.amount !== undefined
@@ -821,24 +792,13 @@ export function FinanceProvider({ children }) {
     setState((prev) => {
       const item = prev.recurring.find((r) => r.id === recurringId)
       if (!item) return prev
-      const newTx = {
-        type: item.type,
-        amount: item.amount,
-        category: item.category,
-        note: item.note || '',
-        date: new Date().toISOString().split('T')[0],
-         tags: item.tags || [],
-         source: item.source,
-         accountId: item.accountId,
-         id: generateId(),
-        createdAt: Date.now(),
-      }
+      const newTx = buildRecurringTransaction(item, toDateStr(), generateId())
       return {
         ...prev,
         transactions: [newTx, ...prev.transactions],
         recurring: prev.recurring.map((r) =>
           r.id === recurringId
-            ? { ...r, nextDate: advanceNextDate(r.nextDate, r.frequency), lastExecutedAt: Date.now() }
+            ? { ...r, nextDate: advanceItem(r), lastExecutedAt: Date.now() }
             : r
         ),
       }
@@ -850,25 +810,15 @@ export function FinanceProvider({ children }) {
     setState((prev) => {
       const due = getDueRecurringTransactions(prev.recurring)
       if (due.length === 0) return prev
-      const now = new Date().toISOString().split('T')[0]
-      const newTxs = due.map((item) => ({
-        type: item.type,
-        amount: item.amount,
-        category: item.category,
-        note: item.note || '',
-        date: now,
-        tags: item.tags || [],
-        source: item.source,
-        id: generateId(),
-        createdAt: Date.now(),
-      }))
+      const now = toDateStr()
+      const newTxs = due.map((item) => buildRecurringTransaction(item, now, generateId()))
       const dueIds = new Set(due.map((d) => d.id))
       return {
         ...prev,
         transactions: [...newTxs, ...prev.transactions],
         recurring: prev.recurring.map((r) =>
           dueIds.has(r.id)
-            ? { ...r, nextDate: advanceNextDate(r.nextDate, r.frequency), lastExecutedAt: Date.now() }
+            ? { ...r, nextDate: advanceItem(r), lastExecutedAt: Date.now() }
             : r
         ),
       }
@@ -880,7 +830,7 @@ export function FinanceProvider({ children }) {
       ...prev,
       recurring: prev.recurring.map((r) =>
         r.id === recurringId
-          ? { ...r, nextDate: advanceNextDate(r.nextDate, r.frequency), lastSkippedAt: Date.now() }
+          ? { ...r, nextDate: advanceItem(r), lastSkippedAt: Date.now() }
           : r
       ),
     }))
@@ -895,7 +845,7 @@ export function FinanceProvider({ children }) {
         ...prev,
         recurring: prev.recurring.map((r) =>
           dueIds.has(r.id)
-            ? { ...r, nextDate: advanceNextDate(r.nextDate, r.frequency), lastSkippedAt: Date.now() }
+            ? { ...r, nextDate: advanceItem(r), lastSkippedAt: Date.now() }
             : r
         ),
       }
@@ -917,7 +867,8 @@ export function FinanceProvider({ children }) {
     setState((prev) => {
       const item = prev.recurring.find((r) => r.id === id)
       if (!item) return prev
-      const nextDate = advanceNextDate(item.nextDate || item.startDate || new Date().toISOString().split('T')[0], item.frequency || 'monthly')
+      // Move past the paused stretch only. A date that is still ahead is kept.
+      const nextDate = getNextDueDate({ ...item, nextDate: item.nextDate || item.startDate }, toDateStr())
       return {
         ...prev,
         recurring: prev.recurring.map((r) =>
@@ -934,17 +885,18 @@ export function FinanceProvider({ children }) {
       ...prev,
       recurring: prev.recurring.map((r) =>
         r.id === id
-          ? { ...r, nextDate: advanceNextDate(r.nextDate, r.frequency || 'monthly'), lastSkippedAt: Date.now(), updatedAt: Date.now() }
+          ? { ...r, nextDate: advanceItem(r), lastSkippedAt: Date.now(), updatedAt: Date.now() }
           : r
       ),
     }))
   }, [])
 
   const editFutureOccurrences = useCallback((id, updates) => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = toDateStr()
     setState((prev) => {
+      const item = prev.recurring.find((r) => r.id === id)
       const updatedTransactions = prev.transactions.map((tx) => {
-        if (tx.source === 'recurring' && tx.date >= today) {
+        if (item && isGeneratedBy(tx, item) && tx.date >= today) {
           const txUpdates = {}
           if (updates.amount !== undefined) txUpdates.amount = updates.amount
           if (updates.category !== undefined) txUpdates.category = updates.category
@@ -1331,7 +1283,7 @@ export function FinanceProvider({ children }) {
       amount: value,
       category: action === 'contribution' ? 'other_expense' : 'other_income',
       note: `${action === 'contribution' ? 'Goal contribution' : 'Goal withdrawal'}: ${goal.name}`,
-      date: details.date || new Date().toISOString().split('T')[0],
+      date: details.date || toDateStr(),
       source: 'goal',
       goalId,
       goalAction: action,
@@ -1427,7 +1379,7 @@ export function FinanceProvider({ children }) {
     setState((prev) => {
       const emi = prev.emis.find((e) => e.id === id)
       if (!emi || emi.status !== EMI_STATUS.CLOSED) return prev
-      const originalRemaining = (emi.principalAmount ?? emi.amount ?? 0) - (emi.totalPaid || 0)
+      const originalRemaining = getOutstandingPrincipal(emi)
       const originalRemainingMonths = (emi.tenureMonths || 0) - (emi.totalPaidCount || 0)
       updatedEmi = {
         ...emi,
@@ -1476,7 +1428,7 @@ export function FinanceProvider({ children }) {
       const emi = prev.emis.find((e) => e.id === emiId)
       if (!emi) return prev
 
-      const today = new Date().toISOString().split('T')[0]
+      const today = toDateStr()
       const emiAmount = emi.emiAmount || emi.amount || 0
       const emiName = emi.loanName || emi.name || ''
       const emiLender = emi.lenderName || emi.lender || ''
@@ -1493,6 +1445,8 @@ export function FinanceProvider({ children }) {
         createdAt: Date.now(),
       }
 
+      const { interest, principal: principalPaid } = splitEmiPayment(emi, emiAmount)
+
       const paymentRecord = {
         id: generateId(),
         paymentId: generateId(),
@@ -1503,13 +1457,12 @@ export function FinanceProvider({ children }) {
         transactionId: newTx.id,
         paidAt: Date.now(),
         notes: `EMI payment for ${emiName}`,
-        principal: Math.min(emiAmount, emi.remainingAmount || 0),
-        interest: 0,
+        principal: principalPaid,
+        interest,
         extraAmount: 0,
         timestamp: Date.now(),
       }
 
-      const principalPaid = Math.min(emiAmount, emi.remainingAmount || 0)
       const currentRemainingMonths = emi.remainingMonths !== undefined ? emi.remainingMonths : (emi.tenureMonths || 0)
       const newRemainingMonths = Math.max(0, currentRemainingMonths - 1)
       const newRemainingAmount = Math.max(0, (emi.remainingAmount || 0) - principalPaid)
@@ -1524,6 +1477,8 @@ export function FinanceProvider({ children }) {
                 ...e,
                 totalPaid: (e.totalPaid || 0) + emiAmount,
                 totalPaidCount: (e.totalPaidCount || 0) + 1,
+                totalInterestPaid: (e.totalInterestPaid || 0) + interest,
+                nextDueDate: calculateNextDueDate(e.startDate, (e.totalPaidCount || 0) + 1, e.frequency) || e.nextDueDate,
                 remainingMonths: newRemainingMonths,
                 remainingAmount: newRemainingAmount,
                 status: isCompleted ? EMI_STATUS.CLOSED : (e.status || EMI_STATUS.ACTIVE),
@@ -1548,16 +1503,20 @@ export function FinanceProvider({ children }) {
         ).catch(() => {})
       }
     }
-    checkStreakMilestone([{ date: new Date().toISOString().split('T')[0] }, ...transactionsRef.current]).catch(() => {})
+    checkStreakMilestone([{ date: toDateStr() }, ...transactionsRef.current]).catch(() => {})
     hapticLight()
   }, [])
 
   const undoEmiPayment = useCallback((emiId) => {
     const result = undoPayment(emiId)
     if (result.success) {
+      // The payment also created an expense entry. Remove it too, or the money
+      // stays counted as spent.
+      const txId = result.payment?.transactionId
       setState((prev) => ({
         ...prev,
         emis: prev.emis.map((e) => (e.id === emiId ? result.emi : e)),
+        transactions: txId ? prev.transactions.filter((tx) => tx.id !== txId) : prev.transactions,
       }))
     }
     return result
@@ -1700,8 +1659,8 @@ export function FinanceProvider({ children }) {
   }, [wealthAssets, accounts, emis, debts])
 
   const documentStats = useMemo(() => {
-    try { return getDocumentStats() } catch { return { total: 0, totalFileSize: 0, thisMonth: 0, byCategory: {}, recent: [] } }
-  }, [])
+    try { return getDocumentStats(documents) } catch { return { total: 0, totalFileSize: 0, thisMonth: 0, byCategory: {}, recent: [] } }
+  }, [documents])
 
   const dataQuality = useMemo(() => {
     try {
@@ -1770,7 +1729,9 @@ export function FinanceProvider({ children }) {
 
   const backupDashboardStats = useMemo(() => {
     try { return getBackupDashboardStats() } catch { return { backupCount: 0, latestBackupAt: null, healthScore: 0, healthGrade: 'F', healthStatus: 'critical', totalSize: 0 } }
-  }, [])
+    // backupVersion changes when a backup is made; the data itself lives in storage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backupVersion])
 
   const handleCreateBackup = useCallback(async () => {
     try {

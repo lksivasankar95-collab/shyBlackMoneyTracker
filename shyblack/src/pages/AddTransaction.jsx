@@ -14,6 +14,7 @@ import CategoryIcon from '../components/CategoryIcon'
 import ConfirmationModal from '../components/ConfirmationModal'
 import { useToast } from '../components/Toast'
 import { useTranslation } from '../i18n'
+import { toDateStr, parseDateStr } from '../utils/dates'
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000, 25000]
 const MAX_AMOUNT = 99999999
@@ -75,7 +76,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
   }, [currency, currencySymbol])
   const [category, setCategory] = useState(() => editTx?.category || lastCategoryByType.current[TRANSACTION_TYPES.EXPENSE] || '')
   const [note, setNote] = useState(() => editTx?.note || '')
-  const [date, setDate] = useState(() => editTx?.date || new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(() => editTx?.date || toDateStr())
   const [selectedTags, setSelectedTags] = useState(() => editTx?.tags || [])
   const [isRecurring, setIsRecurring] = useState(false)
   const [frequency, setFrequency] = useState('monthly')
@@ -160,6 +161,9 @@ export default function AddTransaction({ onNavigate, navParams }) {
     return { ok: false, label: `${t('transactions.split_remaining')} ${formatCurrency(total - sum)}` }
   }, [splitLines, amount, t])
 
+  // Android's in-app browser has no speech recognition, so the button could only fail there.
+  const voiceSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+
   const handleVoiceEntry = () => {
     if (listening) return
     setListening(true)
@@ -240,18 +244,19 @@ export default function AddTransaction({ onNavigate, navParams }) {
         })
 
         if (isRecurring) {
-          const nextDate = new Date(date)
+          const nextDate = parseDateStr(date)
           if (frequency === 'monthly') {
             const origDay = nextDate.getDate()
             nextDate.setMonth(nextDate.getMonth() + 1)
             if (nextDate.getDate() !== origDay) nextDate.setDate(0)
-          } else if (frequency === 'weekly') nextDate.setDate(nextDate.getDate() + 7)
+          } else if (frequency === 'daily') nextDate.setDate(nextDate.getDate() + 1)
+          else if (frequency === 'weekly') nextDate.setDate(nextDate.getDate() + 7)
           else if (frequency === 'yearly') nextDate.setFullYear(nextDate.getFullYear() + 1)
 
           addRecurring({
             ...transactionData,
             frequency,
-            nextDate: nextDate.toISOString().split('T')[0],
+            nextDate: toDateStr(nextDate),
             active: true,
           })
         }
@@ -259,7 +264,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
         setAmount('')
         setCategory('')
         setNote('')
-        setDate(new Date().toISOString().split('T')[0])
+        setDate(toDateStr())
         setSelectedTags([])
         setIsRecurring(false)
         setSource('')
@@ -432,7 +437,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-xs text-gray-500 font-medium">{t('transactions.amount')}</label>
-            <button
+            {voiceSupported && <button
               type="button"
               onClick={handleVoiceEntry}
               disabled={listening}
@@ -444,7 +449,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
             >
               <Mic size={12} />
               {listening ? t('transactions.listening') : t('transactions.voice')}
-            </button>
+            </button>}
           </div>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg font-semibold pointer-events-none">{amountSymbol}</span>
@@ -610,7 +615,7 @@ export default function AddTransaction({ onNavigate, navParams }) {
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="input-field"
-            max={new Date().toISOString().split('T')[0]}
+            max={toDateStr()}
           />
         </div>
 

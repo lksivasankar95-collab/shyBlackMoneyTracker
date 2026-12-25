@@ -38,10 +38,10 @@ function CustomTooltip({ active, payload, label }) {
   return null
 }
 
-export default function CategoryDetail({ onNavigate }) {
+export default function CategoryDetail({ onNavigate, navParams }) {
   const { t } = useTranslation()
   const { transactions } = useFinance()
-  const categoryId = getCategoryDetailId()
+  const categoryId = navParams?.categoryId || getCategoryDetailId()
   const cat = useMemo(() => ALL_CATEGORIES.find((c) => c.id === categoryId), [categoryId])
 
   const [search, setSearch] = useState('')

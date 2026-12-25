@@ -1,7 +1,6 @@
 {
   "app_name": "शायब्लैक",
   "app_subtitle": "वित्त",
-
   "nav": {
     "dashboard": "डैशबोर्ड",
     "transactions": "लेन-देन",
@@ -34,7 +33,6 @@
     "diagnostics": "निदान",
     "backup": "बैकअप और पुनर्स्थापना"
   },
-
   "common": {
     "save": "सहेजें",
     "cancel": "रद्द करें",
@@ -105,7 +103,6 @@
     "to_confirm": "पुष्टि करने के लिए",
     "type_to_confirm": "पुष्टि करने के लिए {{word}} टाइप करें"
   },
-
   "dashboard": {
     "title": "डैशबोर्ड",
     "total_balance": "कुल शेष",
@@ -129,19 +126,18 @@
     "assets": "संपत्तियां",
     "liabilities": "देनदारियां",
     "data_recovery_available": "डेटा रिकवरी उपलब्ध है",
-    "snapshot_found": "{{}} लेन-देन के साथ हालिया स्नैपशॉट मिला।",
+    "snapshot_found": "{{count}} लेन-देन के साथ हालिया स्नैपशॉट मिला।",
     "restore": "पुनर्स्थापित करें",
     "whats_due": "बकाया क्या है",
-    "recurring_due": "{{}} आवर्ती बकाया",
+    "recurring_due": "{{count}} आवर्ती बकाया",
     "post_all": "सभी पोस्ट करें",
     "skip_all": "सभी छोड़ें",
-    "overdue_payments": "{{}} अतिदेय भुगतान",
-    "issues_found": "{{}} समस्याएं मिलीं",
+    "overdue_payments": "{{count}} अतिदेय भुगतान",
+    "issues_found": "{{count}} समस्याएं मिलीं",
     "financial_goals": "वित्तीय लक्ष्य",
-    "more_goals": "+{{}} और लक्ष्य",
+    "more_goals": "+{{count}} और लक्ष्य",
     "net_worth": "कुल संपत्ति"
   },
-
   "transactions": {
     "title": "लेन-देन",
     "add": "लेन-देन जोड़ें",
@@ -172,7 +168,7 @@
     "custom_range": "कस्टम रेंज",
     "export_csv": "CSV के रूप में निर्यात करें",
     "history_title": "Transaction History",
-    "results_count": "{{}} results",
+    "results_count": "{{count}} results",
     "search_placeholder": "Search notes, category, person, amount...",
     "filters": "Filters",
     "clear_filters": "Clear all",
@@ -197,9 +193,9 @@
     "no_matches": "No matches found",
     "no_matches_desc": "Try adjusting your search or filters",
     "no_transactions_desc": "Add your first transaction to see it here",
-    "showing_count": "Showing {{}} of {{}} transactions",
-    "transactions_count": "{{}} transactions",
-    "load_more": "Load {{}} more",
+    "showing_count": "Showing {{shown}} of {{total}} transactions",
+    "transactions_count": "{{count}} transactions",
+    "load_more": "Load {{count}} more",
     "quick_templates": "Quick Templates",
     "note_placeholder": "e.g. Swiggy order, Salary, Amazon...",
     "more_options": "More options",
@@ -216,7 +212,7 @@
     "add_income": "Add Income",
     "add_expense": "Add Expense",
     "confirm_large": "Confirm Large Transaction",
-    "confirm_large_desc": "This transaction is for {{}}. Are you sure you want to proceed?",
+    "confirm_large_desc": "This transaction is for {{amount}}. Are you sure you want to proceed?",
     "amount_too_large": "Amount too large",
     "enter_valid_amount": "Please enter a valid amount",
     "amount_exceeds_limit": "Amount exceeds maximum limit",
@@ -227,7 +223,6 @@
     "via_label": "द्वारा",
     "unknown_category": "अज्ञात"
   },
-
   "settings": {
     "title": "सेटिंग्स",
     "language": "भाषा",
@@ -320,8 +315,8 @@
     "backup_exported": "बैकअप सफलतापूर्वक निर्यात किया गया!",
     "backup_export_failed": "निर्यात विफल। पुनः प्रयास करें।",
     "backup_export_error": "बैकअप निर्यात विफल। पुनः प्रयास करें।",
-    "restore_result": "{{}} अनुभाग पुनर्स्थापित किए गए",
-    "restore_result_with_failed": "{{}} अनुभाग पुनर्स्थापित, {{}} विफल",
+    "restore_result": "{{count}} अनुभाग पुनर्स्थापित किए गए",
+    "restore_result_with_failed": "{{count}} अनुभाग पुनर्स्थापित, {{failCount}} विफल",
     "restore_failed": "पुनर्स्थापना विफल। डेटा दूषित हो सकता है।",
     "data_reset": "सभी स्थानीय डेटा रीसेट किया गया",
     "balance_visible": "बैलेंस दिख रहा है",
@@ -337,7 +332,7 @@
     "biometric_disabled": "बायोमेट्रिक अनलॉक अक्षम",
     "biometric_unavailable_device": "इस डिवाइस पर बायोमेट्रिक उपलब्ध नहीं",
     "biometric_failed_toast": "बायोमेट्रिक सत्यापन विफल",
-    "biometric_enabled_toast": "{{}} अनलॉक सक्षम",
+    "biometric_enabled_toast": "{{type}} अनलॉक सक्षम",
     "pin_set_toast": "गोपनीयता PIN सेट किया गया",
     "pin_changed_toast": "PIN बदला गया",
     "privacy_lock_disabled_toast": "गोपनीयता लॉक अक्षम",
@@ -363,7 +358,6 @@
     "biometric_setup_unlock": "{{type}} अनलॉक सेट अप करें",
     "backup_schema_warning": "बैकअप स्कीमा v{{backup}}, वर्तमान v{{current}} से अलग है। डेटा जैसा है वैसा आयात होगा।"
   },
-
   "debts": {
     "title": "उधार और ऋण",
     "borrowed": "उधार लिया",
@@ -413,7 +407,7 @@
     "add_first_record": "Add First Record",
     "total_label": "Total",
     "paid_label": "Paid",
-    "repaid_percent": "{{}}% repaid",
+    "repaid_percent": "{{progress}}% repaid",
     "original": "Original",
     "total_repaid": "Total Repaid",
     "remaining": "Remaining",
@@ -422,7 +416,7 @@
     "statement": "Statement",
     "record_repayment": "Record Repayment",
     "make_payment": "Make Payment",
-    "remaining_format": "{{}} · Remaining: {{}}",
+    "remaining_format": "{{name}} · Remaining: {{amount}}",
     "enter_amount": "Enter amount",
     "notes_optional": "Notes (optional)",
     "update": "Update",
@@ -449,7 +443,7 @@
     "payment_updated": "Payment updated",
     "payment_deleted": "Payment deleted",
     "ledger_settled": "Ledger settled",
-    "statement_ready": "Statement ready for {{}}",
+    "statement_ready": "Statement ready for {{name}}",
     "add_lent": "उधार दिया रिकॉर्ड जोड़ें",
     "add_borrowed": "उधार लिया रिकॉर्ड जोड़ें",
     "error_import_contact": "संपर्क आयात विफल",
@@ -457,7 +451,6 @@
     "error_invalid_amount": "कृपया वैध राशि दर्ज करें",
     "contact_imported": "{{name}} आयात किया गया"
   },
-
   "goals": {
     "title": "लक्ष्य",
     "add": "लक्ष्य जोड़ें",
@@ -465,25 +458,24 @@
     "delete": "लक्ष्य हटाएं",
     "name": "लक्ष्य का नाम",
     "target": "लक्ष्य राशि",
-    "saved": "बचत राशि",
+    "saved": "Saved So Far",
     "progress": "प्रगति",
     "deadline": "समय सीमा",
     "category": "श्रेणी",
     "no_goals": "अभी तक कोई लक्ष्य नहीं",
     "add_first": "अपना पहला लक्ष्य जोड़ें",
     "achieved": "प्राप्त हुआ",
-    "on_track": "On track for {{}}",
-    "behind": "Need {{}}/mo to hit target date",
+    "on_track": "On track for {{date}}",
+    "behind": "Need {{amount}}/mo to hit target date",
     "months_remaining": "महीने शेष",
     "save_more": "अपने लक्ष्य तक पहुंचने के लिए और बचत करें",
     "create_first": "Create Your First Goal",
-    "achieved_count": "Achieved ({{}})",
+    "achieved_count": "Achieved ({{count}})",
     "eta": "ETA",
     "monthly": "Monthly",
-    "almost_there": "Almost there! Just {{}} to go",
+    "almost_there": "Almost there! Just {{amount}} to go",
     "quick_start": "Quick Start",
     "name_placeholder": "e.g. Emergency Fund, MacBook...",
-    "saved": "Saved So Far",
     "monthly_contribution": "Monthly Contribution",
     "forecast": "Forecast",
     "at_current_pace": "At current pace",
@@ -506,7 +498,6 @@
     "enter_valid_target": "Enter a valid target amount",
     "saved_meets_target": "Saved amount already meets target"
   },
-
   "budgets": {
     "title": "बजट",
     "add": "बजट जोड़ें",
@@ -526,9 +517,9 @@
     "under_budget": "बजट के भीतर",
     "exceeded": "पार हो गया",
     "health": "Budget Health",
-    "set_count": "{{}} budgets set",
-    "over_count": "{{}} over",
-    "near_limit_count": "{{}} near limit",
+    "set_count": "{{count}} budgets set",
+    "over_count": "{{count}} over",
+    "near_limit_count": "{{count}} near limit",
     "ai_suggestions": "AI Budget Suggestions",
     "monthly_limit": "Monthly limit",
     "create": "Create Budget",
@@ -538,19 +529,18 @@
     "budget_label": "Budget",
     "actual_label": "Actual",
     "no_budgets_desc": "Set spending limits for each expense category to stay on track",
-    "last_month_label": "Last month: {{}}",
-    "remaining_label": "{{}} left",
+    "last_month_label": "Last month: {{amount}}",
+    "remaining_label": "{{amount}} left",
     "daily_avg": "Daily avg",
-    "over_by": "Over budget by {{}}",
-    "only_remaining": "Only {{}} remaining ({{}}% left)",
-    "on_track": "On track — {{}} remaining",
+    "over_by": "Over budget by {{amount}}",
+    "only_remaining": "Only {{amount}} remaining ({{percent}}% left)",
+    "on_track": "On track — {{amount}} remaining",
     "vs_last_month": "vs last month",
     "budget_updated": "Budget updated!",
-    "suggestion_applied": "Budget for {{}} updated to {{}}",
+    "suggestion_applied": "Budget for {{category}} updated to {{amount}}",
     "enter_valid_limit": "Enter a valid budget limit",
     "budget_created": "Budget created!"
   },
-
   "emis": {
     "title": "EMI केंद्र",
     "add": "EMI जोड़ें",
@@ -579,7 +569,6 @@
     "overdue": "अतिदेय",
     "due_soon": "जल्द देय"
   },
-
   "networth": {
     "title": "कुल संपत्ति",
     "accounts": "खाते",
@@ -612,7 +601,6 @@
       "other": "अन्य"
     }
   },
-
   "health": {
     "title": "वित्तीय स्वास्थ्य",
     "score": "स्वास्थ्य स्कोर",
@@ -638,7 +626,7 @@
     "doing_great_desc": "Your finances are on track. Keep up the good work!",
     "overspent_budgets": "Overspent Budgets",
     "budgets_warning": "Budgets at Warning Level",
-    "budgets_warning_desc": "{{}} budget(s) have reached 80%+ of their limit",
+    "budgets_warning_desc": "{{count}} budget(s) have reached 80%+ of their limit",
     "priority_high": "High Priority",
     "priority_medium": "Medium",
     "priority_suggestion": "Suggestion",
@@ -646,9 +634,8 @@
     "no_data_desc": "Add transactions to see your financial health score",
     "out_of_100": "out of 100",
     "score_history": "Score History",
-    "vs_last_month": "{{}}{{}} vs last month"
+    "vs_last_month": "{{sign}}{{value}} vs last month"
   },
-
   "insights": {
     "title": "अंतर्दृष्टि",
     "no_insights": "अभी तक कोई अंतर्दृष्टि उपलब्ध नहीं",
@@ -659,7 +646,6 @@
     "spending_pattern": "खर्च पैटर्न",
     "summary": "सारांश"
   },
-
   "timeline": {
     "title": "समयरेखा",
     "all": "सभी",
@@ -667,7 +653,6 @@
     "expense": "व्यय",
     "no_events": "कोई घटना नहीं मिली"
   },
-
   "search": {
     "title": "खोज",
     "placeholder": "लेन-देन, लोग, नोट्स खोजें...",
@@ -677,7 +662,6 @@
     "people": "लोग",
     "notes": "नोट्स"
   },
-
   "documents": {
     "title": "दस्तावेज़ भंडार",
     "add": "दस्तावेज़ जोड़ें",
@@ -713,7 +697,6 @@
       "other": "अन्य"
     }
   },
-
   "statements": {
     "title": "विवरण केंद्र",
     "generate": "विवरण उत्पन्न करें",
@@ -748,19 +731,18 @@
     "networth_snap_desc": "सभी खातों, ऋणों और नकदी शेष सहित आपकी वर्तमान नेट वर्थ का स्नैपशॉट तैयार करता है।",
     "generating_btn": "तैयार हो रहा है...",
     "generate_btn": "विवरण तैयार करें",
-    "saved_toast": "{{}} पृष्ठ का विवरण सहेजा गया!",
+    "saved_toast": "{{count}} पृष्ठ का विवरण सहेजा गया!",
     "generated_toast": "विवरण तैयार किया गया",
     "saved_again_toast": "विवरण सहेजा गया!",
     "failed_toast": "विवरण तैयार करने में विफल",
     "share_unsupported_toast": "साझा करना समर्थित नहीं"
   },
-
   "people": {
     "title": "लोग",
     "search": "लोगों को खोजें...",
     "no_people": "कोई लोग नहीं मिले",
     "no_people_desc": "लेन-देन और उधार रिकॉर्ड से लोग दिखाई देते हैं",
-    "transactions_with": "{{}} के साथ लेन-देन",
+    "transactions_with": "{{name}} के साथ लेन-देन",
     "no_transactions": "इस व्यक्ति के साथ कोई लेन-देन नहीं",
     "borrow_lend": "उधार और ऋण",
     "you_lent": "आपने उधार दिया",
@@ -768,7 +750,6 @@
     "received": "प्राप्त किया",
     "sent": "भेजा"
   },
-
   "relationships": {
     "title": "संबंध केंद्र",
     "no_relationships": "कोई संबंध नहीं मिला",
@@ -779,7 +760,6 @@
     "add_link": "लिंक जोड़ें",
     "remove_link": "लिंक हटाएं"
   },
-
   "reports": {
     "title": "रिपोर्ट और निर्यात",
     "generate_report": "रिपोर्ट उत्पन्न करें",
@@ -810,7 +790,6 @@
     "no_data": "निर्यात करने के लिए कोई डेटा नहीं",
     "no_data_desc": "रिपोर्ट उत्पन्न करने के लिए लेन-देन जोड़ें"
   },
-
   "review": {
     "title": "समीक्षा केंद्र",
     "pending_review": "समीक्षा लंबित",
@@ -819,7 +798,6 @@
     "skip": "छोड़ें",
     "approve": "स्वीकृत"
   },
-
   "backup": {
     "title": "बैकअप और पुनर्स्थापना",
     "create_backup": "बैकअप बनाएं",
@@ -835,7 +813,6 @@
     "restore_warning": "यह सभी मौजूदा डेटा को बदल देगा",
     "encryption_password": "एन्क्रिप्शन पासवर्ड"
   },
-
   "data_quality": {
     "title": "डेटा गुणवत्ता",
     "score": "डेटा गुणवत्ता स्कोर",
@@ -856,10 +833,9 @@
     "low": "कम",
     "all_clear": "सब ठीक है",
     "all_clear_desc": "कोई डेटा गुणवत्ता समस्या नहीं। आपका डेटा अच्छी स्थिति में है!",
-    "issues_count": "{{}} समस्या",
-    "issues_count_plural": "{{}} समस्याएं"
+    "issues_count": "{{count}} समस्या",
+    "issues_count_plural": "{{count}} समस्याएं"
   },
-
   "diagnostics": {
     "title": "निदान",
     "storage": "भंडारण",
@@ -872,7 +848,6 @@
     "export_logs": "लॉग निर्यात करें",
     "all_clear": "सभी सिस्टम चालू हैं"
   },
-
   "errors": {
     "general": "कुछ गलत हो गया",
     "not_found": "पृष्ठ नहीं मिला",
@@ -882,7 +857,6 @@
     "invalid_data": "अमान्य डेटा",
     "retry": "पुनः प्रयास करें"
   },
-
   "notifications": {
     "channel_name": "Expense Tracker - ShyBlack",
     "channel_description": "Expense Tracker - ShyBlack के लिए वित्तीय सूचनाएं",
@@ -908,10 +882,7 @@
       "title": "बैकअप पूर्ण",
       "body": "आपका डेटा सफलतापूर्वक बैकअप हो गया है"
     },
-    "restore_complete": {
-      "title": "पुनर्स्थापना पूर्ण",
-      "body": "आपका डेटा सफलतापूर्वक पुनर्स्थापित हो गया है"
-    },
+    "restore_complete": "पुनर्स्थापना पूर्ण",
     "export_finished": {
       "title": "निर्यात पूर्ण",
       "body": "आपका निर्यात डाउनलोड के लिए तैयार है"
@@ -920,10 +891,7 @@
       "title": "बजट अलर्ट",
       "body": "{{body}}"
     },
-    "goal_achieved": {
-      "title": "लक्ष्य प्राप्त हुआ!",
-      "body": "{{body}}"
-    },
+    "goal_achieved": "लक्ष्य प्राप्त हुआ!",
     "debt_reminder": {
       "title": "कर्ज अनुस्मारक",
       "body": "{{body}}"
@@ -965,18 +933,16 @@
     "transaction_added": "लेन-देन जोड़ा गया",
     "transaction_updated": "लेन-देन अपडेट किया गया",
     "transaction_deleted": "लेन-देन हटाया गया",
-    "budget_exceeded": "{{}} के लिए बजट पार हो गया",
+    "budget_exceeded": "{{category}} के लिए बजट पार हो गया",
     "emi_due": "कल EMI देय है",
-    "goal_achieved": "लक्ष्य प्राप्त हुआ!",
     "backup_created": "बैकअप बनाया गया",
-    "restore_complete": "पुनर्स्थापना पूर्ण",
     "file_saved": "फ़ाइल सफलतापूर्वक सहेजी गई",
     "file_shared": "फ़ाइल साझा की गई",
     "file_downloaded": "फ़ाइल डाउनलोड की गई",
     "settings_saved": "सेटिंग्स सहेजी गईं",
     "csv_exported": "CSV निर्यात किया गया!",
     "statement_generated": "विवरण तैयार किया गया!",
-    "pdf_saved": "{{}} पृष्ठ PDF सहेजा गया!",
+    "pdf_saved": "{{count}} पृष्ठ PDF सहेजा गया!",
     "file_saved_unknown": "फ़ाइल सहेजी गई लेकिन स्थान अज्ञात",
     "share_unsupported": "साझा करना समर्थित नहीं",
     "download_failed": "डाउनलोड विफल",
@@ -986,14 +952,13 @@
     "pdf_generate_failed": "PDF तैयार करने में विफल",
     "savings_goal_updated": "बचत लक्ष्य अपडेट किया गया"
   },
-
   "time": {
     "today": "आज",
     "yesterday": "कल",
     "tomorrow": "कल",
-    "days_ago": "{{}} दि पहले",
-    "hours_ago": "{{}} घं पहले",
-    "minutes_ago": "{{}} मि पहले",
+    "days_ago": "{{count}} दि पहले",
+    "hours_ago": "{{count}} घं पहले",
+    "minutes_ago": "{{count}} मि पहले",
     "just_now": "अभी अभी",
     "january": "जनवरी",
     "february": "फरवरी",
@@ -1026,22 +991,45 @@
     "fri": "शुक्र",
     "sat": "शनि"
   },
-
   "currency": {
     "inr": "₹",
     "usd": "$",
     "eur": "€"
   },
-
-  "months_short": ["जन", "फ़र", "मार्च", "अप्रैल", "मई", "जून", "जुला", "अग", "सितं", "अक्टू", "नवं", "दिसं"],
-  "months_full": ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
-
+  "months_short": [
+    "जन",
+    "फ़र",
+    "मार्च",
+    "अप्रैल",
+    "मई",
+    "जून",
+    "जुला",
+    "अग",
+    "सितं",
+    "अक्टू",
+    "नवं",
+    "दिसं"
+  ],
+  "months_full": [
+    "जनवरी",
+    "फरवरी",
+    "मार्च",
+    "अप्रैल",
+    "मई",
+    "जून",
+    "जुलाई",
+    "अगस्त",
+    "सितंबर",
+    "अक्टूबर",
+    "नवंबर",
+    "दिसंबर"
+  ],
   "account_center": {
     "title": "खाते",
     "search_placeholder": "खाते खोजें...",
     "linked_emis": "लिंक्ड EMI",
     "recent_transfers": "हाल के ट्रांसफर",
-    "transactions_count": "लेन-देन ({{}})",
+    "transactions_count": "लेन-देन ({{count}})",
     "no_transactions": "इस खाते के लिए कोई लेन-देन नहीं",
     "no_accounts": "कोई खाता नहीं",
     "no_matching": "कोई मिलान खाता नहीं",
@@ -1052,7 +1040,6 @@
     "type_wallet": "वॉलेट",
     "add": "जोड़ें"
   },
-
   "review_center": {
     "title": "वित्तीय समीक्षा",
     "no_data_title": "कोई डेटा नहीं",
@@ -1061,16 +1048,15 @@
     "tab_quarterly": "त्रैमासिक",
     "tab_yearly": "वार्षिक",
     "savings": "बचत",
-    "tx_rate_summary": "{{}} लेन-देन · {{}}% बचत दर",
+    "tx_rate_summary": "{{count}} लेन-देन · {{rate}}% बचत दर",
     "top_spending": "सबसे अधिक खर्च",
     "debts_owed": "देय ऋण",
     "debts_borrowed": "लिया ऋण",
     "active_emis": "सक्रिय EMI",
     "goal_savings": "लक्ष्य बचत",
-    "active_count": "{{}} सक्रिय",
-    "monthly_total": "{{}}/माह"
+    "active_count": "{{count}} सक्रिय",
+    "monthly_total": "{{amount}}/माह"
   },
-
   "trends_page": {
     "title": "रुझान",
     "no_data_title": "कोई डेटा नहीं",
@@ -1081,19 +1067,18 @@
     "debt_reduction": "ऋण कमी प्रगति",
     "emi_progress": "EMI प्रगति",
     "goal_achievement": "लक्ष्य प्राप्ति",
-    "txns_count": "{{}} लेन-देन",
+    "txns_count": "{{count}} लेन-देन",
     "they_owe": "वे बकाया हैं",
     "you_owe": "आप बकाया हैं",
-    "no_data_for_tab": "{{}} के लिए कोई डेटा नहीं",
+    "no_data_for_tab": "{{tab}} के लिए कोई डेटा नहीं",
     "tab_monthly": "मासिक",
     "tab_savings": "बचत",
     "tab_category": "श्रेणियाँ",
     "tab_debts": "ऋण",
     "tab_emis": "EMI",
     "tab_goals": "लक्ष्य",
-    "months_remaining": "{{}}मा शेष"
+    "months_remaining": "{{count}}मा शेष"
   },
-
   "emi_widget": {
     "title": "EMI सारांश",
     "active": "सक्रिय",
@@ -1102,13 +1087,12 @@
     "seven_days": "7 दिन",
     "due_today": "आज देय",
     "due_tomorrow": "कल देय",
-    "due_in_days": "{{}} दिनों में देय",
+    "due_in_days": "{{count}} दिनों में देय",
     "view_all": "सभी EMI देखें"
   },
-
   "pin_lock": {
     "enter_pin_prompt": "अनलॉक करने के लिए PIN दर्ज करें",
-    "try_again_cooldown": "{{}} सेकंड में पुनः प्रयास करें",
+    "try_again_cooldown": "{{count}} सेकंड में पुनः प्रयास करें",
     "unlock": "अनलॉक",
     "use_fingerprint": "फिंगरप्रिंट का उपयोग करें",
     "forgot_pin": "PIN भूल गए?",
@@ -1117,20 +1101,18 @@
     "confirm_reset": "रीसेट की पुष्टि करें",
     "confirm_reset_warning": "यह आपका सारा डेटा स्थायी रूप से हटा देगा।",
     "too_many_attempts": "बहुत अधिक विफल प्रयास। रीसेट आवश्यक।",
-    "wait_cooldown": "बहुत अधिक प्रयास। {{}} सेकंड प्रतीक्षा करें।",
-    "wrong_pin_with_count": "गलत PIN ({{}} प्रयास शेष)",
+    "wait_cooldown": "बहुत अधिक प्रयास। {{count}} सेकंड प्रतीक्षा करें।",
+    "wrong_pin_with_count": "गलत PIN ({{count}} प्रयास शेष)",
     "wrong_pin": "गलत PIN",
     "unlock_failed": "अनलॉक विफल। पुनः प्रयास करें।",
     "biometric_failed": "बायोमेट्रिक अनलॉक विफल। PIN का उपयोग करें।",
     "del": "DEL"
   },
-
   "financial_score": {
     "subtitle": "वित्तीय स्वास्थ्य स्कोर",
     "factors_one": "1 कारक",
-    "factors": "{{}} कारक"
+    "factors": "{{count}} कारक"
   },
-
   "error_page": {
     "section_crashed": "यह अनुभाग क्रैश हो गया",
     "go_to_dashboard": "डैशबोर्ड पर जाएं",
@@ -1139,30 +1121,26 @@
     "reload_app": "ऐप पुनः लोड करें",
     "reset_local_data": "स्थानीय डेटा रीसेट करें",
     "encrypted_storage": "एन्क्रिप्टेड ऑफलाइन संग्रहण",
-    "error_code": "त्रुटि कोड: {{}} · स्वत: पुनर्प्राप्ति सक्रिय"
+    "error_code": "त्रुटि कोड: {{code}} · स्वत: पुनर्प्राप्ति सक्रिय"
   },
-
   "related_items": {
     "title": "लिंक्ड आइटम",
     "link": "लिंक",
     "no_links": "अभी तक कोई लिंक्ड आइटम नहीं। रिकॉर्ड कनेक्ट करने के लिए \"लिंक\" टैप करें।",
     "label_placeholder": "लेबल (वैकल्पिक)"
   },
-
   "savings_progress": {
-    "remaining": "{{}} शेष",
+    "remaining": "{{amount}} शेष",
     "completed": "लक्ष्य पूरा! बहुत अच्छे!"
   },
-
   "debt_card": {
     "status_pending": "लंबित",
-    "due": "देय {{}}",
+    "due": "देय {{date}}",
     "repaid_suffix": "चुकाया",
     "record_repayment": "पुनर्भुगतान दर्ज करें",
     "make_payment": "भुगतान करें",
     "due_prefix": "देय"
   },
-
   "quick_actions": {
     "transaction": "लेन-देन",
     "emi": "EMI",
@@ -1176,7 +1154,6 @@
     "calendar": "कैलेंडर",
     "emis": "EMI"
   },
-
   "empty_states": {
     "transactions_title": "अभी तक कोई लेन-देन नहीं",
     "transactions_desc": "अपना पहला आय या खर्च जोड़कर अपने वित्त को ट्रैक करना शुरू करें।",
@@ -1200,7 +1177,6 @@
     "default_desc": "जैसे-जैसे आप ऐप का उपयोग करेंगे यह अनुभाग भर जाएगा।",
     "default_hint": "शुरू करने के लिए अन्य सुविधाएं देखें।"
   },
-
   "app": {
     "press_back_exit": "बाहर निकलने के लिए फिर से बैक दबाएं"
   }

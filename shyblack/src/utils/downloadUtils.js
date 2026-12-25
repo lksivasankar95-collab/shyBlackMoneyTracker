@@ -177,6 +177,12 @@ export async function downloadBlob(blob, filename) {
     }
   }
 
+  /* In a plain browser the Filesystem plugin only writes to hidden IndexedDB,
+   * so the user would be told "saved" with no file. Use a real download. */
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.Capacitor?.isNativePlatform?.()) {
+    if (downloadBlobLegacy(blob, filename)) return { success: true, path: filename, filename, mimeType, size: blob.size, method: 'legacy' }
+  }
+
   /* ── Web / Capacitor fallback (non-Android-native) ── */
   const base64 = await blobToBase64(blob)
   try {

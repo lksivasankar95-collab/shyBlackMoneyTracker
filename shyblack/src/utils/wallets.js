@@ -144,10 +144,13 @@ export function deleteWallet(id) {
 
 export function collectWalletBackup() {
   const current = ensureWalletStorage()
-  saveWalletData(current.id, snapshotCurrentData())
   const wallets = readWallets()
   const data = {}
-  for (const wallet of wallets) data[wallet.id] = getWalletData(wallet.id)
+  // Read the active wallet live instead of first writing a second full copy of it
+  // to storage, which doubled the space the app used.
+  for (const wallet of wallets) {
+    data[wallet.id] = wallet.id === current.id ? snapshotCurrentData() : getWalletData(wallet.id)
+  }
   return { wallets, activeWalletId: current.id, data }
 }
 

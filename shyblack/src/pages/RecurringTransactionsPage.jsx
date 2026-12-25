@@ -14,6 +14,7 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import Modal from '../components/Modal'
+import { toDateStr } from '../utils/dates'
 
 const emptyForm = {
   type: 'expense',
@@ -21,7 +22,7 @@ const emptyForm = {
   amount: '',
   note: '',
   recurrenceType: 'monthly',
-  startDate: new Date().toISOString().split('T')[0],
+  startDate: toDateStr(),
   endDate: '',
   isActive: true,
 }
@@ -103,7 +104,7 @@ export default function RecurringTransactionsPage() {
   const resetForm = useCallback(() => {
     setForm({
       ...emptyForm,
-      startDate: new Date().toISOString().split('T')[0],
+      startDate: toDateStr(),
     })
   }, [])
 
@@ -121,7 +122,7 @@ export default function RecurringTransactionsPage() {
       amount: String(item.amount || ''),
       note: item.note || '',
       recurrenceType: item.recurrenceType || item.frequency || 'monthly',
-      startDate: item.startDate || item.nextDate || new Date().toISOString().split('T')[0],
+      startDate: item.startDate || item.nextDate || toDateStr(),
       endDate: item.endDate || '',
       isActive: item.isActive !== undefined ? item.isActive : (item.active !== false),
     })

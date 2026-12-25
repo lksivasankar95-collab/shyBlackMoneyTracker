@@ -160,6 +160,36 @@ class LocalStorageAdapter {
         }
       }
     } catch { /* silent */ }
+    // Round 3 — live user data beats automatic copies of it. Drop the oldest
+    // auto-made copies (never manual backups) one at a time until it fits.
+    if (targetKey === `${this._prefix}snapshot_chain`) return false
+    const isAuto = (b) => b && b.type !== 'manual' && b.type !== 'emergency'
+    const dropOldest = (key, canDrop) => {
+      try {
+        const list = JSON.parse(localStorage.getItem(key) || '[]')
+        if (!Array.isArray(list)) return false
+        for (let i = list.length - 1; i > 0; i--) {
+          if (!canDrop(list[i])) continue
+          list.splice(i, 1)
+          localStorage.setItem(key, JSON.stringify(list))
+          return true
+        }
+      } catch { /* silent */ }
+      return false
+    }
+    const copies = [
+      [`${this._prefix}snapshot_before_op`, () => true],
+      [`${this._prefix}backups`, isAuto],
+    ]
+    for (const [key, canDrop] of copies) {
+      if (key === targetKey) continue
+      while (dropOldest(key, canDrop)) {
+        try {
+          localStorage.setItem(targetKey, serialized)
+          return true
+        } catch { /* keep trimming */ }
+      }
+    }
     return false
   }
 }

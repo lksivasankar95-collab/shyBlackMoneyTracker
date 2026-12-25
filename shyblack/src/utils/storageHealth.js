@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 const ALL_KEYS = Object.values(STORAGE_KEYS)
 
@@ -193,7 +194,7 @@ export function attemptAutoRepair(allData) {
     id: { default: generateId, validator: (v) => typeof v === 'string' && v.length > 0 },
     type: { default: 'expense', validator: (v) => ['income', 'expense'].includes(v) },
     amount: { default: 0, validator: (v) => typeof v === 'number' && !isNaN(v) },
-    date: { default: () => new Date().toISOString().split('T')[0], validator: (v) => typeof v === 'string' && v.length > 0 },
+    date: { default: () => toDateStr(), validator: (v) => typeof v === 'string' && v.length > 0 },
   })
 
   if (txRepair.repairs.length > 0) {

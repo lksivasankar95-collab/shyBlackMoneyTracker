@@ -34,12 +34,12 @@ describe('saveSnapshot / getSnapshotChain', () => {
     expect(chain[0].savingsGoal).toEqual({ target: 1000, saved: 500 })
   })
 
-  it('preserves all snapshots within age limit (no count limit)', () => {
+  it('caps the chain so snapshots cannot fill storage', () => {
     for (let i = 0; i < 10; i++) {
       saveSnapshot([makeTx(String(i))], { target: 0, saved: 0 })
     }
     const chain = getSnapshotChain()
-    expect(chain.length).toBe(10)
+    expect(chain.length).toBe(5)
     expect(chain[0].transactions[0].id).toBe('9')
   })
 

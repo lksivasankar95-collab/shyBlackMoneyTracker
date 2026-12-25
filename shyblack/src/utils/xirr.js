@@ -1,4 +1,5 @@
 import { getInvestments } from './investmentLots'
+import { toDateStr } from './dates'
 
 /**
  * XIRR (extended internal rate of return) calculator.
@@ -106,7 +107,7 @@ export function xirrForAsset(name, asOfDate) {
   const data = getInvestments()
   const asset = data.assets.find((a) => a.name === name)
   if (!asset || asset.lots.length === 0) return null
-  const asOf = asOfDate || new Date().toISOString().split('T')[0]
+  const asOf = asOfDate || toDateStr()
 
   const flows = []
   for (const lot of asset.lots) {
@@ -137,7 +138,7 @@ export function xirrForAsset(name, asOfDate) {
  */
 export function xirrForPortfolio(asOfDate) {
   const data = getInvestments()
-  const asOf = asOfDate || new Date().toISOString().split('T')[0]
+  const asOf = asOfDate || toDateStr()
   const flows = []
   for (const asset of data.assets) {
     if (asset.lots.length === 0) continue

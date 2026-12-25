@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 /**
  * Capital gains & tax tracking (India).
@@ -50,7 +51,7 @@ export function addLot(data) {
     id: generateId(),
     name,
     taxClass,
-    buyDate: data.buyDate || new Date().toISOString().split('T')[0],
+    buyDate: data.buyDate || toDateStr(),
     quantity: Math.round(qty * 10000) / 10000,
     buyPrice: Math.round(price * 100) / 100,
     fees: Math.max(0, parseFloat(data.fees) || 0),
@@ -98,7 +99,7 @@ export function sellLots(name, data) {
   const quantity = parseFloat(data?.quantity)
   const price = parseFloat(data?.price)
   if (!name || !quantity || quantity <= 0 || !price || price <= 0) return { success: false, error: 'invalid' }
-  const sellDate = data.date || new Date().toISOString().split('T')[0]
+  const sellDate = data.date || toDateStr()
   const fees = Math.max(0, parseFloat(data.fees) || 0)
 
   const portfolio = getPortfolio()

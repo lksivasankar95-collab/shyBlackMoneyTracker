@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 export const DEBT_TYPES = {
   LENT: 'lent',
@@ -100,7 +101,7 @@ export function addPayment(ledgerId, amount, paymentNotes = '') {
   const payment = {
     id: generateId(),
     amount: payAmount,
-    date: new Date().toISOString().split('T')[0],
+    date: toDateStr(),
     notes: (paymentNotes || '').trim(),
     createdAt: Date.now(),
   }
@@ -337,8 +338,8 @@ export function generateLedgerExportData(ledger) {
     status: statement.status === 'settled' ? 'Settled' : 'Active',
     paymentCount: statement.paymentCount,
     payments: statement.payments,
-    createdDate: new Date(statement.createdDate).toISOString().split('T')[0],
-    settlementDate: statement.settlementDate ? new Date(statement.settlementDate).toISOString().split('T')[0] : null,
+    createdDate: toDateStr(new Date(statement.createdDate)),
+    settlementDate: statement.settlementDate ? toDateStr(new Date(statement.settlementDate)) : null,
   }
 }
 

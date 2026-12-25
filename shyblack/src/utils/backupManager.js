@@ -18,9 +18,12 @@ function takeAutoSnapshot(label) {
       data: collectSnapshotData(),
     }
     chain.unshift(snapshot)
-    const pruned = chain.slice(0, 20)
-    safeStorage.set(SNAPSHOTS_BACKUP_KEY, pruned)
-    return snapshot
+    // Each snapshot is a full copy of the data (documents included), so keep only
+    // a few and fall back to fewer when storage is tight.
+    for (let keep = Math.min(3, chain.length); keep > 0; keep--) {
+      if (safeStorage.set(SNAPSHOTS_BACKUP_KEY, chain.slice(0, keep)) !== false) return snapshot
+    }
+    return null
   } catch { return null }
 }
 

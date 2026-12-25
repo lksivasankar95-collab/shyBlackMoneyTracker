@@ -1,4 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
+import { toDateStr } from './dates'
+import { advanceNextDate } from './recurring'
 
 export const BILL_TYPES = [
   { id: 'electricity', label: 'Electricity', icon: 'Zap' },
@@ -27,7 +29,7 @@ function generateId() {
 }
 
 function todayStr() {
-  return new Date().toISOString().split('T')[0]
+  return toDateStr()
 }
 
 export function addBill(data) {
@@ -94,37 +96,47 @@ export function isBillPaidForDate(bill, dateStr) {
   return bill.paidDates.includes(dateStr || todayStr())
 }
 
+/**
+ * The due date that still needs paying: the due date itself, or for a recurring
+ * bill the first monthly cycle that is not marked paid. Null when fully paid.
+ */
+export function getNextUnpaidDueDate(bill) {
+  const paid = new Set(bill.paidDates || [])
+  if (!bill.recurring) return paid.has(bill.dueDate) ? null : bill.dueDate
+  const anchorDay = Number(String(bill.dueDate).slice(8, 10))
+  let due = bill.dueDate
+  for (let i = 0; i < 600 && paid.has(due); i++) due = advanceNextDate(due, 'monthly', anchorDay)
+  return due
+}
+
+/** Bills with dueDate moved to the cycle that is actually open. */
+function withOpenDueDate(bills) {
+  return bills
+    .filter((b) => b.active && b.dueDate)
+    .map((b) => ({ ...b, dueDate: getNextUnpaidDueDate(b) }))
+    .filter((b) => b.dueDate)
+}
+
 export function getUpcomingBills(bills, days = 30) {
   const now = new Date()
   const today = todayStr()
   const future = new Date(now)
   future.setDate(future.getDate() + days)
-  const futureStr = future.toISOString().split('T')[0]
+  const futureStr = toDateStr(future)
 
-  return bills.filter((b) => {
-    if (!b.active) return false
-    if (isBillPaidForDate(b, b.dueDate)) return false
-    const due = b.dueDate
-    return due >= today && due <= futureStr
-  }).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+  return withOpenDueDate(bills).filter((b) => b.dueDate >= today && b.dueDate <= futureStr)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
 }
 
 export function getOverdueBills(bills) {
   const today = todayStr()
-  return bills.filter((b) => {
-    if (!b.active) return false
-    if (isBillPaidForDate(b, b.dueDate)) return false
-    return b.dueDate < today
-  }).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+  return withOpenDueDate(bills).filter((b) => b.dueDate < today)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
 }
 
 export function getBillsDueToday(bills) {
   const today = todayStr()
-  return bills.filter((b) => {
-    if (!b.active) return false
-    if (isBillPaidForDate(b, today)) return false
-    return b.dueDate === today
-  })
+  return withOpenDueDate(bills).filter((b) => b.dueDate === today)
 }
 
 export function getBillStats(bills) {

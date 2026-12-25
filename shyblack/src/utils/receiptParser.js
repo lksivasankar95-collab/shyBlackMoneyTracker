@@ -1,5 +1,6 @@
 import { createWorker } from 'tesseract.js'
 import { isOnline } from './connectivity'
+import { toDateStr, parseDateStr } from './dates'
 
 const MERCHANT_MAP = [
   { keywords: ['swiggy', 'zomato', 'ubereats', 'pizza hut', 'domino', 'kfc', 'mcdonald', 'dineout', 'eatclub', 'faasos', 'box8'], category: 'food' },
@@ -123,9 +124,9 @@ export function extractDate(text) {
     let d
     if (/^\d{2}[/-]\d{2}[/-]/.test(raw)) {
       const parts = raw.split(/[/-]/)
-      d = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`)
+      d = parseDateStr(`${parts[2]}-${parts[1]}-${parts[0]}`)
     } else {
-      d = new Date(raw)
+      d = parseDateStr(raw)
     }
     if (!isNaN(d.getTime()) && d.getFullYear() > 2000 && d.getFullYear() < 2100) {
       matches.push(d)
@@ -133,9 +134,9 @@ export function extractDate(text) {
   }
   if (matches.length > 0) {
     matches.sort((a, b) => b - a)
-    return matches[0].toISOString().split('T')[0]
+    return toDateStr(matches[0])
   }
-  return new Date().toISOString().split('T')[0]
+  return toDateStr()
 }
 
 export function detectCategory(merchant, text) {

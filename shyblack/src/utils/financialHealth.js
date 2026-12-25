@@ -3,6 +3,7 @@ import { getBudgetHealth } from './budgets'
 import { getBudgetHealthV2 } from './budgetUtils'
 import { getGoalProjection } from './goals'
 import { isOpenDebt } from './debts'
+import { toDateStr } from './dates'
 
 export function calculateHealthScore(transactions, budgets, debts, goals, budgetsV2 = [], savingsGoal = null) {
   if (transactions.length === 0) {
@@ -307,7 +308,7 @@ export function getHealthHistory(transactions, budgets, debts, goals, months = 6
   for (let i = months - 1; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
     const endDate = new Date(now.getFullYear(), now.getMonth() - i + 1, 0)
-    const endStr = endDate.toISOString().split('T')[0]
+    const endStr = toDateStr(endDate)
 
     const txsUpTo = transactions.filter((t) => t.date <= endStr)
     if (txsUpTo.length < 3) {

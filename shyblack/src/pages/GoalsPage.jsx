@@ -12,6 +12,7 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import Modal from '../components/Modal'
+import { toDateStr } from '../utils/dates'
 
 const GOAL_PRESETS = [
   { name: 'goals.preset_emergency_fund', icon: PiggyBank, color: 'text-yellow-400 bg-yellow-500/10', defaultTarget: 50000 },
@@ -105,7 +106,7 @@ export default function GoalsPage() {
     setMovementType(type)
     setMovementForm({
       amount: '',
-      date: new Date().toISOString().split('T')[0],
+      date: toDateStr(),
       accountId: '',
     })
   }, [])
@@ -521,7 +522,7 @@ export default function GoalsPage() {
               value={form.targetDate}
               onChange={(e) => setForm((f) => ({ ...f, targetDate: e.target.value }))}
               className="input-field"
-              min={new Date().toISOString().split('T')[0]}
+              min={toDateStr()}
             />
           </div>
 

@@ -1,3 +1,5 @@
+import { toDateStr } from './dates'
+
 
 export function validateTransactions(raw) {
   if (!Array.isArray(raw)) return { valid: false, repaired: [], errors: ['transactions is not an array'] }
@@ -26,7 +28,7 @@ export function validateTransactions(raw) {
       needsRepair = true
     }
     if (!fixed.date || typeof fixed.date !== 'string') {
-      fixed.date = new Date().toISOString().split('T')[0]
+      fixed.date = toDateStr()
       needsRepair = true
     }
     if (needsRepair) {

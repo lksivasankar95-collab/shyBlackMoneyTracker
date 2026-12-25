@@ -1,6 +1,7 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
 import { DEBT_TYPES, isOpenDebt } from './debts'
+import { toDateStr } from './dates'
 
 export const ACCOUNT_TYPES = {
   CASH: 'cash',
@@ -131,7 +132,7 @@ export function getNetWorthHistory(transactions, debts, accounts, months = 6) {
   for (let i = months - 1; i >= 0; i--) {
     const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1)
     const endDate = new Date(now.getFullYear(), now.getMonth() - i + 1, 0)
-    const endStr = endDate.toISOString().split('T')[0]
+    const endStr = toDateStr(endDate)
 
     const txsUpTo = transactions.filter((t) => t.date <= endStr)
     const nw = calculateNetWorth(txsUpTo, debts, accounts)
@@ -164,7 +165,7 @@ export function getStoredNetWorthHistory() {
 export function saveNetWorthSnapshot(transactions, debts, accounts) {
   const history = getStoredNetWorthHistory()
   const now = new Date()
-  const today = now.toISOString().split('T')[0]
+  const today = toDateStr(now)
 
   const existing = history.find((h) => h.date === today)
   if (existing) return history

@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 export function getReceipts() {
   const data = safeStorage.get(STORAGE_KEYS.RECEIPT_SCANS, [])
@@ -20,7 +21,7 @@ export function createReceipt(data) {
     merchant: data.merchant || '',
     amount: data.amount || 0,
     category: data.category || 'other_expense',
-    date: data.date || new Date().toISOString().split('T')[0],
+    date: data.date || toDateStr(),
     rawText: data.rawText || '',
     confidence: data.confidence || 0,
     notes: data.notes || '',

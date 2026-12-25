@@ -1,6 +1,7 @@
 import { getMonthlyData } from './analytics'
 import { calculateHealthScore } from './financialHealth'
 import { isOpenDebt } from './debts'
+import { toDateStr } from './dates'
 
 const PERIOD_DAYS = [30, 60, 90, 180, 365]
 
@@ -156,7 +157,7 @@ export function forecastGoal(goal) {
     remaining,
     progress,
     monthsToGoal,
-    targetDate: targetDate ? targetDate.toISOString().split('T')[0] : null,
+    targetDate: targetDate ? toDateStr(targetDate) : null,
     targetLabel: targetDate
       ? targetDate.toLocaleString('default', { month: 'long', year: 'numeric' })
       : 'Not enough data',
@@ -257,7 +258,7 @@ export function forecastEmiPayoff(emi, extraMonthly = 0) {
     loanName,
     current: {
       monthsToClosure: currentMonths,
-      closureDate: currentClosureDate.toISOString().split('T')[0],
+      closureDate: toDateStr(currentClosureDate),
       closureLabel: currentClosureDate.toLocaleString('default', { month: 'long', year: 'numeric' }),
       totalInterest: Math.round(interestWithCurrent),
       totalPayment: Math.round(totalWithCurrent),
@@ -265,7 +266,7 @@ export function forecastEmiPayoff(emi, extraMonthly = 0) {
     },
     accelerated: extraMonthly > 0 ? {
       monthsToClosure: acceleratedMonths,
-      closureDate: acceleratedClosureDate.toISOString().split('T')[0],
+      closureDate: toDateStr(acceleratedClosureDate),
       closureLabel: acceleratedClosureDate.toLocaleString('default', { month: 'long', year: 'numeric' }),
       totalInterest: Math.round(interestWithAccelerated),
       totalPayment: Math.round(totalWithAccelerated),

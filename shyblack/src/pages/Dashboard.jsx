@@ -3,7 +3,7 @@ import {
   TrendingUp, TrendingDown, Eye, EyeOff, ChevronRight,
   AlertCircle, RefreshCw, Repeat2, RotateCcw, Sparkles, Target, Heart, FileText, BarChart3,
   Calendar, ArrowLeftRight, CreditCard, Activity, PieChart, Award, FolderOpen, FileDown, Users, Wallet,
-  ShieldCheck, Shield, Printer, Bell, Clock, Receipt as ReceiptIcon, Zap, Lightbulb, Calculator,
+  ShieldCheck, Shield, Printer, Bell, Clock, Receipt as ReceiptIcon, Zap, Lightbulb, Calculator, Search, FileUp,
 } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
@@ -180,6 +180,8 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
     { route: 'networth', Icon: BarChart3, color: 'text-neon', labelKey: 'nav.networth' },
     { route: 'financial-health', Icon: Heart, color: 'text-neon', labelKey: 'nav.health' },
     { route: 'statement-export', Icon: FileText, color: 'text-yellow-400', labelKey: 'nav.statements' },
+    { route: 'search', Icon: Search, color: 'text-neon', labelKey: 'nav.search' },
+    { route: 'income-report', Icon: FileText, color: 'text-neon', labelKey: 'nav.income_report' },
     { route: 'reports', Icon: Printer, color: 'text-neon', labelKey: 'nav.reports' },
     { route: 'subscriptions', Icon: Repeat2, color: 'text-blue-400', labelKey: 'nav.subscriptions' },
     { route: 'calendar', Icon: Calendar, color: 'text-neon', labelKey: 'nav.calendar' },
@@ -318,6 +320,21 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
           </button>
         </div>
       )}
+
+      {/* ── Import bank statement ─────────────────────── */}
+      <button
+        onClick={() => onNavigate('statement-import')}
+        className="w-full mb-4 p-4 rounded-2xl bg-neon/[0.06] border border-neon/20 flex items-center gap-3 text-left hover:bg-neon/10 transition-colors"
+      >
+        <span className="w-9 h-9 rounded-xl bg-neon/10 flex items-center justify-center shrink-0">
+          <FileUp size={17} className="text-neon" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-semibold text-gray-100">{t('dashboard.import_cta')}</span>
+          <span className="block text-xs text-gray-400 mt-0.5">{t('dashboard.import_cta_desc')}</span>
+        </span>
+        <ChevronRight size={16} className="text-gray-500 shrink-0" />
+      </button>
 
       {/* ── Backup reminder banner ───────────────────── */}
       {showBackupBanner && (
@@ -768,7 +785,7 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
           <button onClick={() => onNavigate('financial-health')} className="text-left">
             <GlassCard className="!p-3">
               <Heart size={14} className="text-neon mb-1" />
-              <p className="text-lg font-bold text-white tabular-nums">{Number(insights.score.score).toFixed(2)}</p>
+              <p className="text-lg font-bold text-white tabular-nums">{Math.round(Number(insights.score.score) || 0)}</p>
               <p className="text-[10px] text-gray-500">{t('health.score')}</p>
             </GlassCard>
           </button>

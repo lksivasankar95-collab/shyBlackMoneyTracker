@@ -15,8 +15,8 @@ const MIN_TEXT_LENGTH = 120
 export function shouldOcrPdf(text) {
   const t = String(text || '').trim()
   if (t.length < MIN_TEXT_LENGTH) return true
-  // Bank statements almost always contain currency-style decimals
-  return !/[\d,]+\.\d{2}/.test(t)
+  // Statements print decimals (1,250.00) or, in UPI apps, a rupee sign (₹250).
+  return !/[\d,]+\.\d{2}|(?:₹|\brs\.?|\binr)\s*\d/i.test(t)
 }
 
 /**
@@ -27,20 +27,17 @@ export async function ocrPdfPages(arrayBuffer, options = {}) {
   const {
     onProgress,
     scale = 2,
-    maxPages = 12,
+    maxPages = 30,
     quality = 0.7,
   } = options
 
-  const [pdfjs, tesseract] = await Promise.all([
-    import('pdfjs-dist'),
+  const [{ openPdf }, tesseractModule] = await Promise.all([
+    import('./pdfLoader'),
     import('tesseract.js'),
   ])
+  const tesseract = tesseractModule.createWorker ? tesseractModule : tesseractModule.default
 
-  const doc = await pdfjs.getDocument({
-    data: arrayBuffer,
-    isEvalSupported: false,
-    disableFontFace: true,
-  }).promise
+  const doc = await openPdf(arrayBuffer, options.password)
 
   const pageCount = Math.min(doc.numPages, maxPages)
   let worker = null
@@ -87,16 +84,18 @@ export async function ocrPdfPages(arrayBuffer, options = {}) {
  * Smart PDF text extraction: tries the embedded text layer first, and falls
  * back to full-page OCR only when the text looks like a scanned statement.
  */
-export async function extractPdfWithOcrFallback(extractTextFn, arrayBuffer, onProgress) {
+export async function extractPdfWithOcrFallback(extractTextFn, arrayBuffer, onProgress, options = {}) {
   let text = ''
   try {
     text = (await extractTextFn(arrayBuffer)) || ''
-  } catch {
+  } catch (err) {
+    // A locked file must reach the caller so it can ask for the password.
+    if (err?.name === 'PasswordException') throw err
     text = ''
   }
   if (!shouldOcrPdf(text)) return { text, ocrUsed: false }
   if (!isOnline()) return { text, ocrUsed: false, offline: true }
   if (onProgress) onProgress(0.02, 'starting OCR')
-  const ocrText = await ocrPdfPages(arrayBuffer, { onProgress })
+  const ocrText = await ocrPdfPages(arrayBuffer, { onProgress, password: options.password })
   return { text: ocrText || text, ocrUsed: true }
 }

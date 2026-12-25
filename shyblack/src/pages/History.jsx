@@ -14,29 +14,30 @@ import GlassCard from '../components/GlassCard'
 import ConfirmationModal from '../components/ConfirmationModal'
 import Modal from '../components/Modal'
 import { useToast } from '../components/Toast'
+import { toDateStr } from '../utils/dates'
 
 const PAGE_SIZE = 50
 
 function getDateRange(preset) {
   const now = new Date()
-  const today = now.toISOString().split('T')[0]
+  const today = toDateStr(now)
   if (preset === 'today') return { dateFrom: today, dateTo: today }
   if (preset === 'week') {
     const start = new Date(now)
     start.setDate(now.getDate() - now.getDay())
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
-    return { dateFrom: start.toISOString().split('T')[0], dateTo: end.toISOString().split('T')[0] }
+    return { dateFrom: toDateStr(start), dateTo: toDateStr(end) }
   }
   if (preset === 'month') {
     const start = new Date(now.getFullYear(), now.getMonth(), 1)
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-    return { dateFrom: start.toISOString().split('T')[0], dateTo: end.toISOString().split('T')[0] }
+    return { dateFrom: toDateStr(start), dateTo: toDateStr(end) }
   }
   if (preset === 'lastMonth') {
     const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
     const end = new Date(now.getFullYear(), now.getMonth(), 0)
-    return { dateFrom: start.toISOString().split('T')[0], dateTo: end.toISOString().split('T')[0] }
+    return { dateFrom: toDateStr(start), dateTo: toDateStr(end) }
   }
   return { dateFrom: '', dateTo: '' }
 }

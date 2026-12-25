@@ -1,6 +1,7 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
 import { getCurrencySettings, convertAmount, getBaseCurrencyCode } from './multiCurrency'
+import { toDateStr } from './dates'
 
 /**
  * Expense splitting engine for shared bills.
@@ -68,7 +69,7 @@ export function createSplit(data) {
     amountBase: Math.round(baseAmount * 100) / 100,
     currency,
     note: String(data.note || '').trim(),
-    date: data.date || new Date().toISOString().split('T')[0],
+    date: data.date || toDateStr(),
     status: SPLIT_STATUS.ACTIVE,
     participants,
     createdAt: Date.now(),

@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 export const TRANSFER_CATEGORIES = {
   CASH_TO_BANK: 'cash_to_bank',
@@ -35,7 +36,7 @@ export function createTransfer({ fromAccountId, toAccountId, amount, note }) {
     toAccountId,
     amount: Math.abs(amount),
     note: (note || '').trim(),
-    date: new Date().toISOString().split('T')[0],
+    date: toDateStr(),
     createdAt: Date.now(),
   }
   transfers.push(transfer)

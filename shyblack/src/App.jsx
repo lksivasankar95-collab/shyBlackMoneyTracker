@@ -82,6 +82,7 @@ const StatementImportPage = lazy(() => import('./pages/StatementImportPage'))
 const InvestmentCenterPage = lazy(() => import('./pages/InvestmentCenterPage'))
 const IncomeTaxPage = lazy(() => import('./pages/IncomeTaxPage'))
 const MerchantAnalyticsPage = lazy(() => import('./pages/MerchantAnalyticsPage'))
+const IncomeReportPage = lazy(() => import('./pages/IncomeReportPage'))
 const ReconciliationPage = lazy(() => import('./pages/ReconciliationPage'))
 
 const pages = {
@@ -139,8 +140,11 @@ const pages = {
   'income-tax': IncomeTaxPage,
   'merchant-analytics': MerchantAnalyticsPage,
   reconciliation: ReconciliationPage,
+  'income-report': IncomeReportPage,
 }
 
+// The floating button would cover the amounts and buttons in these lists.
+const noFabPages = ['statement-import', 'income-report']
 const navPages = ['dashboard', 'add', 'history', 'analytics', 'settings']
 
 function PageLoader() {
@@ -275,7 +279,7 @@ function AppContent() {
       {navPages.includes(currentPage) && (
         <BottomNav active={currentPage} onNavigate={handleNavigate} />
       )}
-      <QuickActionCenter onNavigate={handleNavigate} />
+      {!noFabPages.includes(currentPage) && <QuickActionCenter onNavigate={handleNavigate} />}
       <NotificationTapHandler onNavigate={handleNavigate} />
     </div>
   )

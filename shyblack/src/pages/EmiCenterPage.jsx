@@ -13,6 +13,7 @@ import EmptyState from '../components/EmptyState'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
 import { useToast } from '../components/Toast'
+import { toDateStr } from '../utils/dates'
 
 function DueBadge({ emi }) {
   const { t } = useTranslation()
@@ -55,7 +56,7 @@ const emptyForm = {
   interestRate: '',
   tenureMonths: '',
   emiAmount: '',
-  startDate: new Date().toISOString().split('T')[0],
+  startDate: toDateStr(),
   frequency: FREQUENCIES.MONTHLY,
   notes: '',
 }
@@ -76,7 +77,7 @@ export default function EmiCenterPage({ _onNavigate }) {
   const [form, setForm] = useState({ ...emptyForm })
 
   const resetForm = useCallback(() => {
-    setForm({ ...emptyForm, startDate: new Date().toISOString().split('T')[0] })
+    setForm({ ...emptyForm, startDate: toDateStr() })
   }, [])
 
   const openAdd = useCallback(() => {
@@ -95,7 +96,7 @@ export default function EmiCenterPage({ _onNavigate }) {
       interestRate: String(emi.interestRate || ''),
       tenureMonths: String(emi.tenureMonths || emi.totalMonths || ''),
       emiAmount: String(emi.emiAmount || emi.amount || ''),
-      startDate: emi.startDate || new Date().toISOString().split('T')[0],
+      startDate: emi.startDate || toDateStr(),
       frequency: emi.frequency || FREQUENCIES.MONTHLY,
       notes: emi.notes || '',
     })

@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState'
 import { formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
 import { parseUpiSms, parseSmsBackupXml, parseBankStatementText, normalizeStatementTransaction } from '../utils/statementImport'
 import { getReconciliationReport, getCandidatesForStatement } from '../utils/reconciliation'
+import { toDateStr } from '../utils/dates'
 
 const SOURCES = ['upi_sms', 'sms_backup', 'bank_pdf']
 
@@ -41,8 +42,8 @@ export default function ReconciliationPage({ onNavigate }) {
   const baseCurrency = getBaseCurrencyCode() || 'INR'
   const fmt = (n) => formatInCurrency(n, baseCurrency)
 
-  const runReconciliation = useCallback((parsed) => {
-    const report = getReconciliationReport(parsed, transactions)
+  const runReconciliation = useCallback((parsed, ledger = transactions) => {
+    const report = getReconciliationReport(parsed, ledger)
     setStatement(parsed)
     setPairs(report.matched)
     setUnmatchedStatement(report.unmatchedStatement)
@@ -61,8 +62,8 @@ export default function ReconciliationPage({ onNavigate }) {
     const raw = src === 'upi_sms'
       ? parseUpiSms(txt)
       : src === 'sms_backup'
-        ? parseSmsBackupXml(txt, { fallbackDate: new Date().toISOString().split('T')[0] })
-        : parseBankStatementText(txt, { fallbackDate: new Date().toISOString().split('T')[0] })
+        ? parseSmsBackupXml(txt, { fallbackDate: toDateStr() })
+        : parseBankStatementText(txt, { fallbackDate: toDateStr() })
     runReconciliation(raw)
   }, [runReconciliation])
 
@@ -78,7 +79,13 @@ export default function ReconciliationPage({ onNavigate }) {
         parseCurrentText('bank_pdf', pdfText)
         return
       } catch (err) {
-        addToast(err?.message || t('reconciliation.pdf_error'), 'error')
+        // Locked statements are opened on the import screen, which asks for the password.
+        if (err?.name === 'PasswordException') {
+          addToast(t('statement_import.password_needed'), 'warning')
+          onNavigate?.('statement-import')
+          return
+        }
+        addToast(t('reconciliation.pdf_error'), 'error')
         return
       }
     }
@@ -90,7 +97,7 @@ export default function ReconciliationPage({ onNavigate }) {
       parseCurrentText(source, txt)
     }
     reader.readAsText(file)
-  }, [source, parseCurrentText, addToast, t])
+  }, [source, parseCurrentText, addToast, t, onNavigate])
 
   const statementKey = useCallback((s) => {
     if (s.__idx != null) return `idx-${s.__idx}`
@@ -126,17 +133,17 @@ export default function ReconciliationPage({ onNavigate }) {
     if (!items.length) return
     setImporting(true)
     try {
-      const final = items.map((p) => normalizeStatementTransaction(p, {
-        category: p.type === 'income' ? 'other_income' : 'other_expense',
-      }))
-      addTransactionsBulk(final)
+      const final = items.map((p) => normalizeStatementTransaction(p))
+      const added = addTransactionsBulk(final)
       addToast(t('reconciliation.import_success', { count: final.length }), 'success', 4000)
-      runReconciliation(statement)
+      // `transactions` is still the old list here; without the new entries they
+      // would show as unmatched again and could be imported twice.
+      runReconciliation(statement, [...added, ...transactions])
     } catch (err) {
       addToast(err?.message || t('reconciliation.import_failed'), 'error')
     }
     setImporting(false)
-  }, [unmatchedStatement, toImport, statementKey, addTransactionsBulk, addToast, t, runReconciliation, statement])
+  }, [unmatchedStatement, toImport, statementKey, addTransactionsBulk, addToast, t, runReconciliation, statement, transactions])
 
   const toggleImport = useCallback((key) => {
     setToImport((prev) => {

@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr, parseDateStr } from './dates'
 
 export const EMI_STATUS = {
   ACTIVE: 'active',
@@ -55,23 +56,23 @@ function addDays(date, count) {
 
 export function calculateNextDueDate(startDate, paidInstallments, frequency) {
   if (!startDate) return null
-  const start = new Date(startDate)
+  const start = parseDateStr(startDate)
   const paid = paidInstallments || 0
   switch (frequency) {
     case FREQUENCIES.DAILY:
-      return addDays(start, paid).toISOString().split('T')[0]
+      return toDateStr(addDays(start, paid))
     case FREQUENCIES.WEEKLY:
-      return addDays(start, paid * 7).toISOString().split('T')[0]
+      return toDateStr(addDays(start, paid * 7))
     case FREQUENCIES.MONTHLY:
-      return addMonths(start, paid).toISOString().split('T')[0]
+      return toDateStr(addMonths(start, paid))
     case FREQUENCIES.QUARTERLY:
-      return addMonths(start, paid * 3).toISOString().split('T')[0]
+      return toDateStr(addMonths(start, paid * 3))
     case FREQUENCIES.HALF_YEARLY:
-      return addMonths(start, paid * 6).toISOString().split('T')[0]
+      return toDateStr(addMonths(start, paid * 6))
     case FREQUENCIES.YEARLY:
-      return addMonths(start, paid * 12).toISOString().split('T')[0]
+      return toDateStr(addMonths(start, paid * 12))
     default:
-      return addMonths(start, paid).toISOString().split('T')[0]
+      return toDateStr(addMonths(start, paid))
   }
 }
 
@@ -123,9 +124,9 @@ export function normalizeEmiItem(item) {
     interestRate: item.interestRate || 0,
     tenureMonths: item.tenureMonths || item.totalMonths || 0,
     emiAmount: item.emiAmount || item.amount || 0,
-    startDate: item.startDate || new Date().toISOString().split('T')[0],
+    startDate: item.startDate || toDateStr(),
     nextDueDate: item.nextDueDate || calculateNextDueDate(
-      item.startDate || new Date().toISOString().split('T')[0],
+      item.startDate || toDateStr(),
       item.totalPaidCount || 0,
       item.frequency || FREQUENCIES.MONTHLY
     ),
@@ -174,7 +175,7 @@ export function createEmi(data) {
   const principal = data.principalAmount || data.totalAmount || 0
   const emiAmt = data.emiAmount || data.amount || calc.emi || 0
   const tenure = data.tenureMonths || data.totalMonths || 0
-  const startDate = data.startDate || new Date().toISOString().split('T')[0]
+  const startDate = data.startDate || toDateStr()
   const loanName = (data.loanName || data.name || '').trim()
   const lenderName = (data.lenderName || data.lender || '').trim()
   const emi = {
@@ -241,12 +242,21 @@ export function closeEmi(id) {
   return emis[idx]
 }
 
+/** Principal still owed: only the principal part of each payment reduces it. */
+export function getOutstandingPrincipal(emi) {
+  const loan = emi.principalAmount ?? emi.totalAmount ?? emi.amount ?? 0
+  const paid = Array.isArray(emi.payments) && emi.payments.length > 0
+    ? emi.payments.reduce((s, p) => s + (p.principal ?? p.amount ?? 0), 0)
+    : (emi.totalPaid || 0)
+  return Math.max(0, loan - paid)
+}
+
 export function reopenEmi(id) {
   const emis = getEmis()
   const idx = emis.findIndex((e) => e.id === id)
   if (idx === -1) return null
   if (emis[idx].status !== EMI_STATUS.CLOSED) return emis[idx]
-  const originalRemaining = emis[idx].principalAmount - emis[idx].totalPaid
+  const originalRemaining = getOutstandingPrincipal(emis[idx])
   const originalRemainingMonths = emis[idx].tenureMonths - emis[idx].totalPaidCount
   emis[idx] = {
     ...emis[idx],
@@ -257,6 +267,16 @@ export function reopenEmi(id) {
   }
   saveEmis(emis)
   return emis[idx]
+}
+
+const PERIODS_PER_YEAR = { daily: 365, weekly: 52, monthly: 12, quarterly: 4, 'half-yearly': 2, yearly: 1 }
+
+/** Splits one instalment into interest on the outstanding balance and principal. */
+export function splitEmiPayment(emi, paymentAmount) {
+  const outstanding = Math.max(0, emi.remainingAmount || 0)
+  const rate = (Number(emi.interestRate) || 0) / 100 / (PERIODS_PER_YEAR[emi.frequency] || 12)
+  const interest = Math.min(paymentAmount, rate > 0 ? Math.round(outstanding * rate) : 0)
+  return { interest, principal: Math.max(0, Math.min(paymentAmount - interest, outstanding)) }
 }
 
 export function recordEmiPayment(emiId, extraAmount = 0) {
@@ -271,10 +291,7 @@ export function recordEmiPayment(emiId, extraAmount = 0) {
 
   const paymentAmount = emi.emiAmount + extraAmount
   const now = Date.now()
-  const monthlyRate = emi.interestRate / 100 / 12
-  const interest = monthlyRate > 0 ? Math.round((emi.remainingAmount || 0) * monthlyRate) : 0
-  const rawPrincipal = paymentAmount - interest
-  const principal = Math.max(0, Math.min(rawPrincipal, emi.remainingAmount || 0))
+  const { interest, principal } = splitEmiPayment(emi, paymentAmount)
 
   const payment = {
     id: generateId(),
@@ -284,8 +301,8 @@ export function recordEmiPayment(emiId, extraAmount = 0) {
     principal: Math.max(0, principal),
     interest: Math.max(0, interest),
     extraAmount,
-    date: new Date().toISOString().split('T')[0],
-    paymentDate: new Date().toISOString().split('T')[0],
+    date: toDateStr(),
+    paymentDate: toDateStr(),
     timestamp: now,
     notes: `EMI payment for ${emi.loanName}`,
   }
@@ -326,7 +343,7 @@ export function undoPayment(emiId) {
   emi.totalPaid = Math.max(0, emi.totalPaid - undoAmount)
   emi.remainingMonths = Math.max(0, Math.min(emi.tenureMonths, emi.tenureMonths - emi.totalPaidCount))
   emi.remainingAmount = Math.min(emi.principalAmount || 0, (emi.remainingAmount || 0) + (lastPayment.principal || 0))
-  emi.totalInterestPaid = Math.max(0, emi.totalInterestPaid - (lastPayment.interest || 0))
+  emi.totalInterestPaid = Math.max(0, (emi.totalInterestPaid || 0) - (lastPayment.interest || 0))
   emi.payments = payments.slice(0, -1)
   emi.status = EMI_STATUS.ACTIVE
   emi.nextDueDate = calculateNextDueDate(emi.startDate, emi.totalPaidCount, emi.frequency)
@@ -334,7 +351,7 @@ export function undoPayment(emiId) {
 
   emis[idx] = emi
   saveEmis(emis)
-  return { success: true, emi }
+  return { success: true, emi, payment: lastPayment }
 }
 
 export function getEmiSummary(emis) {
@@ -371,7 +388,7 @@ export function getNextEmiDueDate(dueDay, referenceDate) {
   if (candidate <= ref) {
     candidate.setMonth(candidate.getMonth() + 1)
   }
-  return candidate.toISOString().split('T')[0]
+  return toDateStr(candidate)
 }
 
 export function getEnhancedEmiSummary(emis) {
@@ -475,7 +492,7 @@ export function getEmiInsights(emis) {
       loanName: e.loanName,
       remainingAmount: remaining,
       remainingMonths: monthsLeft,
-      estimatedClosureDate: estimatedClosure.toISOString().split('T')[0],
+      estimatedClosureDate: toDateStr(estimatedClosure),
       monthlyEMI: monthly,
     }
   })

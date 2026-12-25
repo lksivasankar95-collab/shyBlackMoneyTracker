@@ -1,4 +1,6 @@
 import { ALL_CATEGORIES } from './constants'
+import { guessCategory } from './categorize'
+import { findDate } from './statementImport'
 
 /**
  * CSV transaction import engine.
@@ -8,17 +10,17 @@ import { ALL_CATEGORIES } from './constants'
  */
 
 const TYPE_KEYWORDS = {
-  income: ['income', 'credit', 'deposit', 'received', 'refund', 'credited', 'in'],
-  expense: ['expense', 'debit', 'withdrawal', 'payment', 'paid', 'purchase', 'spend', 'out'],
+  income: ['income', 'credit', 'deposit', 'received', 'refund', 'credited', 'cr'],
+  expense: ['expense', 'debit', 'withdrawal', 'payment', 'paid', 'purchase', 'spend', 'spent', 'dr'],
 }
 
 const HEADER_ALIASES = {
-  date: ['date', 'trans_date', 'transaction date', 'tran date', 'posted date', 'value date', 'datetime', 'tran_date', 'txn date'],
-  type: ['type', 'transaction type', 'txn type', 'method type'],
+  date: ['date', 'trans_date', 'transaction date', 'tran date', 'posted date', 'txn posted date', 'date of transaction', 'value date', 'value dt', 'datetime', 'tran_date', 'txn date'],
+  type: ['type', 'dr/cr', 'cr/dr', 'dr / cr', 'cr / dr', 'transaction type', 'txn type', 'method type'],
   category: ['category', 'merchant category', 'category type'],
-  amount: ['amount', 'total amount', 'transaction amount', 'txn amount'],
-  debit: ['debit', 'debit amount', 'withdrawal amount', 'cash out', 'payment amount', 'dr'],
-  credit: ['credit', 'credit amount', 'deposit amount', 'cash in', 'cr'],
+  amount: ['amount', 'amount (inr)', 'amount(inr)', 'transaction amount (inr)', 'total amount', 'transaction amount', 'txn amount'],
+  debit: ['debit', 'debit amount', 'withdrawal amount', 'withdrawal amt', 'withdrawal', 'withdrawals', 'withdrawal (inr)', 'withdrawal amount (inr)', 'debit (inr)', 'cash out', 'money out', 'payment amount', 'paid out', 'dr'],
+  credit: ['credit', 'credit amount', 'deposit amount', 'deposit amt', 'deposit', 'deposits', 'deposit (inr)', 'deposit amount (inr)', 'credit (inr)', 'cash in', 'money in', 'paid in', 'cr'],
   note: ['note', 'description', 'particulars', 'details', 'memo', 'narration', 'remarks', 'transaction description', 'txn description'],
   person: ['person', 'payer', 'payee', 'counterparty', 'party', 'name', 'beneficiary'],
   paymentMethod: ['payment method', 'payment mode', 'method', 'channel', 'mode'],
@@ -64,7 +66,13 @@ export function parseCsv(text) {
   if (row.some((c) => c.trim() !== '')) rows.push(row)
 
   if (rows.length < 2) return { headers: [], rows: [] }
-  return { headers: rows[0].map((h) => String(h).trim()), rows: rows.slice(1) }
+  // Bank exports print the account details above the table: find the real header.
+  const isHeader = (r) => {
+    const map = buildColumnMap(r)
+    return map.date !== undefined && (map.amount !== undefined || map.debit !== undefined || map.credit !== undefined)
+  }
+  const headerIndex = Math.max(0, rows.slice(0, 40).findIndex(isHeader))
+  return { headers: rows[headerIndex].map((h) => String(h).trim()), rows: rows.slice(headerIndex + 1) }
 }
 
 function normalizeHeader(h) {
@@ -112,6 +120,8 @@ export function normalizeDate(value) {
     else { d = a; m = b; y = c }
     return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
   }
+  const found = findDate(v)
+  if (found) return found.date
   const parsed = new Date(v)
   if (!isNaN(parsed.getTime())) {
     return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`
@@ -130,8 +140,11 @@ function parseAmount(value) {
 function inferType(value) {
   const key = String(value || '').toLowerCase().trim()
   if (!key) return null
-  if (TYPE_KEYWORDS.income.some((w) => key.includes(w))) return 'income'
-  if (TYPE_KEYWORDS.expense.some((w) => key.includes(w))) return 'expense'
+  const has = (w) => (w.length <= 3 ? new RegExp(`\\b${w}\\b`).test(key) : key.includes(w))
+  if (key === 'in') return 'income'
+  if (key === 'out') return 'expense'
+  if (TYPE_KEYWORDS.income.some(has)) return 'income'
+  if (TYPE_KEYWORDS.expense.some(has)) return 'expense'
   return null
 }
 
@@ -159,7 +172,10 @@ function buildTransaction(row, map) {
       type = type || 'income'
       amount = credit
     } else {
-      return null
+      // Only one amount column: a minus sign is money out.
+      amount = parseAmount(get('amount'))
+      if (amount === null || amount === 0) return null
+      type = type || (amount < 0 ? 'expense' : /\+|\bcr\b/i.test(get('amount')) ? 'income' : 'expense')
     }
   }
 
@@ -173,7 +189,7 @@ function buildTransaction(row, map) {
   const note = get('note')
   const categoryLabel = get('category')
   let category = matchCategory(categoryLabel)
-  if (!category) category = type === 'expense' ? 'other_expense' : 'other_income'
+  if (!category) category = guessCategory(note, type)
 
   const person = get('person')
   const paymentMethod = get('paymentMethod')

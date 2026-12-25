@@ -1,4 +1,5 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
+import { toDateStr } from './dates'
 
 const ARCHIVE_CUTOFF_MONTHS = 24
 
@@ -13,7 +14,7 @@ function saveArchiveMeta(meta) {
 export function archiveOldTransactions(transactions) {
   const now = new Date()
   const cutoff = new Date(now.getFullYear(), now.getMonth() - ARCHIVE_CUTOFF_MONTHS, 1)
-  const cutoffStr = cutoff.toISOString().split('T')[0]
+  const cutoffStr = toDateStr(cutoff)
 
   const active = []
   const toArchive = []
@@ -104,13 +105,28 @@ export function getArchiveStats() {
     oldestDate: oldest,
     newestDate: newest,
     dateRange: `${oldest} — ${newest}`,
-    archivedAt: meta.archivedAt ? new Date(meta.archivedAt).toISOString().split('T')[0] : null,
+    archivedAt: meta.archivedAt ? toDateStr(new Date(meta.archivedAt)) : null,
   }
+}
+
+/**
+ * Older versions moved entries past 24 months out of the ledger on their own,
+ * which silently changed the balance and hid imported old statements. Brings
+ * them back once. The archive is emptied only after the merged list is saved.
+ */
+export function mergeArchiveBack(transactions) {
+  const archived = getArchiveMeta().transactions || []
+  if (archived.length === 0) return transactions
+  const ids = new Set(transactions.map((t) => t.id))
+  const merged = [...transactions, ...archived.filter((t) => t && !ids.has(t.id))]
+  if (safeStorage.set(STORAGE_KEYS.TRANSACTIONS, merged) === false) return transactions
+  saveArchiveMeta({ version: 1, transactions: [], archivedAt: null })
+  return merged
 }
 
 export function estimateArchiveableCount(transactions) {
   const now = new Date()
   const cutoff = new Date(now.getFullYear(), now.getMonth() - ARCHIVE_CUTOFF_MONTHS, 1)
-  const cutoffStr = cutoff.toISOString().split('T')[0]
+  const cutoffStr = toDateStr(cutoff)
   return transactions.filter((t) => t.date < cutoffStr).length
 }

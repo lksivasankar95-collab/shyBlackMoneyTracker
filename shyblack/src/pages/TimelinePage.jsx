@@ -10,6 +10,7 @@ import { formatCurrency, formatDate } from '../utils/helpers'
 import { buildTimeline, filterTimeline, generateMonthlyInsights } from '../utils/timeline'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
+import { toDateStr } from '../utils/dates'
 
 const ICON_MAP = {
   ArrowUpCircle, ArrowDownCircle, TrendingUp, TrendingDown, Send,
@@ -180,7 +181,7 @@ export default function TimelinePage() {
                             </p>
                           )}
                           <p className="text-[10px] text-gray-600 mt-0.5">
-                            {entry.timestamp ? formatDate(new Date(entry.timestamp).toISOString().split('T')[0]) : '—'}
+                            {entry.timestamp ? formatDate(toDateStr(new Date(entry.timestamp))) : '—'}
                           </p>
                         </div>
                       </div>

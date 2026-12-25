@@ -9,7 +9,7 @@ import { useFinance } from '../hooks/useFinance'
 import { useTranslation } from '../i18n'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { DEBT_TYPES, DEBT_STATUS } from '../utils/debts'
-import { EMI_STATUS } from '../utils/emi'
+import { EMI_STATUS, getEmiDueDate } from '../utils/emi'
 import { getGoalProjection } from '../utils/goals'
 import { getBills } from '../utils/bills'
 import {
@@ -21,6 +21,7 @@ import {
 } from '../utils/financialCalendar'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
+import { toDateStr, parseDateStr } from '../utils/dates'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -100,7 +101,7 @@ export default function FinancialCalendarPage({ onNavigate }) {
             : t('calendar.pay_event', { name: d.personName }),
           amount: d.remainingAmount,
           icon: 'debt',
-          priority: new Date(d.dueDate) < new Date() ? 'overdue' : 'upcoming',
+          priority: String(d.dueDate).slice(0, 10) < toDateStr() ? 'overdue' : 'upcoming',
           link: 'debts',
         })
       })
@@ -125,17 +126,15 @@ export default function FinancialCalendarPage({ onNavigate }) {
     emis
       .filter((e) => e.status === EMI_STATUS.ACTIVE && e.remainingMonths > 0)
       .forEach((e) => {
-        const nextDue = new Date()
-        const paidMonths = (e.totalPaidCount || 0)
-        nextDue.setMonth(nextDue.getMonth() + paidMonths)
-        const dateStr = nextDue.toISOString().split('T')[0]
+        const dateStr = getEmiDueDate(e)
+        if (!dateStr) return
         result.push({
           date: dateStr,
           type: 'emi',
           title: t('calendar.emi_event', { name: e.name }),
           amount: e.emiAmount || e.amount,
           icon: 'emi',
-          priority: 'upcoming',
+          priority: dateStr < toDateStr() ? 'overdue' : 'upcoming',
           link: 'emi-center',
         })
       })
@@ -151,29 +150,29 @@ export default function FinancialCalendarPage({ onNavigate }) {
             : t('calendar.recurring_bill_event', { name: r.category }),
           amount: r.amount,
           icon: 'recurring',
-          priority: new Date(r.nextDate) < new Date() ? 'overdue' : 'upcoming',
+          priority: r.nextDate < toDateStr() ? 'overdue' : 'upcoming',
         })
       })
 
     bills
       .filter((b) => b.active && b.dueDate)
       .forEach((b) => {
-        if (b.paidDates && b.paidDates.includes(b.dueDate)) return
-        result.push({
+        if (!b.paidDates?.includes(b.dueDate)) result.push({
           date: b.dueDate,
           type: 'bill',
           title: t('calendar.bill_event', { name: b.name }),
           amount: b.amount,
           icon: 'bill',
-          priority: new Date(b.dueDate) < new Date() ? 'overdue' : 'upcoming',
+          priority: b.dueDate < toDateStr() ? 'overdue' : 'upcoming',
           link: 'bills',
         })
         if (b.recurring) {
-          const due = new Date(b.dueDate)
+          const due = parseDateStr(b.dueDate)
           for (let m = 1; m <= 12; m++) {
-            const nextDue = new Date(due.getFullYear(), due.getMonth() + m, due.getDate())
+            const lastDay = new Date(due.getFullYear(), due.getMonth() + m + 1, 0).getDate()
+            const nextDue = new Date(due.getFullYear(), due.getMonth() + m, Math.min(due.getDate(), lastDay))
             if (nextDue > new Date(new Date().getFullYear(), new Date().getMonth() + 6, 0)) break
-            const dateStr = nextDue.toISOString().split('T')[0]
+            const dateStr = toDateStr(nextDue)
             if (b.paidDates && b.paidDates.includes(dateStr)) continue
             result.push({
               date: dateStr,

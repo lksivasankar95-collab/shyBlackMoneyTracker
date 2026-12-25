@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { toDateStr } from './dates'
 
 /**
  * Investment lot & dividend tracker.
@@ -67,7 +68,7 @@ export function addBuy(name, data) {
   const asset = ensureAsset(name, data.kind)
   const buy = {
     id: generateId(),
-    date: data.date || new Date().toISOString().split('T')[0],
+    date: data.date || toDateStr(),
     quantity: Math.round(qty * 10000) / 10000,
     price: Math.round(price * 100) / 100,
     fees: Math.round((Math.max(0, parseFloat(data.fees) || 0)) * 100) / 100,
@@ -115,7 +116,7 @@ export function addSell(name, data) {
   const realized = {
     id: generateId(),
     name,
-    date: data.date || new Date().toISOString().split('T')[0],
+    date: data.date || toDateStr(),
     quantity: Math.round(allocatedQty * 10000) / 10000,
     salePrice: price,
     cost: Math.round(costForSold * 100) / 100,
@@ -135,7 +136,7 @@ export function addDividend(name, data) {
   const entry = {
     id: generateId(),
     name,
-    date: data.date || new Date().toISOString().split('T')[0],
+    date: data.date || toDateStr(),
     amount: Math.round(amount * 100) / 100,
     kind: data.kind === 'interest' ? 'interest' : 'dividend',
     createdAt: Date.now(),

@@ -1,7 +1,6 @@
 {
   "app_name": "ಶೈಬ್ಲ್ಯಾಕ್",
   "app_subtitle": "ಹಣಕಾಸು",
-
   "nav": {
     "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     "transactions": "ವಹಿವಾಟುಗಳು",
@@ -34,7 +33,6 @@
     "diagnostics": "ರೋಗನಿರ್ಣಯ",
     "backup": "ಬ್ಯಾಕಪ್ & ಮರುಸ್ಥಾಪನೆ"
   },
-
   "common": {
     "save": "ಉಳಿಸು",
     "cancel": "ರದ್ದುಮಾಡು",
@@ -105,7 +103,6 @@
     "to_confirm": "ದೃಢೀಕರಿಸಲು",
     "type_to_confirm": "ದೃಢೀಕರಿಸಲು {{word}} ಟೈಪ್ ಮಾಡಿ"
   },
-
   "dashboard": {
     "title": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     "total_balance": "ಒಟ್ಟು ಬ್ಯಾಲೆನ್ಸ್",
@@ -129,19 +126,18 @@
     "assets": "ಆಸ್ತಿಗಳು",
     "liabilities": "ಹೊಣೆಗಾರಿಕೆಗಳು",
     "data_recovery_available": "ಡೇಟಾ ಮರುಪಡೆಯುವಿಕೆ ಲಭ್ಯವಿದೆ",
-    "snapshot_found": "{{}} ವಹಿವಾಟುಗಳೊಂದಿಗೆ ಇತ್ತೀಚಿನ ಸ್ನ್ಯಾಪ್ಶಾಟ್ ಕಂಡುಬಂದಿದೆ.",
+    "snapshot_found": "{{count}} ವಹಿವಾಟುಗಳೊಂದಿಗೆ ಇತ್ತೀಚಿನ ಸ್ನ್ಯಾಪ್ಶಾಟ್ ಕಂಡುಬಂದಿದೆ.",
     "restore": "ಮರುಸ್ಥಾಪಿಸು",
     "whats_due": "ಬಾಕಿ ಏನಿದೆ",
-    "recurring_due": "{{}} ಆವರ್ತಕ ಬಾಕಿಗಳು",
+    "recurring_due": "{{count}} ಆವರ್ತಕ ಬಾಕಿಗಳು",
     "post_all": "ಎಲ್ಲವನ್ನೂ ಪೋಸ್ಟ್ ಮಾಡಿ",
     "skip_all": "ಎಲ್ಲವನ್ನೂ ಬಿಟ್ಟುಬಿಡಿ",
-    "overdue_payments": "{{}} ಅವಧಿ ಮೀರಿದ ಪಾವತಿಗಳು",
-    "issues_found": "{{}} ಸಮಸ್ಯೆಗಳು ಕಂಡುಬಂದಿವೆ",
+    "overdue_payments": "{{count}} ಅವಧಿ ಮೀರಿದ ಪಾವತಿಗಳು",
+    "issues_found": "{{count}} ಸಮಸ್ಯೆಗಳು ಕಂಡುಬಂದಿವೆ",
     "financial_goals": "ಹಣಕಾಸು ಗುರಿಗಳು",
-    "more_goals": "+{{}} ಹೆಚ್ಚಿನ ಗುರಿಗಳು",
+    "more_goals": "+{{count}} ಹೆಚ್ಚಿನ ಗುರಿಗಳು",
     "net_worth": "ನಿವ್ವಳ ಮೌಲ್ಯ"
   },
-
   "transactions": {
     "title": "ವಹಿವಾಟುಗಳು",
     "add": "ವಹಿವಾಟು ಸೇರಿಸು",
@@ -172,7 +168,7 @@
     "custom_range": "ಕಸ್ಟಮ್ ವ್ಯಾಪ್ತಿ",
     "export_csv": "CSV ಆಗಿ ರಫ್ತು ಮಾಡಿ",
     "history_title": "Transaction History",
-    "results_count": "{{}} results",
+    "results_count": "{{count}} results",
     "search_placeholder": "Search notes, category, person, amount...",
     "filters": "Filters",
     "clear_filters": "Clear all",
@@ -197,9 +193,9 @@
     "no_matches": "No matches found",
     "no_matches_desc": "Try adjusting your search or filters",
     "no_transactions_desc": "Add your first transaction to see it here",
-    "showing_count": "Showing {{}} of {{}} transactions",
-    "transactions_count": "{{}} transactions",
-    "load_more": "Load {{}} more",
+    "showing_count": "Showing {{shown}} of {{total}} transactions",
+    "transactions_count": "{{count}} transactions",
+    "load_more": "Load {{count}} more",
     "quick_templates": "Quick Templates",
     "note_placeholder": "e.g. Swiggy order, Salary, Amazon...",
     "more_options": "More options",
@@ -216,7 +212,7 @@
     "add_income": "Add Income",
     "add_expense": "Add Expense",
     "confirm_large": "Confirm Large Transaction",
-    "confirm_large_desc": "This transaction is for {{}}. Are you sure you want to proceed?",
+    "confirm_large_desc": "This transaction is for {{amount}}. Are you sure you want to proceed?",
     "amount_too_large": "Amount too large",
     "enter_valid_amount": "Please enter a valid amount",
     "amount_exceeds_limit": "Amount exceeds maximum limit",
@@ -227,7 +223,6 @@
     "via_label": "ಮೂಲಕ",
     "unknown_category": "ತಿಳಿಯದು"
   },
-
   "settings": {
     "title": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
     "language": "ಭಾಷೆ",
@@ -320,8 +315,8 @@
     "backup_exported": "ಬ್ಯಾಕಪ್ ಯಶಸ್ವಿಯಾಗಿ ರಫ್ತಾಗಿದೆ!",
     "backup_export_failed": "ರಫ್ತು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "backup_export_error": "ಬ್ಯಾಕಪ್ ರಫ್ತು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    "restore_result": "{{}} ವಿಭಾಗಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ",
-    "restore_result_with_failed": "{{}} ವಿಭಾಗಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ, {{}} ವಿಫಲ",
+    "restore_result": "{{count}} ವಿಭಾಗಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ",
+    "restore_result_with_failed": "{{count}} ವಿಭಾಗಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ, {{failCount}} ವಿಫಲ",
     "restore_failed": "ಮರುಸ್ಥಾಪನೆ ವಿಫಲ. ಡೇಟಾ ದೋಷಪೂರಿತವಾಗಿರಬಹುದು.",
     "data_reset": "ಎಲ್ಲಾ ಸ್ಥಳೀಯ ಡೇಟಾ ರೀಸೆಟ್ ಮಾಡಲಾಗಿದೆ",
     "balance_visible": "ಬ್ಯಾಲೆನ್ಸ್ ಕಾಣಿಸುತ್ತಿದೆ",
@@ -337,7 +332,7 @@
     "biometric_disabled": "ಬಯೋಮೆಟ್ರಿಕ್ ಅನ್‌ಲಾಕ್ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ",
     "biometric_unavailable_device": "ಈ ಸಾಧನದಲ್ಲಿ ಬಯೋಮೆಟ್ರಿಕ್ ಲಭ್ಯವಿಲ್ಲ",
     "biometric_failed_toast": "ಬಯೋಮೆಟ್ರಿಕ್ ಪರಿಶೀಲನೆ ವಿಫಲ",
-    "biometric_enabled_toast": "{{}} ಅನ್‌ಲಾಕ್ ಸಕ್ರಿಯಗೊಂಡಿದೆ",
+    "biometric_enabled_toast": "{{type}} ಅನ್‌ಲಾಕ್ ಸಕ್ರಿಯಗೊಂಡಿದೆ",
     "pin_set_toast": "ಗೌಪ್ಯತೆ PIN ಹೊಂದಿಸಲಾಗಿದೆ",
     "pin_changed_toast": "PIN ಬದಲಾಯಿಸಲಾಗಿದೆ",
     "privacy_lock_disabled_toast": "ಗೌಪ್ಯತೆ ಲಾಕ್ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ",
@@ -363,7 +358,6 @@
     "biometric_setup_unlock": "{{type}} ಅನ್‌ಲಾಕ್ ಸೆಟಪ್ ಮಾಡಿ",
     "backup_schema_warning": "ಬ್ಯಾಕಪ್ ಸ್ಕೀಮಾ v{{backup}} ಪ್ರಸ್ತುತ v{{current}} ನಿಂದ ಭಿನ್ನವಾಗಿದೆ. ಡೇಟಾ ಯಥಾಸ್ಥಿತಿಯಲ್ಲಿ ಆಮದಾಗುತ್ತದೆ."
   },
-
   "debts": {
     "title": "ಸಾಲ & ಸಾಲ ಕೊಡುವುದು",
     "borrowed": "ಸಾಲ ಪಡೆದಿದೆ",
@@ -413,7 +407,7 @@
     "add_first_record": "Add First Record",
     "total_label": "Total",
     "paid_label": "Paid",
-    "repaid_percent": "{{}}% repaid",
+    "repaid_percent": "{{progress}}% repaid",
     "original": "Original",
     "total_repaid": "Total Repaid",
     "remaining": "Remaining",
@@ -422,7 +416,7 @@
     "statement": "Statement",
     "record_repayment": "Record Repayment",
     "make_payment": "Make Payment",
-    "remaining_format": "{{}} · Remaining: {{}}",
+    "remaining_format": "{{name}} · Remaining: {{amount}}",
     "enter_amount": "Enter amount",
     "notes_optional": "Notes (optional)",
     "update": "Update",
@@ -449,7 +443,7 @@
     "payment_updated": "Payment updated",
     "payment_deleted": "Payment deleted",
     "ledger_settled": "Ledger settled",
-    "statement_ready": "Statement ready for {{}}",
+    "statement_ready": "Statement ready for {{name}}",
     "add_lent": "ಸಾಲ ಕೊಟ್ಟ ದಾಖಲೆ ಸೇರಿಸಿ",
     "add_borrowed": "ಸಾಲ ತೆಗೆದ ದಾಖಲೆ ಸೇರಿಸಿ",
     "error_import_contact": "ಸಂಪರ್ಕ ಆಮದು ವಿಫಲವಾಗಿದೆ",
@@ -457,7 +451,6 @@
     "error_invalid_amount": "ದಯವಿಟ್ಟು ಮಾನ್ಯ ಮೊತ್ತ ನಮೂದಿಸಿ",
     "contact_imported": "{{name}} ಆಮದು ಮಾಡಲಾಗಿದೆ"
   },
-
   "goals": {
     "title": "ಗುರಿಗಳು",
     "add": "ಗುರಿ ಸೇರಿಸು",
@@ -465,25 +458,24 @@
     "delete": "ಗುರಿ ಅಳಿಸು",
     "name": "ಗುರಿ ಹೆಸರು",
     "target": "ಗುರಿ ಮೊತ್ತ",
-    "saved": "ಉಳಿತಾಯ ಮೊತ್ತ",
+    "saved": "Saved So Far",
     "progress": "ಪ್ರಗತಿ",
     "deadline": "ಗಡುವು",
     "category": "ವರ್ಗ",
     "no_goals": "ಇನ್ನೂ ಗುರಿಗಳಿಲ್ಲ",
     "add_first": "ನಿಮ್ಮ ಮೊದಲ ಗುರಿಯನ್ನು ಸೇರಿಸಿ",
     "achieved": "ಸಾಧಿಸಲಾಗಿದೆ",
-    "on_track": "On track for {{}}",
-    "behind": "Need {{}}/mo to hit target date",
+    "on_track": "On track for {{date}}",
+    "behind": "Need {{amount}}/mo to hit target date",
     "months_remaining": "ತಿಂಗಳುಗಳು ಉಳಿದಿವೆ",
     "save_more": "ಗುರಿ ತಲುಪಲು ಹೆಚ್ಚು ಉಳಿಸಿ",
     "create_first": "Create Your First Goal",
-    "achieved_count": "Achieved ({{}})",
+    "achieved_count": "Achieved ({{count}})",
     "eta": "ETA",
     "monthly": "Monthly",
-    "almost_there": "Almost there! Just {{}} to go",
+    "almost_there": "Almost there! Just {{amount}} to go",
     "quick_start": "Quick Start",
     "name_placeholder": "e.g. Emergency Fund, MacBook...",
-    "saved": "Saved So Far",
     "monthly_contribution": "Monthly Contribution",
     "forecast": "Forecast",
     "at_current_pace": "At current pace",
@@ -506,7 +498,6 @@
     "enter_valid_target": "Enter a valid target amount",
     "saved_meets_target": "Saved amount already meets target"
   },
-
   "budgets": {
     "title": "ಬಜೆಟ್‌ಗಳು",
     "add": "ಬಜೆಟ್ ಸೇರಿಸು",
@@ -526,9 +517,9 @@
     "under_budget": "ಬಜೆಟ್ ಒಳಗೆ",
     "exceeded": "ಮೀರಿಸಲಾಗಿದೆ",
     "health": "Budget Health",
-    "set_count": "{{}} budgets set",
-    "over_count": "{{}} over",
-    "near_limit_count": "{{}} near limit",
+    "set_count": "{{count}} budgets set",
+    "over_count": "{{count}} over",
+    "near_limit_count": "{{count}} near limit",
     "ai_suggestions": "AI Budget Suggestions",
     "monthly_limit": "Monthly limit",
     "create": "Create Budget",
@@ -538,19 +529,18 @@
     "budget_label": "Budget",
     "actual_label": "Actual",
     "no_budgets_desc": "Set spending limits for each expense category to stay on track",
-    "last_month_label": "Last month: {{}}",
-    "remaining_label": "{{}} left",
+    "last_month_label": "Last month: {{amount}}",
+    "remaining_label": "{{amount}} left",
     "daily_avg": "Daily avg",
-    "over_by": "Over budget by {{}}",
-    "only_remaining": "Only {{}} remaining ({{}}% left)",
-    "on_track": "On track — {{}} remaining",
+    "over_by": "Over budget by {{amount}}",
+    "only_remaining": "Only {{amount}} remaining ({{percent}}% left)",
+    "on_track": "On track — {{amount}} remaining",
     "vs_last_month": "vs last month",
     "budget_updated": "Budget updated!",
-    "suggestion_applied": "Budget for {{}} updated to {{}}",
+    "suggestion_applied": "Budget for {{category}} updated to {{amount}}",
     "enter_valid_limit": "Enter a valid budget limit",
     "budget_created": "Budget created!"
   },
-
   "emis": {
     "title": "EMI ಕೇಂದ್ರ",
     "add": "EMI ಸೇರಿಸು",
@@ -579,7 +569,6 @@
     "overdue": "ಅವಧಿ ಮೀರಿದ",
     "due_soon": "ಶೀಘ್ರದಲ್ಲೇ ಗಡುವು"
   },
-
   "networth": {
     "title": "ನಿವ್ವಳ ಮೌಲ್ಯ",
     "accounts": "ಖಾತೆಗಳು",
@@ -612,7 +601,6 @@
       "other": "ಇತರ"
     }
   },
-
   "health": {
     "title": "ಆರ್ಥಿಕ ಆರೋಗ್ಯ",
     "score": "ಆರೋಗ್ಯ ಸ್ಕೋರ್",
@@ -638,7 +626,7 @@
     "doing_great_desc": "Your finances are on track. Keep up the good work!",
     "overspent_budgets": "Overspent Budgets",
     "budgets_warning": "Budgets at Warning Level",
-    "budgets_warning_desc": "{{}} budget(s) have reached 80%+ of their limit",
+    "budgets_warning_desc": "{{count}} budget(s) have reached 80%+ of their limit",
     "priority_high": "High Priority",
     "priority_medium": "Medium",
     "priority_suggestion": "Suggestion",
@@ -646,9 +634,8 @@
     "no_data_desc": "Add transactions to see your financial health score",
     "out_of_100": "out of 100",
     "score_history": "Score History",
-    "vs_last_month": "{{}}{{}} vs last month"
+    "vs_last_month": "{{sign}}{{value}} vs last month"
   },
-
   "insights": {
     "title": "ಒಳನೋಟಗಳು",
     "no_insights": "ಇನ್ನೂ ಒಳನೋಟಗಳು ಲಭ್ಯವಿಲ್ಲ",
@@ -659,7 +646,6 @@
     "spending_pattern": "ಖರ್ಚು ಮಾದರಿ",
     "summary": "ಸಾರಾಂಶ"
   },
-
   "timeline": {
     "title": "ಸಮಯಸೂಚಿ",
     "all": "ಎಲ್ಲಾ",
@@ -667,7 +653,6 @@
     "expense": "ವೆಚ್ಚ",
     "no_events": "ಯಾವುದೇ ಈವೆಂಟ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ"
   },
-
   "search": {
     "title": "ಹುಡುಕು",
     "placeholder": "ವಹಿವಾಟುಗಳು, ಜನರು, ಟಿಪ್ಪಣಿಗಳನ್ನು ಹುಡುಕು...",
@@ -677,7 +662,6 @@
     "people": "ಜನರು",
     "notes": "ಟಿಪ್ಪಣಿಗಳು"
   },
-
   "documents": {
     "title": "ಡಾಕ್ಯುಮೆಂಟ್ ಭಂಡಾರ",
     "add": "ಡಾಕ್ಯುಮೆಂಟ್ ಸೇರಿಸು",
@@ -713,7 +697,6 @@
       "other": "ಇತರ"
     }
   },
-
   "statements": {
     "title": "ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಕೇಂದ್ರ",
     "generate": "ಸ್ಟೇಟ್‌ಮೆಂಟ್ ರಚಿಸಿ",
@@ -748,19 +731,18 @@
     "networth_snap_desc": "ಎಲ್ಲಾ ಖಾತೆಗಳು, ಸಾಲಗಳು ಮತ್ತು ನಗದು ಶಿಲ್ಕು ಸೇರಿದಂತೆ ನಿಮ್ಮ ಪ್ರಸ್ತುತ ನಿವ್ವಳ ಮೌಲ್ಯದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ರಚಿಸುತ್ತದೆ.",
     "generating_btn": "ರಚಿಸಲಾಗುತ್ತಿದೆ...",
     "generate_btn": "ಹೇಳಿಕೆ ರಚಿಸಿ",
-    "saved_toast": "{{}} ಪುಟಗಳ ಹೇಳಿಕೆ ಉಳಿಸಲಾಗಿದೆ!",
+    "saved_toast": "{{count}} ಪುಟಗಳ ಹೇಳಿಕೆ ಉಳಿಸಲಾಗಿದೆ!",
     "generated_toast": "ಹೇಳಿಕೆ ರಚಿಸಲಾಗಿದೆ",
     "saved_again_toast": "ಹೇಳಿಕೆ ಉಳಿಸಲಾಗಿದೆ!",
     "failed_toast": "ಹೇಳಿಕೆ ರಚಿಸಲು ವಿಫಲ",
     "share_unsupported_toast": "ಹಂಚಿಕೆ ಬೆಂಬಲಿಸಲಾಗುತ್ತಿಲ್ಲ"
   },
-
   "people": {
     "title": "ಜನರು",
     "search": "ಜನರನ್ನು ಹುಡುಕು...",
     "no_people": "ಯಾರೂ ಕಂಡುಬಂದಿಲ್ಲ",
     "no_people_desc": "ವಹಿವಾಟುಗಳು ಮತ್ತು ಸಾಲ ದಾಖಲೆಗಳಿಂದ ಜನರು ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತಾರೆ",
-    "transactions_with": "{{}} ರೊಂದಿಗೆ ವಹಿವಾಟುಗಳು",
+    "transactions_with": "{{name}} ರೊಂದಿಗೆ ವಹಿವಾಟುಗಳು",
     "no_transactions": "ಈ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಯಾವುದೇ ವಹಿವಾಟುಗಳಿಲ್ಲ",
     "borrow_lend": "ಸಾಲ & ಸಾಲ ಕೊಡುವುದು",
     "you_lent": "ನೀವು ಸಾಲ ಕೊಟ್ಟಿದ್ದೀರಿ",
@@ -768,7 +750,6 @@
     "received": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
     "sent": "ಕಳುಹಿಸಲಾಗಿದೆ"
   },
-
   "relationships": {
     "title": "ಸಂಬಂಧ ಕೇಂದ್ರ",
     "no_relationships": "ಯಾವುದೇ ಸಂಬಂಧಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
@@ -779,7 +760,6 @@
     "add_link": "ಲಿಂಕ್ ಸೇರಿಸು",
     "remove_link": "ಲಿಂಕ್ ತೆಗೆದುಹಾಕು"
   },
-
   "reports": {
     "title": "ವರದಿಗಳು & ರಫ್ತು",
     "generate_report": "ವರದಿ ರಚಿಸಿ",
@@ -810,7 +790,6 @@
     "no_data": "ರಫ್ತು ಮಾಡಲು ಡೇಟಾ ಇಲ್ಲ",
     "no_data_desc": "ವರದಿಗಳನ್ನು ರಚಿಸಲು ವಹಿವಾಟುಗಳನ್ನು ಸೇರಿಸಿ"
   },
-
   "review": {
     "title": "ವಿಮರ್ಶೆ ಕೇಂದ್ರ",
     "pending_review": "ವಿಮರ್ಶೆ ಬಾಕಿ",
@@ -819,7 +798,6 @@
     "skip": "ಬಿಟ್ಟುಬಿಡಿ",
     "approve": "ಅನುಮೋದಿಸಿ"
   },
-
   "backup": {
     "title": "ಬ್ಯಾಕಪ್ & ಮರುಸ್ಥಾಪನೆ",
     "create_backup": "ಬ್ಯಾಕಪ್ ರಚಿಸಿ",
@@ -835,7 +813,6 @@
     "restore_warning": "ಇದು ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಎಲ್ಲಾ ಡೇಟಾವನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ",
     "encryption_password": "ಎನ್‌ಕ್ರಿಪ್ಷನ್ ಪಾಸ್‌ವರ್ಡ್"
   },
-
   "data_quality": {
     "title": "ಡೇಟಾ ಗುಣಮಟ್ಟ",
     "score": "ಡೇಟಾ ಗುಣಮಟ್ಟ ಸ್ಕೋರ್",
@@ -856,10 +833,9 @@
     "low": "ಕಡಿಮೆ",
     "all_clear": "ಎಲ್ಲಾ ಸರಿ",
     "all_clear_desc": "ಡೇಟಾ ಗುಣಮಟ್ಟದ ಸಮಸ್ಯೆಗಳಿಲ್ಲ. ನಿಮ್ಮ ಡೇಟಾ ಉತ್ತಮ ಸ್ಥಿತಿಯಲ್ಲಿದೆ!",
-    "issues_count": "{{}} ಸಮಸ್ಯೆ",
-    "issues_count_plural": "{{}} ಸಮಸ್ಯೆಗಳು"
+    "issues_count": "{{count}} ಸಮಸ್ಯೆ",
+    "issues_count_plural": "{{count}} ಸಮಸ್ಯೆಗಳು"
   },
-
   "diagnostics": {
     "title": "ರೋಗನಿರ್ಣಯ",
     "storage": "ಸಂಗ್ರಹಣೆ",
@@ -872,7 +848,6 @@
     "export_logs": "ಲಾಗ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಿ",
     "all_clear": "ಎಲ್ಲಾ ವ್ಯವಸ್ಥೆಗಳು ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿವೆ"
   },
-
   "errors": {
     "general": "ಏನೋ ತಪ್ಪಾಗಿದೆ",
     "not_found": "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
@@ -882,7 +857,6 @@
     "invalid_data": "ಅಮಾನ್ಯ ಡೇಟಾ",
     "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
   },
-
   "notifications": {
     "channel_name": "Expense Tracker - ShyBlack",
     "channel_description": "Expense Tracker - ShyBlack ಗಾಗಿ ಹಣಕಾಸು ಅಧಿಸೂಚನೆಗಳು",
@@ -908,10 +882,7 @@
       "title": "ಬ್ಯಾಕಪ್ ಪೂರ್ಣಗೊಂಡಿದೆ",
       "body": "ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಬ್ಯಾಕಪ್ ಮಾಡಲಾಗಿದೆ"
     },
-    "restore_complete": {
-      "title": "ಮರುಸ್ಥಾಪನೆ ಪೂರ್ಣಗೊಂಡಿದೆ",
-      "body": "ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ"
-    },
+    "restore_complete": "ಮರುಸ್ಥಾಪನೆ ಪೂರ್ಣಗೊಂಡಿದೆ",
     "export_finished": {
       "title": "ರಫ್ತು ಪೂರ್ಣಗೊಂಡಿದೆ",
       "body": "ನಿಮ್ಮ ರಫ್ತು ಡೌನ್‌ಲೋಡ್‌ಗೆ ಸಿದ್ಧವಾಗಿದೆ"
@@ -920,10 +891,7 @@
       "title": "ಬಜೆಟ್ ಎಚ್ಚರಿಕೆ",
       "body": "{{body}}"
     },
-    "goal_achieved": {
-      "title": "ಗುರಿ ಸಾಧಿಸಲಾಗಿದೆ!",
-      "body": "{{body}}"
-    },
+    "goal_achieved": "ಗುರಿ ಸಾಧಿಸಲಾಗಿದೆ!",
     "debt_reminder": {
       "title": "ಸಾಲ ಜ್ಞಾಪನೆ",
       "body": "{{body}}"
@@ -965,18 +933,16 @@
     "transaction_added": "ವಹಿವಾಟು ಸೇರಿಸಲಾಗಿದೆ",
     "transaction_updated": "ವಹಿವಾಟು ನವೀಕರಿಸಲಾಗಿದೆ",
     "transaction_deleted": "ವಹಿವಾಟು ಅಳಿಸಲಾಗಿದೆ",
-    "budget_exceeded": "{{}} ಗಾಗಿ ಬಜೆಟ್ ಮೀರಿದೆ",
+    "budget_exceeded": "{{category}} ಗಾಗಿ ಬಜೆಟ್ ಮೀರಿದೆ",
     "emi_due": "ನಾಳೆ EMI ಗಡುವು",
-    "goal_achieved": "ಗುರಿ ಸಾಧಿಸಲಾಗಿದೆ!",
     "backup_created": "ಬ್ಯಾಕಪ್ ರಚಿಸಲಾಗಿದೆ",
-    "restore_complete": "ಮರುಸ್ಥಾಪನೆ ಪೂರ್ಣಗೊಂಡಿದೆ",
     "file_saved": "ಫೈಲ್ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ",
     "file_shared": "ಫೈಲ್ ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ",
     "file_downloaded": "ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
     "settings_saved": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ",
     "csv_exported": "CSV ರಫ್ತಾಗಿದೆ!",
     "statement_generated": "ಹೇಳಿಕೆ ರಚಿಸಲಾಗಿದೆ!",
-    "pdf_saved": "{{}} ಪುಟಗಳ PDF ಉಳಿಸಲಾಗಿದೆ!",
+    "pdf_saved": "{{count}} ಪುಟಗಳ PDF ಉಳಿಸಲಾಗಿದೆ!",
     "file_saved_unknown": "ಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ ಆದರೆ ಸ್ಥಳ ತಿಳಿಯದು",
     "share_unsupported": "ಹಂಚಿಕೆ ಬೆಂಬಲಿಸಲಾಗುತ್ತಿಲ್ಲ",
     "download_failed": "ಡೌನ್‌ಲೋಡ್ ವಿಫಲ",
@@ -986,14 +952,13 @@
     "pdf_generate_failed": "PDF ರಚಿಸಲು ವಿಫಲ",
     "savings_goal_updated": "ಉಳಿತಾಯ ಗುರಿ ನವೀಕರಿಸಲಾಗಿದೆ"
   },
-
   "time": {
     "today": "ಇಂದು",
     "yesterday": "ನಿನ್ನೆ",
     "tomorrow": "ನಾಳೆ",
-    "days_ago": "{{}} ದಿ ಹಿಂದೆ",
-    "hours_ago": "{{}} ಗಂ ಹಿಂದೆ",
-    "minutes_ago": "{{}} ನಿ ಹಿಂದೆ",
+    "days_ago": "{{count}} ದಿ ಹಿಂದೆ",
+    "hours_ago": "{{count}} ಗಂ ಹಿಂದೆ",
+    "minutes_ago": "{{count}} ನಿ ಹಿಂದೆ",
     "just_now": "ಈಗಷ್ಟೇ",
     "january": "ಜನವರಿ",
     "february": "ಫೆಬ್ರವರಿ",
@@ -1026,22 +991,45 @@
     "fri": "ಶುಕ್ರ",
     "sat": "ಶನಿ"
   },
-
   "currency": {
     "inr": "₹",
     "usd": "$",
     "eur": "€"
   },
-
-  "months_short": ["ಜನ", "ಫೆಬ್ರ", "ಮಾರ್ಚ್", "ಏಪ್ರಿ", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗ", "ಸೆಪ್ಟೆಂ", "ಅಕ್ಟೋ", "ನವೆಂ", "ಡಿಸೆಂ"],
-  "months_full": ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"],
-
+  "months_short": [
+    "ಜನ",
+    "ಫೆಬ್ರ",
+    "ಮಾರ್ಚ್",
+    "ಏಪ್ರಿ",
+    "ಮೇ",
+    "ಜೂನ್",
+    "ಜುಲೈ",
+    "ಆಗ",
+    "ಸೆಪ್ಟೆಂ",
+    "ಅಕ್ಟೋ",
+    "ನವೆಂ",
+    "ಡಿಸೆಂ"
+  ],
+  "months_full": [
+    "ಜನವರಿ",
+    "ಫೆಬ್ರವರಿ",
+    "ಮಾರ್ಚ್",
+    "ಏಪ್ರಿಲ್",
+    "ಮೇ",
+    "ಜೂನ್",
+    "ಜುಲೈ",
+    "ಆಗಸ್ಟ್",
+    "ಸೆಪ್ಟೆಂಬರ್",
+    "ಅಕ್ಟೋಬರ್",
+    "ನವೆಂಬರ್",
+    "ಡಿಸೆಂಬರ್"
+  ],
   "account_center": {
     "title": "ಖಾತೆಗಳು",
     "search_placeholder": "ಖಾತೆಗಳನ್ನು ಹುಡುಕಿ...",
     "linked_emis": "ಲಿಂಕ್ ಮಾಡಿದ EMIಗಳು",
     "recent_transfers": "ಇತ್ತೀಚಿನ ವರ್ಗಾವಣೆಗಳು",
-    "transactions_count": "ವ್ಯವಹಾರಗಳು ({{}})",
+    "transactions_count": "ವ್ಯವಹಾರಗಳು ({{count}})",
     "no_transactions": "ಈ ಖಾತೆಗೆ ವ್ಯವಹಾರಗಳಿಲ್ಲ",
     "no_accounts": "ಖಾತೆಗಳಿಲ್ಲ",
     "no_matching": "ಹೊಂದಾಣಿಕೆಯ ಖಾತೆಗಳಿಲ್ಲ",
@@ -1052,7 +1040,6 @@
     "type_wallet": "ವಾಲೆಟ್",
     "add": "ಸೇರಿಸಿ"
   },
-
   "review_center": {
     "title": "ಆರ್ಥಿಕ ಪರಾಮರ್ಶೆ",
     "no_data_title": "ಡೇಟಾ ಇಲ್ಲ",
@@ -1061,16 +1048,15 @@
     "tab_quarterly": "ತ್ರೈಮಾಸಿಕ",
     "tab_yearly": "ವಾರ್ಷಿಕ",
     "savings": "ಉಳಿತಾಯ",
-    "tx_rate_summary": "{{}} ವ್ಯವಹಾರಗಳು · {{}}% ಉಳಿತಾಯ ದರ",
+    "tx_rate_summary": "{{count}} ವ್ಯವಹಾರಗಳು · {{rate}}% ಉಳಿತಾಯ ದರ",
     "top_spending": "ಹೆಚ್ಚು ಖರ್ಚು",
     "debts_owed": "ಪಾವತಿಸಬೇಕಾದ ಸಾಲಗಳು",
     "debts_borrowed": "ತೆಗೆದುಕೊಂಡ ಸಾಲಗಳು",
     "active_emis": "ಸಕ್ರಿಯ EMIಗಳು",
     "goal_savings": "ಗುರಿ ಉಳಿತಾಯ",
-    "active_count": "{{}} ಸಕ್ರಿಯ",
-    "monthly_total": "{{}}/ತಿಂ"
+    "active_count": "{{count}} ಸಕ್ರಿಯ",
+    "monthly_total": "{{amount}}/ತಿಂ"
   },
-
   "trends_page": {
     "title": "ಟ್ರೆಂಡ್‌ಗಳು",
     "no_data_title": "ಡೇಟಾ ಇಲ್ಲ",
@@ -1081,19 +1067,18 @@
     "debt_reduction": "ಸಾಲ ಕಡಿತ ಪ್ರಗತಿ",
     "emi_progress": "EMI ಪ್ರಗತಿ",
     "goal_achievement": "ಗುರಿ ಸಾಧನೆ",
-    "txns_count": "{{}} ವ್ಯವಹಾರಗಳು",
+    "txns_count": "{{count}} ವ್ಯವಹಾರಗಳು",
     "they_owe": "ಅವರು ಪಾವತಿಸಬೇಕು",
     "you_owe": "ನೀವು ಪಾವತಿಸಬೇಕು",
-    "no_data_for_tab": "{{}} ಗಾಗಿ ಡೇಟಾ ಇಲ್ಲ",
+    "no_data_for_tab": "{{tab}} ಗಾಗಿ ಡೇಟಾ ಇಲ್ಲ",
     "tab_monthly": "ಮಾಸಿಕ",
     "tab_savings": "ಉಳಿತಾಯ",
     "tab_category": "ವರ್ಗಗಳು",
     "tab_debts": "ಸಾಲಗಳು",
     "tab_emis": "EMIಗಳು",
     "tab_goals": "ಗುರಿಗಳು",
-    "months_remaining": "{{}}ತಿ ಉಳಿದಿದೆ"
+    "months_remaining": "{{count}}ತಿ ಉಳಿದಿದೆ"
   },
-
   "emi_widget": {
     "title": "EMI ಸಾರಾಂಶ",
     "active": "ಸಕ್ರಿಯ",
@@ -1102,13 +1087,12 @@
     "seven_days": "7 ದಿನಗಳು",
     "due_today": "ಇಂದು ಗಡುವು",
     "due_tomorrow": "ನಾಳೆ ಗಡುವು",
-    "due_in_days": "{{}} ದಿನಗಳಲ್ಲಿ ಗಡುವು",
+    "due_in_days": "{{count}} ದಿನಗಳಲ್ಲಿ ಗಡುವು",
     "view_all": "ಎಲ್ಲಾ EMIಗಳನ್ನು ನೋಡಿ"
   },
-
   "pin_lock": {
     "enter_pin_prompt": "ಅನ್‌ಲಾಕ್ ಮಾಡಲು PIN ನಮೂದಿಸಿ",
-    "try_again_cooldown": "{{}} ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "try_again_cooldown": "{{count}} ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "unlock": "ಅನ್‌ಲಾಕ್",
     "use_fingerprint": "ಬೆರಳಚ್ಚು ಬಳಸಿ",
     "forgot_pin": "PIN ಮರೆತಿದ್ದೀರಾ?",
@@ -1117,20 +1101,18 @@
     "confirm_reset": "ರೀಸೆಟ್ ದೃಢೀಕರಿಸಿ",
     "confirm_reset_warning": "ಇದು ನಿಮ್ಮ ಎಲ್ಲಾ ಡೇಟಾವನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ.",
     "too_many_attempts": "ಹೆಚ್ಚಿನ ವಿಫಲ ಪ್ರಯತ್ನಗಳು. ರೀಸೆಟ್ ಅಗತ್ಯ.",
-    "wait_cooldown": "ಹೆಚ್ಚಿನ ಪ್ರಯತ್ನಗಳು. {{}} ಸೆಕೆಂಡ್ ನಿರೀಕ್ಷಿಸಿ.",
-    "wrong_pin_with_count": "ತಪ್ಪು PIN ({{}} ಪ್ರಯತ್ನಗಳು ಉಳಿದಿವೆ)",
+    "wait_cooldown": "ಹೆಚ್ಚಿನ ಪ್ರಯತ್ನಗಳು. {{count}} ಸೆಕೆಂಡ್ ನಿರೀಕ್ಷಿಸಿ.",
+    "wrong_pin_with_count": "ತಪ್ಪು PIN ({{count}} ಪ್ರಯತ್ನಗಳು ಉಳಿದಿವೆ)",
     "wrong_pin": "ತಪ್ಪು PIN",
     "unlock_failed": "ಅನ್‌ಲಾಕ್ ವಿಫಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "biometric_failed": "ಬಯೋಮೆಟ್ರಿಕ್ ಅನ್‌ಲಾಕ್ ವಿಫಲ. PIN ಬಳಸಿ.",
     "del": "ಅಳಿಸು"
   },
-
   "financial_score": {
     "subtitle": "ಆರ್ಥಿಕ ಆರೋಗ್ಯ ಸ್ಕೋರ್",
     "factors_one": "1 ಅಂಶ",
-    "factors": "{{}} ಅಂಶಗಳು"
+    "factors": "{{count}} ಅಂಶಗಳು"
   },
-
   "error_page": {
     "section_crashed": "ಈ ವಿಭಾಗ ಕ್ರ್ಯಾಶ್ ಆಗಿದೆ",
     "go_to_dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹೋಗಿ",
@@ -1139,30 +1121,26 @@
     "reload_app": "ಅಪ್ ಮರುಲೋಡ್ ಮಾಡಿ",
     "reset_local_data": "ಸ್ಥಳೀಯ ಡೇಟಾ ರೀಸೆಟ್ ಮಾಡಿ",
     "encrypted_storage": "ಎನ್‌ಕ್ರಿಪ್ಟೆಡ್ ಆಫ್‌ಲೈನ್ ಸಂಗ್ರಹಣೆ",
-    "error_code": "ದೋಷ ಕೋಡ್: {{}} · ಸ್ವಯಂಚಾಲಿತ ಚೇತರಿಕೆ ಸಕ್ರಿಯ"
+    "error_code": "ದೋಷ ಕೋಡ್: {{code}} · ಸ್ವಯಂಚಾಲಿತ ಚೇತರಿಕೆ ಸಕ್ರಿಯ"
   },
-
   "related_items": {
     "title": "ಲಿಂಕ್ ಮಾಡಿದ ಐಟಂಗಳು",
     "link": "ಲಿಂಕ್",
     "no_links": "ಇನ್ನೂ ಲಿಂಕ್ ಮಾಡಿದ ಐಟಂಗಳಿಲ್ಲ. ದಾಖಲೆಗಳನ್ನು ಸಂಪರ್ಕಿಸಲು \"ಲಿಂಕ್\" ಟ್ಯಾಪ್ ಮಾಡಿ.",
     "label_placeholder": "ಲೇಬಲ್ (ಐಚ್ಛಿಕ)"
   },
-
   "savings_progress": {
-    "remaining": "{{}} ಉಳಿದಿದೆ",
+    "remaining": "{{amount}} ಉಳಿದಿದೆ",
     "completed": "ಗುರಿ ಸಾಧಿಸಲಾಗಿದೆ! ತುಂಬಾ ಒಳ್ಳೆಯದು!"
   },
-
   "debt_card": {
     "status_pending": "ಬಾಕಿ",
-    "due": "ಗಡುವು {{}}",
+    "due": "ಗಡುವು {{date}}",
     "repaid_suffix": "ಮರುಪಾವತಿ ಮಾಡಲಾಗಿದೆ",
     "record_repayment": "ಮರುಪಾವತಿ ದಾಖಲಿಸಿ",
     "make_payment": "ಪಾವತಿ ಮಾಡಿ",
     "due_prefix": "ಗಡುವು"
   },
-
   "quick_actions": {
     "transaction": "ವ್ಯವಹಾರ",
     "emi": "EMI",
@@ -1176,7 +1154,6 @@
     "calendar": "ಕ್ಯಾಲೆಂಡರ್",
     "emis": "EMIಗಳು"
   },
-
   "empty_states": {
     "transactions_title": "ಇನ್ನೂ ವ್ಯವಹಾರಗಳಿಲ್ಲ",
     "transactions_desc": "ನಿಮ್ಮ ಮೊದಲ ಆದಾಯ ಅಥವಾ ವ್ಯಯವನ್ನು ಸೇರಿಸಿ ನಿಮ್ಮ ಹಣಕಾಸನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಪ್ರಾರಂಭಿಸಿ.",
@@ -1200,7 +1177,6 @@
     "default_desc": "ನೀವು ಅಪ್ ಬಳಸುತ್ತಿದ್ದಂತೆ ಈ ವಿಭಾಗ ತುಂಬುತ್ತದೆ.",
     "default_hint": "ಪ್ರಾರಂಭಿಸಲು ಇತರ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ."
   },
-
   "app": {
     "press_back_exit": "ನಿರ್ಗಮಿಸಲು ಮತ್ತೆ ಬ್ಯಾಕ್ ಒತ್ತಿ"
   }

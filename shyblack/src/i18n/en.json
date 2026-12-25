@@ -1,20 +1,19 @@
 {
   "app_name": "Expense Tracker - ShyBlack",
   "app_subtitle": "Smart Finance",
-
   "nav": {
     "dashboard": "Dashboard",
     "transactions": "Transactions",
     "add": "Add",
     "analytics": "Analytics",
     "settings": "Settings",
-      "reports": "Reports & Export",
-      "transfer": "Transfer",
-      "forecast": "Forecast",
-      "trends": "Trends",
-      "badges": "Badges",
-      "budgets": "Budgets",
-      "debts": "Borrow & Lend",
+    "reports": "Reports & Export",
+    "transfer": "Transfer",
+    "forecast": "Forecast",
+    "trends": "Trends",
+    "badges": "Badges",
+    "budgets": "Budgets",
+    "debts": "Borrow & Lend",
     "emis": "EMI Center",
     "goals": "Goals",
     "timeline": "Timeline",
@@ -34,13 +33,13 @@
     "year_review": "Year in Review",
     "data_quality": "Data Quality",
     "diagnostics": "Diagnostics",
-      "recurring_transactions": "Recurring Transactions",
-      "backup": "Backup & Restore",
+    "recurring_transactions": "Recurring Transactions",
+    "backup": "Backup & Restore",
     "history": "History",
     "statements_export": "Statements & Export",
-    "main_navigation": "Main Navigation"
+    "main_navigation": "Main Navigation",
+    "income_report": "Income Report"
   },
-
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -109,87 +108,89 @@
     "processing": "Processing...",
     "type_label": "Type",
     "to_confirm": "to confirm",
-    "type_to_confirm": "Type {{word}} to confirm"
+    "type_to_confirm": "Type {{word}} to confirm",
+    "saving": "Saving…",
+    "transactions": "transactions"
   },
-
-    "dashboard": {
-      "title": "Dashboard",
-      "total_balance": "Total Balance",
-      "income": "Income",
-      "expense": "Expense",
-      "balance": "Balance",
-      "this_month": "This Month",
-      "last_month": "Last Month",
-      "quick_links": "Quick Links",
-      "recent_transactions": "Recent Activity",
-      "savings_rate": "Savings Rate",
-      "view_report": "View Report",
-      "no_transactions": "No transactions yet",
-      "add_first": "Add your first income or expense to get started",
-      "monthly_summary": "Monthly Summary",
-      "top_category": "Top Category",
-      "upcoming": "Upcoming",
-      "overdue": "Overdue",
-      "show_balances": "Show balances",
-      "hide_balances": "Hide balances",
-      "assets": "Assets",
-      "liabilities": "Liabilities",
-      "data_recovery_available": "Data recovery available",
-      "snapshot_found": "A recent snapshot with {{}} transactions was found.",
-      "restore": "Restore",
-      "whats_due": "What's Due",
-      "recurring_due": "{{}} recurring due",
-      "post_all": "Post All",
-      "skip_all": "Skip All",
-      "overdue_payments": "{{}} overdue payments",
-      "issues_found": "{{}} issues found",
-      "financial_goals": "Financial Goals",
-      "more_goals": "+{{}} more goals",
-      "net_worth": "Net Worth",
-      "upcoming_recurring": "Upcoming Recurring",
-      "manage": "Manage",
-      "receipts_month": "Receipts (Month)",
-      "wealth_score": "Wealth Score",
-      "backup_health": "Backup Health",
-      "forecast": "Forecast",
-      "health": "Health",
-      "wealth_center": "Wealth Center",
-      "backup": "Backup",
-      "budget_center": "Budget Center",
-      "receipt_scanner": "Receipt Scanner",
-      "reports": "Reports & Export",
-      "backupBannerTitle": "Backup your data",
-      "backupBannerDesc": "No recent backup found — protect your data from loss",
-      "backupBannerCta": "Back up now",
-      "backupBannerDismiss": "Dismiss",
-      "forecastSnapshotTitle": "Cash-flow Forecast",
-      "monthEndProjection": "Month-End",
-      "forecastConfidence": "Confidence",
-      "lowCashAlerts": "Low Cash Alerts",
-      "emergencyFundCoverage": "Emergency Fund",
-      "atRiskGoals": "{{count}} goals at risk",
-      "netWorthTrend": "Net Worth Trend",
-      "trend7d": "7D",
-      "trend30d": "30D",
-      "trend6m": "6M",
-      "trend1y": "1Y",
-      "trendDelta": "{{amount}} this period",
-      "trendNoData": "Not enough history yet",
-      "upcoming_payments": "Upcoming Payments",
-      "days_left": "{{count}}d left",
-      "due_today": "Due today",
-      "bill_overdue": "Overdue",
-      "receipt_match_title": "Receipt Match",
-      "receipt_match_subtitle": "Looks like an existing transaction",
-      "receipt_link": "Link",
-      "receipt_skip": "Skip",
-      "receipt_linked": "Receipt linked to transaction",
-      "milestone_title": "Milestone reached!",
-      "milestone_msg": "You crossed {{amount}} net worth",
-      "milestone_next": "Next: {{amount}}",
-      "milestone_close": "Close"
-    },
-
+  "dashboard": {
+    "title": "Dashboard",
+    "total_balance": "Total Balance",
+    "income": "Income",
+    "expense": "Expense",
+    "balance": "Balance",
+    "this_month": "This Month",
+    "last_month": "Last Month",
+    "quick_links": "Quick Links",
+    "recent_transactions": "Recent Activity",
+    "savings_rate": "Savings Rate",
+    "view_report": "View Report",
+    "no_transactions": "No transactions yet",
+    "add_first": "Add your first income or expense to get started",
+    "monthly_summary": "Monthly Summary",
+    "top_category": "Top Category",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "show_balances": "Show balances",
+    "hide_balances": "Hide balances",
+    "assets": "Assets",
+    "liabilities": "Liabilities",
+    "data_recovery_available": "Data recovery available",
+    "snapshot_found": "A recent snapshot with {{count}} transactions was found.",
+    "restore": "Restore",
+    "whats_due": "What's Due",
+    "recurring_due": "{{count}} recurring due",
+    "post_all": "Post All",
+    "skip_all": "Skip All",
+    "overdue_payments": "{{count}} overdue payments",
+    "issues_found": "{{count}} issues found",
+    "financial_goals": "Financial Goals",
+    "more_goals": "+{{count}} more goals",
+    "net_worth": "Net Worth",
+    "upcoming_recurring": "Upcoming Recurring",
+    "manage": "Manage",
+    "receipts_month": "Receipts (Month)",
+    "wealth_score": "Wealth Score",
+    "backup_health": "Backup Health",
+    "forecast": "Forecast",
+    "health": "Health",
+    "wealth_center": "Wealth Center",
+    "backup": "Backup",
+    "budget_center": "Budget Center",
+    "receipt_scanner": "Receipt Scanner",
+    "reports": "Reports & Export",
+    "backupBannerTitle": "Backup your data",
+    "backupBannerDesc": "No recent backup found — protect your data from loss",
+    "backupBannerCta": "Back up now",
+    "backupBannerDismiss": "Dismiss",
+    "forecastSnapshotTitle": "Cash-flow Forecast",
+    "monthEndProjection": "Month-End",
+    "forecastConfidence": "Confidence",
+    "lowCashAlerts": "Low Cash Alerts",
+    "emergencyFundCoverage": "Emergency Fund",
+    "atRiskGoals": "{{count}} goals at risk",
+    "netWorthTrend": "Net Worth Trend",
+    "trend7d": "7D",
+    "trend30d": "30D",
+    "trend6m": "6M",
+    "trend1y": "1Y",
+    "trendDelta": "{{amount}} this period",
+    "trendNoData": "Not enough history yet",
+    "upcoming_payments": "Upcoming Payments",
+    "days_left": "{{count}}d left",
+    "due_today": "Due today",
+    "bill_overdue": "Overdue",
+    "receipt_match_title": "Receipt Match",
+    "receipt_match_subtitle": "Looks like an existing transaction",
+    "receipt_link": "Link",
+    "receipt_skip": "Skip",
+    "receipt_linked": "Receipt linked to transaction",
+    "milestone_title": "Milestone reached!",
+    "milestone_msg": "You crossed {{amount}} net worth",
+    "milestone_next": "Next: {{amount}}",
+    "milestone_close": "Close",
+    "import_cta": "Import bank statement",
+    "import_cta_desc": "One PDF fills in all your entries. No typing."
+  },
   "analytics": {
     "title": "Analytics",
     "overview": "Overview",
@@ -197,22 +198,22 @@
     "heatmap": "Heatmap",
     "no_data": "No data to analyze",
     "no_data_desc": "Add some transactions to see your spending patterns",
-    "transactions_count": "{{}} transactions",
-    "percent_of_income": "{{}}% of income",
+    "transactions_count": "{{count}} transactions",
+    "percent_of_income": "{{percent}}% of income",
     "spending_comparison": "Spending Comparison",
     "monthly_overview": "Monthly Overview",
     "net_worth_trend": "Net Worth Trend",
     "income_forecast": "Income Forecast",
     "monthly_average": "Monthly Average",
     "next_month": "Next Month",
-    "trend_value": "Trend: {{}}/month",
+    "trend_value": "Trend: {{value}}/month",
     "expense_breakdown": "Expense Breakdown",
     "spent": "Spent",
-    "avg": "Avg: {{}}",
-    "total": "Total: {{}}",
+    "avg": "Avg: {{value}}",
+    "total": "Total: {{value}}",
     "daily_spending": "Daily Spending",
-    "peak": "Peak: {{}}",
-    "avg_day": "Avg: {{}}/day",
+    "peak": "Peak: {{value}}",
+    "avg_day": "Avg: {{value}}/day",
     "pulse": "Pulse",
     "spending_pulse": "Spending Pulse",
     "today": "Today",
@@ -221,12 +222,11 @@
     "week_vs_prev": "vs prev week",
     "anomalies": "Spending Anomalies",
     "no_anomalies": "No unusual spending spikes detected",
-    "daily_avg": "Daily avg {{}}",
+    "daily_avg": "Daily avg {{value}}",
     "year_comparison": "vs Last Year",
     "savings": "Savings",
     "savings_rate": "Savings Rate"
   },
-
   "onboarding": {
     "steps": {
       "welcome": "Welcome",
@@ -268,7 +268,7 @@
       "how_much": "How much was your income?",
       "enter_amount": "Enter amount",
       "skip": "Skip for now",
-      "add": "Add {{}}"
+      "add": "Add {{amount}}"
     },
     "expense": {
       "title": "Add Your First Expense",
@@ -277,7 +277,7 @@
       "how_much": "How much?",
       "enter_amount": "Enter amount",
       "skip": "Skip for now",
-      "add": "Add {{}}"
+      "add": "Add {{amount}}"
     },
     "tour": {
       "title": "Your Dashboard",
@@ -302,7 +302,6 @@
       "start": "Start Using Expense Tracker"
     }
   },
-
   "transactions": {
     "title": "Transactions",
     "add": "Add Transaction",
@@ -371,7 +370,7 @@
     "add_person": "Add Person",
     "recent_people": "Recent People",
     "history_title": "Transaction History",
-    "results_count": "{{}} results",
+    "results_count": "{{count}} results",
     "search_placeholder": "Search notes, category, person, amount...",
     "filters": "Filters",
     "clear_filters": "Clear all",
@@ -396,9 +395,9 @@
     "no_matches": "No matches found",
     "no_matches_desc": "Try adjusting your search or filters",
     "no_transactions_desc": "Add your first transaction to see it here",
-    "showing_count": "Showing {{}} of {{}} transactions",
-    "transactions_count": "{{}} transactions",
-    "load_more": "Load {{}} more",
+    "showing_count": "Showing {{shown}} of {{total}} transactions",
+    "transactions_count": "{{count}} transactions",
+    "load_more": "Load {{count}} more",
     "no_transactions": "No transactions found",
     "filter_date": "Filter by date",
     "filter_category": "Filter by category",
@@ -426,7 +425,7 @@
     "add_income": "Add Income",
     "add_expense": "Add Expense",
     "confirm_large": "Confirm Large Transaction",
-    "confirm_large_desc": "This transaction is for {{}}. Are you sure you want to proceed?",
+    "confirm_large_desc": "This transaction is for {{amount}}. Are you sure you want to proceed?",
     "amount_too_large": "Amount too large",
     "enter_valid_amount": "Please enter a valid amount",
     "amount_exceeds_limit": "Amount exceeds maximum limit",
@@ -437,7 +436,6 @@
     "via_label": "via",
     "unknown_category": "Unknown"
   },
-
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -582,8 +580,8 @@
     "backup_exported": "Backup exported successfully!",
     "backup_export_failed": "Export failed. Please try again.",
     "backup_export_error": "Failed to export backup. Please try again.",
-    "restore_result": "Restored {{}} sections",
-    "restore_result_with_failed": "Restored {{}} sections, {{}} failed",
+    "restore_result": "Restored {{count}} sections",
+    "restore_result_with_failed": "Restored {{count}} sections, {{failCount}} failed",
     "restore_failed": "Restore failed. Data may be corrupted.",
     "data_reset": "All local data has been reset",
     "balance_visible": "Balance visible",
@@ -599,7 +597,7 @@
     "biometric_disabled": "Biometric unlock disabled",
     "biometric_unavailable_device": "Biometric not available on this device",
     "biometric_failed_toast": "Biometric verification failed",
-    "biometric_enabled_toast": "{{}} unlock enabled",
+    "biometric_enabled_toast": "{{type}} unlock enabled",
     "pin_set_toast": "Privacy PIN set",
     "pin_changed_toast": "PIN changed",
     "privacy_lock_disabled_toast": "Privacy lock disabled",
@@ -623,9 +621,9 @@
     "biometric_type_enabled": "{{type}} Enabled",
     "biometric_use_to_unlock": "Use {{type}} to unlock",
     "biometric_setup_unlock": "Set up {{type}} unlock",
-    "backup_schema_warning": "Backup schema v{{backup}} differs from current v{{current}}. Data will be imported as-is."
+    "backup_schema_warning": "Backup schema v{{backup}} differs from current v{{current}}. Data will be imported as-is.",
+    "about": "About"
   },
-
   "debts": {
     "title": "Borrow & Lend",
     "borrowed": "Borrowed",
@@ -686,7 +684,7 @@
     "add_first_record": "Add First Record",
     "total_label": "Total",
     "paid_label": "Paid",
-    "repaid_percent": "{{}}% repaid",
+    "repaid_percent": "{{progress}}% repaid",
     "original": "Original",
     "total_repaid": "Total Repaid",
     "remaining": "Remaining",
@@ -695,7 +693,7 @@
     "statement": "Statement",
     "record_repayment": "Record Repayment",
     "make_payment": "Make Payment",
-    "remaining_format": "{{}} · Remaining: {{}}",
+    "remaining_format": "{{name}} · Remaining: {{amount}}",
     "enter_amount": "Enter amount",
     "notes_optional": "Notes (optional)",
     "update": "Update",
@@ -722,15 +720,15 @@
     "payment_updated": "Payment updated",
     "payment_deleted": "Payment deleted",
     "ledger_settled": "Ledger settled",
-    "statement_ready": "Statement ready for {{}}",
+    "statement_ready": "Statement ready for {{name}}",
     "add_lent": "Add Lent Record",
     "add_borrowed": "Add Borrowed Record",
     "error_import_contact": "Failed to import contact",
     "error_name_required": "Please enter a name",
     "error_invalid_amount": "Please enter a valid amount",
-    "contact_imported": "Imported {{name}}"
+    "contact_imported": "Imported {{name}}",
+    "pay": "Pay"
   },
-
   "wallets": {
     "title": "Wallet Profiles",
     "description": "Keep personal, business, and family finances separate",
@@ -749,7 +747,6 @@
     "renamed": "Wallet renamed",
     "deleted": "Wallet deleted"
   },
-
   "goals": {
     "title": "Goals",
     "add": "Add Goal",
@@ -757,25 +754,24 @@
     "delete": "Delete Goal",
     "name": "Goal Name",
     "target": "Target Amount",
-    "saved": "Saved Amount",
+    "saved": "Saved So Far",
     "progress": "Progress",
     "deadline": "Deadline",
     "category": "Category",
     "no_goals": "No goals yet",
     "add_first": "Add your first goal",
     "achieved": "Achieved",
-    "on_track": "On track for {{}}",
-    "behind": "Need {{}}/mo to hit target date",
+    "on_track": "On track for {{date}}",
+    "behind": "Need {{amount}}/mo to hit target date",
     "months_remaining": "months remaining",
     "save_more": "Save more to reach your goal",
     "create_first": "Create Your First Goal",
-    "achieved_count": "Achieved ({{}})",
+    "achieved_count": "Achieved ({{count}})",
     "eta": "ETA",
     "monthly": "Monthly",
-    "almost_there": "Almost there! Just {{}} to go",
+    "almost_there": "Almost there! Just {{amount}} to go",
     "quick_start": "Quick Start",
     "name_placeholder": "e.g. Emergency Fund, MacBook...",
-    "saved": "Saved So Far",
     "monthly_contribution": "Monthly Contribution",
     "forecast": "Forecast",
     "at_current_pace": "At current pace",
@@ -810,7 +806,6 @@
     "contribution_added": "Contribution added",
     "withdrawal_added": "Withdrawal recorded"
   },
-
   "calendar": {
     "title": "Financial Calendar",
     "toggle_filters": "Toggle filters",
@@ -884,7 +879,6 @@
     "overdue_count_other": "{{count}} Overdue",
     "due": "Due {{date}}"
   },
-
   "bills": {
     "title": "Bills",
     "add": "Add Bill",
@@ -954,7 +948,6 @@
     "type_loan_emi": "Loan EMI",
     "type_custom": "Custom Bill"
   },
-
   "budgets": {
     "title": "Budgets",
     "add": "Add Budget",
@@ -1063,7 +1056,6 @@
     "deleted_toast": "Budget deleted",
     "archived_toast": "Budget archived"
   },
-
   "emis": {
     "title": "EMI Center",
     "add": "Add EMI",
@@ -1196,7 +1188,6 @@
     "frequency_half-yearly": "Half-Yearly",
     "frequency_yearly": "Yearly"
   },
-
   "networth": {
     "title": "Net Worth",
     "accounts": "Accounts",
@@ -1227,9 +1218,17 @@
       "stock": "Stocks",
       "crypto": "Cryptocurrency",
       "other": "Other"
-    }
+    },
+    "enter_name": "Enter an account name",
+    "account_updated": "Account updated",
+    "account_added": "Account added",
+    "account_removed": "Account removed",
+    "current_net_worth": "Current Net Worth",
+    "vs_last_month": "{{sign}}{{value}}% vs last month",
+    "asset_breakdown": "Asset Breakdown",
+    "no_accounts_desc": "Add your bank accounts, cash and other assets to see your net worth.",
+    "account_name_placeholder": "e.g. SBI Savings"
   },
-
   "health": {
     "title": "Financial Health",
     "score": "Health Score",
@@ -1251,7 +1250,7 @@
     "doing_great_desc": "Your finances are on track. Keep up the good work!",
     "overspent_budgets": "Overspent Budgets",
     "budgets_warning": "Budgets at Warning Level",
-    "budgets_warning_desc": "{{}} budget(s) have reached 80%+ of their limit",
+    "budgets_warning_desc": "{{count}} budget(s) have reached 80%+ of their limit",
     "priority_high": "High Priority",
     "priority_medium": "Medium",
     "priority_suggestion": "Suggestion",
@@ -1263,9 +1262,8 @@
     "no_data_desc": "Add transactions to see your financial health score",
     "out_of_100": "out of 100",
     "score_history": "Score History",
-    "vs_last_month": "{{}}{{}} vs last month"
+    "vs_last_month": "{{sign}}{{value}} vs last month"
   },
-
   "recurring": {
     "title": "Recurring Transactions",
     "add": "Add Recurring",
@@ -1289,9 +1287,10 @@
     "delete_desc": "This will permanently remove this recurring transaction.",
     "recurring_added": "Recurring transaction added",
     "recurring_updated": "Recurring transaction updated",
-    "recurring_deleted": "Recurring transaction deleted"
+    "recurring_deleted": "Recurring transaction deleted",
+    "add_btn": "Add Recurring",
+    "monthly_total": "Monthly Total"
   },
-
   "insights": {
     "title": "Insights",
     "no_insights": "No insights available yet",
@@ -1329,7 +1328,6 @@
     "monthlySaved": "Monthly Saved",
     "averageIncome": "Avg Income"
   },
-
   "timeline": {
     "title": "Timeline",
     "all": "All",
@@ -1341,7 +1339,7 @@
     "documents": "Docs",
     "goals": "Goals",
     "no_events": "No events found",
-    "eventsCount": "{{}} events",
+    "eventsCount": "{{count}} events",
     "noActivity": "No activity yet",
     "noActivityDesc": "Your financial timeline will appear here as you add transactions and track debts",
     "noMatching": "No matching events",
@@ -1362,7 +1360,6 @@
     "noDataDescription": "Add transactions to populate the timeline",
     "addTransactionsToPopulate": "Add transactions to populate the timeline"
   },
-
   "search": {
     "title": "Search",
     "placeholder": "Search transactions, people, notes...",
@@ -1414,7 +1411,6 @@
     "sectionReceipts": "Receipts",
     "sectionRecurring": "Recurring"
   },
-
   "documents": {
     "title": "Document Vault",
     "add": "Add Document",
@@ -1446,15 +1442,15 @@
     "download": "Download",
     "downloading": "Downloading...",
     "downloadComplete": "Download Complete",
-    "downloadFailed": "Download failed: {{}}",
+    "downloadFailed": "Download failed: {{error}}",
     "downloadedLegacy": "File downloaded",
     "fileSaved": "PDF saved to device",
-    "fileSizeMB": "{{}} MB",
+    "fileSizeMB": "{{size}} MB",
     "fileName": "File Name",
     "location": "Location",
-    "savedTo": "Saved to {{}}",
+    "savedTo": "Saved to {{path}}",
     "share": "Share",
-    "shareFailed": "Share failed: {{}}",
+    "shareFailed": "Share failed: {{error}}",
     "shareCancelled": "Share cancelled",
     "shareUnsupported": "Share not supported on this device",
     "fileShared": "File shared successfully",
@@ -1468,7 +1464,7 @@
     "pdfSelected": "PDF selected",
     "processing": "Processing...",
     "readingFile": "Reading file...",
-    "readingProgress": "Reading... {{}}%",
+    "readingProgress": "Reading... {{pct}}%",
     "fileTooLarge": "File is too large. Maximum size is 20 MB.",
     "failedReadFile": "Failed to read file",
     "selectFile": "Please select a file",
@@ -1487,7 +1483,7 @@
     "list": "List",
     "grid": "Grid",
     "linked": "Linked",
-    "linkedTo": "Linked to {{}}",
+    "linkedTo": "Linked to {{type}}",
     "linkedEntityType": "Linked Entity Type",
     "entityId": "Entity ID",
     "idPlaceholder": "Enter entity ID",
@@ -1502,7 +1498,7 @@
     "uploading": "Uploading...",
     "update": "Update",
     "upload": "Upload",
-    "added": "Added {{}}",
+    "added": "Added {{date}}",
     "done": "Done",
     "categories": {
       "loan": "Loan",
@@ -1520,7 +1516,6 @@
       "other": "Other"
     }
   },
-
   "statements": {
     "title": "Statement Center",
     "generate": "Generate Statement",
@@ -1545,7 +1540,7 @@
     "ledger_desc": "Person-wise ledger with running balance and payments",
     "monthly_desc": "Income, expenses, savings, and category breakdown",
     "networth_desc": "Assets, accounts, debts, and total net worth",
-    "transactionsThisMonth": "{{}} transactions this month",
+    "transactionsThisMonth": "{{n}} transactions this month",
     "net": "Net",
     "noTransactions": "No transactions this month",
     "noTransactionsDesc": "Select a month with data to generate a statement",
@@ -1574,13 +1569,12 @@
     "networth_snap_desc": "Generates a snapshot of your current net worth including all accounts, debts, and cash balance.",
     "generating_btn": "Generating...",
     "generate_btn": "Generate Statement",
-    "saved_toast": "{{}}-page statement saved!",
+    "saved_toast": "{{count}}-page statement saved!",
     "generated_toast": "Statement generated",
     "saved_again_toast": "Statement saved!",
     "failed_toast": "Failed to generate statement",
     "share_unsupported_toast": "Share not supported"
   },
-
   "subscriptions": {
     "title": "Subscriptions",
     "no_subscriptions": "No subscriptions",
@@ -1635,25 +1629,24 @@
     "confidence": "confidence",
     "last": "Last",
     "per_month": "/month",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "billingCycle": "Billing Cycle"
   },
-
   "people": {
     "title": "People",
     "search": "Search people...",
     "no_people": "No people found",
     "no_people_desc": "People appear from transactions and borrow/lend records",
-    "transactions_with": "Transactions with {{}}",
+    "transactions_with": "Transactions with {{name}}",
     "no_transactions": "No transactions with this person",
     "borrow_lend": "Borrow/Lend",
     "you_lent": "You lent",
     "you_borrowed": "You borrowed",
     "received": "Received",
     "sent": "Sent",
-    "ledger": "Ledger: {{}}",
+    "ledger": "Ledger: {{amount}}",
     "insights": "Relationship Insights"
   },
-
   "relationships": {
     "title": "Relationship Hub",
     "no_relationships": "No relationships found",
@@ -1664,7 +1657,6 @@
     "add_link": "Add Link",
     "remove_link": "Remove Link"
   },
-
   "reports": {
     "title": "Reports & Export",
     "generate_report": "Generate Report",
@@ -1701,21 +1693,32 @@
     "select_dates": "Please select both start and end dates.",
     "start_before_end": "Start date must be before end date.",
     "unknown_type": "Unknown report type",
-    "download_statement": "Download Statement"
+    "download_statement": "Download Statement",
+    "no_tag_matches": "No transactions match these tags",
+    "try_different_tags": "Pick different tags or clear the tag filter.",
+    "export_format": "Export Format",
+    "export_scope": "Export Scope",
+    "select_category": "Select Category",
+    "export_summary": "Export Summary",
+    "transactions": "transactions",
+    "savings_rate": "Savings",
+    "include_charts": "Include Charts",
+    "batch_export": "Export All Formats",
+    "batch_export_btn": "Export All Formats",
+    "filter_by_tag": "Filter by Tag",
+    "export_history": "Export History"
   },
-
   "monthlyReview": {
     "title": "Monthly Review",
     "noDataDesc": "Add transactions this month to see your review",
     "highlights": "Highlights",
-    "transactionCount": "{{}} transactions",
-    "financialScore": "Financial Score: {{}}",
+    "transactionCount": "{{count}} transactions",
+    "financialScore": "Financial Score: {{score}}",
     "reviewBannerTitle": "Your Monthly Review is ready",
     "reviewBannerDesc": "See how last month went across spending, saving and score",
     "reviewBannerCta": "Review last month",
     "reviewBannerDismiss": "Dismiss"
   },
-
   "review": {
     "title": "Review Center",
     "pending_review": "Pending Review",
@@ -1724,7 +1727,6 @@
     "skip": "Skip",
     "approve": "Approve"
   },
-
   "achievements": {
     "title": "Achievements",
     "label": "Achievements",
@@ -1736,7 +1738,6 @@
     "emptyDescription": "Keep tracking your finances to unlock achievements",
     "newAchievementUnlocked": "New Achievement Unlocked!"
   },
-
   "cashflow": {
     "title": "Cash Flow Forecast",
     "income": "Income",
@@ -1760,7 +1761,6 @@
     "settings": "Settings",
     "months": "Months"
   },
-
   "categoryDetail": {
     "title": "Category Details",
     "total": "Total",
@@ -1771,7 +1771,7 @@
     "monthly": "Monthly",
     "weekly": "Weekly",
     "trends": "Trends",
-    "totalCount": "{{}} transactions",
+    "totalCount": "{{count}} transactions",
     "categoryShare": "Category Share",
     "avgTransaction": "Avg Transaction",
     "highest": "Highest",
@@ -1793,7 +1793,6 @@
     "showingLimited": "Showing limited results",
     "weeklyBreakdown": "Weekly Breakdown"
   },
-
   "backup": {
     "title": "Backup & Restore",
     "create_backup": "Create Backup",
@@ -1807,9 +1806,24 @@
     "backup_success": "Backup created successfully",
     "restore_success": "Backup restored successfully",
     "restore_warning": "This will replace all existing data",
-    "encryption_password": "Encryption Password"
+    "encryption_password": "Encryption Password",
+    "protect_data": "Back up and restore your data",
+    "backup_now": "Back Up Now",
+    "emergency": "Emergency Backup",
+    "rollback": "Roll Back",
+    "no_backups_title": "No backups yet",
+    "no_backups_desc": "Create a backup to protect your data.",
+    "modules_count": "{{count}} sections",
+    "verified": "Verified",
+    "corrupt": "Damaged",
+    "verifying": "Verifying…",
+    "clear_all": "Delete All Backups",
+    "no_snapshots_title": "No snapshots yet",
+    "no_snapshots_desc": "Snapshots are saved automatically before risky changes.",
+    "storage_keys_count": "{{count}} sections",
+    "health_score": "Backup Health",
+    "backups_label": "Backups"
   },
-
   "data_quality": {
     "title": "Data Quality",
     "score": "Data Quality Score",
@@ -1823,8 +1837,8 @@
     "low": "Low",
     "all_clear": "All Clear",
     "all_clear_desc": "No data quality issues detected. Your data is in good shape!",
-    "issues_count": "{{}} issue",
-    "issues_count_plural": "{{}} issues",
+    "issues_count": "{{count}} issue",
+    "issues_count_plural": "{{count}} issues",
     "merge": "Merge",
     "merged": "Duplicates merged",
     "categories": {
@@ -1835,7 +1849,6 @@
       "duplicate": "Possible Duplicate"
     }
   },
-
   "diagnostics": {
     "title": "Dev Diagnostics",
     "internal_note": "Internal — not visible to users",
@@ -1850,16 +1863,16 @@
     "transactions": "Transactions",
     "income_expense": "Income / Expense",
     "debts": "Debts",
-    "debts_with_active": "{{}} ({{}} active)",
+    "debts_with_active": "{{total}} ({{active}} active)",
     "goals": "Goals",
-    "goals_with_active": "{{}} ({{}} in progress)",
+    "goals_with_active": "{{total}} ({{active}} in progress)",
     "emis": "EMIs",
-    "emis_with_active": "{{}} ({{}} active)",
+    "emis_with_active": "{{total}} ({{active}} active)",
     "recurring": "Recurring",
-    "recurring_with_active": "{{}} ({{}} active)",
+    "recurring_with_active": "{{total}} ({{active}} active)",
     "accounts": "Accounts",
     "documents": "Documents",
-    "documents_with_size": "{{}} ({{}} KB)",
+    "documents_with_size": "{{count}} ({{size}} KB)",
     "relationships": "Relationships",
     "tags": "Tags",
     "budget_categories": "Budget categories",
@@ -1875,7 +1888,7 @@
     "currency": "Currency",
     "completed": "Completed",
     "streak_milestone": "Streak milestone",
-    "streak_milestone_value": "{{}} days",
+    "streak_milestone_value": "{{milestone}} days",
     "streak_date": "Streak date",
     "budget_notif_keys": "Budget notif keys",
     "performance": "Performance",
@@ -1889,9 +1902,9 @@
     "snapshots_stored": "Snapshots stored",
     "newest": "Newest",
     "oldest": "Oldest",
-    "snapshot_entry": "#{{}}",
-    "snapshot_valid": "{{}} tx · {{}}d old · {{}}",
-    "snapshot_corrupt": "{{}} tx · {{}}d old · {{}}",
+    "snapshot_entry": "#{{index}}",
+    "snapshot_valid": "{{txCount}} tx · {{ageDays}}d old · {{validity}}",
+    "snapshot_corrupt": "{{txCount}} tx · {{ageDays}}d old · {{validity}}",
     "corruption_detected": "Corruption Detected",
     "android_stress_scenarios": "Android Stress Scenarios",
     "protected": "✓ Protected",
@@ -1932,7 +1945,6 @@
     "run_now": "Run now",
     "last_run": "Last run"
   },
-
   "errors": {
     "general": "Something went wrong",
     "not_found": "Page not found",
@@ -1942,7 +1954,6 @@
     "invalid_data": "Invalid data",
     "retry": "Try Again"
   },
-
   "notifications": {
     "channel_name": "Expense Tracker - ShyBlack",
     "channel_description": "Financial notifications for Expense Tracker - ShyBlack",
@@ -1968,10 +1979,7 @@
       "title": "Backup Complete",
       "body": "Your data has been backed up successfully"
     },
-    "restore_complete": {
-      "title": "Restore Complete",
-      "body": "Your data has been restored successfully"
-    },
+    "restore_complete": "Restore complete",
     "export_finished": {
       "title": "Export Finished",
       "body": "Your export is ready for download"
@@ -1980,10 +1988,7 @@
       "title": "Budget Alert",
       "body": "{{body}}"
     },
-    "goal_achieved": {
-      "title": "Goal Achieved!",
-      "body": "{{body}}"
-    },
+    "goal_achieved": "Goal achieved!",
     "debt_reminder": {
       "title": "Debt Reminder",
       "body": "{{body}}"
@@ -2025,18 +2030,16 @@
     "transaction_added": "Transaction added",
     "transaction_updated": "Transaction updated",
     "transaction_deleted": "Transaction deleted",
-    "budget_exceeded": "Budget exceeded for {{}}",
+    "budget_exceeded": "Budget exceeded for {{category}}",
     "emi_due": "EMI due tomorrow",
-    "goal_achieved": "Goal achieved!",
     "backup_created": "Backup created",
-    "restore_complete": "Restore complete",
     "file_saved": "File saved successfully",
     "file_shared": "File shared",
     "file_downloaded": "File downloaded",
     "settings_saved": "Settings saved",
     "csv_exported": "CSV exported!",
     "statement_generated": "Statement generated!",
-    "pdf_saved": "{{}}-page PDF saved!",
+    "pdf_saved": "{{count}}-page PDF saved!",
     "file_saved_unknown": "File saved but location unknown",
     "share_unsupported": "Share not supported",
     "download_failed": "Download failed",
@@ -2044,16 +2047,16 @@
     "saved_to_path": "Saved to {{path}}",
     "download_error": "Unable to download report. Please try again.",
     "pdf_generate_failed": "Failed to generate PDF",
-    "savings_goal_updated": "Savings goal updated"
+    "savings_goal_updated": "Savings goal updated",
+    "storage_full": "Phone storage for this app is full. New entries are NOT being saved. Export a backup now, then delete old documents or backups."
   },
-
   "time": {
     "today": "Today",
     "yesterday": "Yesterday",
     "tomorrow": "Tomorrow",
-    "days_ago": "{{}}d ago",
-    "hours_ago": "{{}}h ago",
-    "minutes_ago": "{{}}m ago",
+    "days_ago": "{{count}}d ago",
+    "hours_ago": "{{count}}h ago",
+    "minutes_ago": "{{count}}m ago",
     "just_now": "Just now",
     "january": "January",
     "february": "February",
@@ -2086,22 +2089,45 @@
     "fri": "Fri",
     "sat": "Sat"
   },
-
   "currency": {
     "inr": "₹",
     "usd": "$",
     "eur": "€"
   },
-
-  "months_short": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  "months_full": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-
+  "months_short": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "months_full": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
   "account_center": {
     "title": "Accounts",
     "search_placeholder": "Search accounts...",
     "linked_emis": "Linked EMIs",
     "recent_transfers": "Recent Transfers",
-    "transactions_count": "Transactions ({{}})",
+    "transactions_count": "Transactions ({{count}})",
     "no_transactions": "No transactions for this account",
     "no_accounts": "No accounts",
     "no_matching": "No matching accounts",
@@ -2112,7 +2138,6 @@
     "type_wallet": "Wallet",
     "add": "Add"
   },
-
   "review_center": {
     "title": "Financial Review",
     "no_data_title": "No Data Yet",
@@ -2121,16 +2146,15 @@
     "tab_quarterly": "Quarterly",
     "tab_yearly": "Yearly",
     "savings": "Savings",
-    "tx_rate_summary": "{{}} transactions · {{}}% savings rate",
+    "tx_rate_summary": "{{count}} transactions · {{rate}}% savings rate",
     "top_spending": "Top Spending",
     "debts_owed": "Debts Owed",
     "debts_borrowed": "Debts Borrowed",
     "active_emis": "Active EMIs",
     "goal_savings": "Goal Savings",
-    "active_count": "{{}} active",
-    "monthly_total": "{{}}/mo"
+    "active_count": "{{count}} active",
+    "monthly_total": "{{amount}}/mo"
   },
-
   "trends_page": {
     "title": "Trends",
     "no_data_title": "No Data Yet",
@@ -2141,19 +2165,18 @@
     "debt_reduction": "Debt Reduction Progress",
     "emi_progress": "EMI Progress",
     "goal_achievement": "Goal Achievement",
-    "txns_count": "{{}} txns",
+    "txns_count": "{{count}} txns",
     "they_owe": "They owe",
     "you_owe": "You owe",
-    "no_data_for_tab": "No data for {{}}",
+    "no_data_for_tab": "No data for {{tab}}",
     "tab_monthly": "Monthly",
     "tab_savings": "Savings",
     "tab_category": "Categories",
     "tab_debts": "Debts",
     "tab_emis": "EMIs",
     "tab_goals": "Goals",
-    "months_remaining": "{{}}mo remaining"
+    "months_remaining": "{{count}}mo remaining"
   },
-
   "emi_widget": {
     "title": "EMI Summary",
     "active": "Active",
@@ -2162,13 +2185,12 @@
     "seven_days": "7 days",
     "due_today": "Due Today",
     "due_tomorrow": "Due Tomorrow",
-    "due_in_days": "Due in {{}}d",
+    "due_in_days": "Due in {{count}}d",
     "view_all": "View all EMIs"
   },
-
   "pin_lock": {
     "enter_pin_prompt": "Enter PIN to unlock",
-    "try_again_cooldown": "Try again in {{}}s",
+    "try_again_cooldown": "Try again in {{count}}s",
     "unlock": "Unlock",
     "use_fingerprint": "Use Fingerprint",
     "forgot_pin": "Forgot PIN?",
@@ -2177,20 +2199,18 @@
     "confirm_reset": "Confirm Reset",
     "confirm_reset_warning": "This permanently deletes all your data.",
     "too_many_attempts": "Too many failed attempts. Reset required.",
-    "wait_cooldown": "Too many attempts. Wait {{}}s.",
-    "wrong_pin_with_count": "Incorrect PIN ({{}} attempts left)",
+    "wait_cooldown": "Too many attempts. Wait {{count}}s.",
+    "wrong_pin_with_count": "Incorrect PIN ({{count}} attempts left)",
     "wrong_pin": "Incorrect PIN",
     "unlock_failed": "Unlock failed. Try again.",
     "biometric_failed": "Biometric unlock failed. Use PIN.",
     "del": "DEL"
   },
-
   "financial_score": {
     "subtitle": "Financial Health Score",
     "factors_one": "1 factor",
-    "factors": "{{}} factors"
+    "factors": "{{count}} factors"
   },
-
   "error_page": {
     "section_crashed": "This section crashed",
     "go_to_dashboard": "Go to Dashboard",
@@ -2199,30 +2219,26 @@
     "reload_app": "Reload App",
     "reset_local_data": "Reset Local Data",
     "encrypted_storage": "Encrypted Offline Storage",
-    "error_code": "Error code: {{}} · Auto-recovery active"
+    "error_code": "Error code: {{code}} · Auto-recovery active"
   },
-
   "related_items": {
     "title": "Linked Items",
     "link": "Link",
     "no_links": "No linked items yet. Tap \"Link\" to connect records.",
     "label_placeholder": "Label (optional)"
   },
-
   "savings_progress": {
-    "remaining": "{{}} remaining",
+    "remaining": "{{amount}} remaining",
     "completed": "Goal completed! Great job!"
   },
-
   "debt_card": {
     "status_pending": "Pending",
-    "due": "Due {{}}",
+    "due": "Due {{date}}",
     "repaid_suffix": "repaid",
     "record_repayment": "Record Repayment",
     "make_payment": "Make Payment",
     "due_prefix": "Due"
   },
-
   "receipts": {
     "title": "Receipt Scanner",
     "total": "Total",
@@ -2258,16 +2274,15 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "imported_label": "Imported",
-    "expense_created": "Expense created: {{}}",
+    "expense_created": "Expense created: {{amount}}",
     "receipt_deleted": "Receipt deleted",
-    "ocr_failed": "OCR failed: {{}}",
+    "ocr_failed": "OCR failed: {{error}}",
     "ocr_offline": "Receipt scanning needs an internet connection to load OCR language files. Connect and try again.",
     "merchant_required": "Merchant and amount are required",
-    "receipt_imported": "Receipt imported: {{}}",
+    "receipt_imported": "Receipt imported: {{amount}}",
     "image_too_large": "Image must be under 10MB",
     "invalid_image_type": "Please select a JPEG, PNG, WebP, or BMP image"
   },
-
   "quick_actions": {
     "transaction": "Transaction",
     "emi": "EMI",
@@ -2282,7 +2297,6 @@
     "calendar": "Calendar",
     "emis": "EMIs"
   },
-
   "transfer": {
     "title": "Transfer",
     "history": "Transfer History",
@@ -2301,7 +2315,6 @@
     "noAccountsDesc": "Create accounts in Net Worth to start transferring",
     "sameAccountError": "Cannot transfer to the same account"
   },
-
   "empty_states": {
     "transactions_title": "No transactions yet",
     "transactions_desc": "Start tracking your finances by adding your first income or expense.",
@@ -2325,11 +2338,43 @@
     "default_desc": "This section will populate as you use the app.",
     "default_hint": "Explore other features to get started."
   },
-
   "app": {
-    "press_back_exit": "Press back again to exit"
+    "press_back_exit": "Press back again to exit",
+    "info_subtitle": "Version, storage and features",
+    "app_info": "App Info",
+    "app_name": "App name",
+    "version": "Version",
+    "build": "Build",
+    "schema_version": "Data version",
+    "target_schema": "Latest data version",
+    "storage_used": "Storage used",
+    "storage_keys": "Stored sections",
+    "technology_stack": "Technology",
+    "framework": "Framework",
+    "build_tool": "Build tool",
+    "styling": "Styling",
+    "mobile_runtime": "Mobile runtime",
+    "architecture": "Architecture",
+    "offline_first": "Offline first",
+    "storage": "Storage",
+    "release_notes": "Release Notes",
+    "production_release_with": "First release, with:",
+    "feature_transactions": "Income and expense tracking",
+    "feature_budgets": "Budgets and alerts",
+    "feature_debts": "Lending and borrowing",
+    "feature_emi": "EMI tracking",
+    "feature_goals": "Savings goals",
+    "feature_wealth": "Net worth and investments",
+    "feature_health": "Financial health score",
+    "feature_cashflow": "Cash flow forecast",
+    "feature_backup": "Backup and restore",
+    "feature_documents": "Document vault",
+    "feature_multi_language": "Multiple languages",
+    "feature_security": "PIN and biometric lock",
+    "feature_integrity": "Data checks and repair",
+    "feature_performance": "Performance improvements",
+    "feature_diagnostics": "Diagnostics"
   },
-
   "csv_import": {
     "title": "Import Transactions",
     "subtitle": "Bulk import from bank statement CSV",
@@ -2350,7 +2395,6 @@
     "import_failed": "Import failed",
     "pick_error": "Could not read file"
   },
-
   "splits": {
     "title": "Split Bills",
     "subtitle": "Shared expenses & who owes what",
@@ -2388,7 +2432,6 @@
     "delete_title": "Delete split?",
     "delete_desc": "This removes the split and all its payment records."
   },
-
   "rules": {
     "title": "Smart Categorize Rules",
     "subtitle": "Auto-categorize transactions on entry",
@@ -2430,7 +2473,6 @@
     "delete_title": "Delete rule?",
     "delete_message": "Existing transactions keep their categories; only future entries will be affected."
   },
-
   "capital_gains": {
     "title": "Capital Gains & Tax",
     "subtitle": "Lots, realised gains and Indian tax estimates",
@@ -2463,7 +2505,6 @@
     "clear_history": "Clear realised history?",
     "clear_history_desc": "Removes the realised-trades list. Open lots are kept."
   },
-
   "yearReview": {
     "title": "Year in Review",
     "subtitle": "Your {{year}} at a glance",
@@ -2481,7 +2522,6 @@
     "next": "Next",
     "empty": "No transactions in {{year}} yet"
   },
-
   "investments": {
     "title": "Investments",
     "subtitle": "Lots, dividends and unrealised P&L",
@@ -2531,10 +2571,9 @@
     "risk_alerts": "Alerts",
     "risk_untracked": "Add investments to see the risk check"
   },
-
   "statement_import": {
-    "title": "UPI & Statement Import",
-    "subtitle": "Paste UPI SMS or import SMS backup / bank PDF",
+    "title": "Import Bank Statement",
+    "subtitle": "Entries fill in by themselves from a PDF or SMS",
     "upi_sms": "UPI SMS",
     "sms_backup": "SMS XML",
     "bank_pdf": "Bank PDF",
@@ -2552,9 +2591,21 @@
     "ocr_offline": "This PDF has no text layer and OCR needs an internet connection to load language files. Connect and retry.",
     "pdf_error": "Could not read the PDF",
     "ocr_badge": "Scanned with OCR — parsed from page images",
-    "base_note": "Imports are stored in your base currency {{code}}"
+    "base_note": "Imports are stored in your base currency {{code}}",
+    "other_bank_hint": "Works with bank alerts for UPI, card, ATM and NEFT.",
+    "password_needed": "This PDF is locked. Enter its password.",
+    "password_wrong": "Wrong password. Try again.",
+    "password_hint": "Banks often use your date of birth, customer ID or part of your PAN. It is used only on this phone and is not saved.",
+    "password_placeholder": "PDF password",
+    "unlock": "Open PDF",
+    "reading": "Reading statement…",
+    "tap_to_flip": "Tap an entry to switch it between income and expense.",
+    "skip_entry": "Skip this entry",
+    "pick_csv": "For Excel or CSV files, use CSV Import.",
+    "show_all": "Show all {{count}}",
+    "check_these_one": "1 entry needs a check. It is marked in yellow.",
+    "check_these_other": "{{count}} entries need a check. They are marked in yellow."
   },
-
   "income_tax": {
     "title": "Income Tax Estimator",
     "subtitle": "Old vs new regime for Indian taxpayers",
@@ -2590,7 +2641,6 @@
     "disclaimer": "Estimates are indicative and ignore surcharge, marginal relief and TDS credits. Verify with your CA before filing.",
     "enter_income": "Enter income above to see the old vs new regime comparison"
   },
-
   "merchant_analytics": {
     "title": "Merchant Analytics",
     "merchants": "Merchants",
@@ -2609,7 +2659,6 @@
     "empty": "No merchants yet",
     "empty_desc": "Add notes to your expenses to group them by merchant."
   },
-
   "reconciliation": {
     "title": "Bank Reconciliation",
     "subtitle": "Match statement entries against your ledger",
@@ -2642,15 +2691,37 @@
     "import_failed": "Import failed",
     "pdf_error": "Could not read the PDF"
   },
-
   "theme": {
     "title": "Appearance",
     "dark": "Dark",
     "light": "Light"
   },
-
   "currencies": {
     "title": "Currencies",
     "base_tip": "All totals are shown in your base currency."
+  },
+  "income_report": {
+    "title": "Income Report",
+    "subtitle": "Average income from your entries, as a PDF",
+    "name_label": "Name on the report",
+    "name_placeholder": "Your full name",
+    "months": "{{count}} months",
+    "avg": "Average per month",
+    "total": "Total",
+    "monthly": "Month by month",
+    "sources": "Which of these is real income?",
+    "sources_hint": "Untick refunds, loans, or money moved between your own accounts.",
+    "from_statement": "{{count}} from bank records",
+    "from_manual": "{{count}} typed in by hand",
+    "no_income": "No income in this period",
+    "no_income_desc": "Import your bank statement first. The report fills itself in.",
+    "import_btn": "Import Statement",
+    "download": "Download PDF",
+    "share": "Share PDF",
+    "disclaimer": "This is a summary you made yourself. A bank decides whether to accept it, and will usually ask for the original statement too.",
+    "saved": "Income report saved",
+    "failed": "Could not make the report",
+    "non_english_name": "The PDF can print only English letters. Type your name in English.",
+    "other": "Other income"
   }
 }

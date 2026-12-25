@@ -5,6 +5,7 @@ import { generateId } from './helpers'
 import { buildEnrichedBackupData } from './backupMetadata'
 import { validateBeforeExport, computeRecordCounts } from './dataValidator'
 import { collectWalletBackup, restoreWalletBackup } from './wallets'
+import { toDateStr } from './dates'
 
 export const BACKUP_SCHEMA_VERSION = 1
 export const MAX_BACKUP_GENERATIONS = 10
@@ -33,7 +34,7 @@ export function getBackupGenerations() {
 }
 
 export function saveBackupGenerations(backups) {
-  safeStorage.set(BACKUP_STORAGE_KEY, backups)
+  return safeStorage.set(BACKUP_STORAGE_KEY, backups)
 }
 
 function rotateBackups(backups) {
@@ -144,8 +145,19 @@ export async function createBackupRecord(type = BACKUP_TYPES.MANUAL, includeModu
     data: backupData,
   }
   backups.unshift(record)
-  const rotated = rotateBackups(backups)
-  saveBackupGenerations(rotated)
+  // Backups share the app's storage quota with live data. When it is full, drop
+  // the oldest generations until this one fits, and never report a backup that
+  // was not actually written.
+  let rotated = rotateBackups(backups)
+  let saved = saveBackupGenerations(rotated)
+  while (saved === false && rotated.length > 1) {
+    rotated = rotated.slice(0, Math.ceil(rotated.length / 2))
+    saved = saveBackupGenerations(rotated)
+  }
+  if (saved === false) {
+    recordBackupEvent('export', false)
+    throw new Error('Not enough storage to save the backup')
+  }
   recordBackupEvent('export', true)
   return record
 }
@@ -220,11 +232,6 @@ export function restoreSelectedModules(backupData, selectedModules) {
     investments: STORAGE_KEYS.INVESTMENTS,
     capitalGains: STORAGE_KEYS.CAPITAL_GAINS,
     security: STORAGE_KEYS.SETTINGS,
-    customCategories: STORAGE_KEYS.CUSTOM_CATEGORIES,
-    rules: STORAGE_KEYS.RULES,
-    currencySettings: STORAGE_KEYS.CURRENCY_SETTINGS,
-    forecastConfig: STORAGE_KEYS.FORECAST_CONFIG,
-    autoBackup: STORAGE_KEYS.AUTO_BACKUP,
     customCategories: STORAGE_KEYS.CUSTOM_CATEGORIES,
     rules: STORAGE_KEYS.RULES,
     currencySettings: STORAGE_KEYS.CURRENCY_SETTINGS,
@@ -564,7 +571,7 @@ async function verifyFileExists(path, directory) {
 const EXPORT_DIRECTORY = 'ExpenseTracker'
 
 function getExportFilename(prefix = 'etracker_backup') {
-  const date = new Date().toISOString().split('T')[0]
+  const date = toDateStr()
   const timestamp = Date.now()
   return `${prefix}_${date}_${timestamp}.json`
 }

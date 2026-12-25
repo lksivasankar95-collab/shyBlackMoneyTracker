@@ -1,3 +1,5 @@
+import { toDateStr } from './dates'
+
 /**
  * Voice expense entry.
  * Parses natural-language commands like:
@@ -25,9 +27,9 @@ export function parseVoiceCommand(text) {
   const amount = parseFloat(amountMatch[1].replace(/,/g, ''))
   if (!amount || amount <= 0) return null
 
-  let date = new Date().toISOString().split('T')[0]
+  let date = toDateStr()
   if (/\byesterday\b/i.test(lower)) {
-    date = new Date(Date.now() - 86400000).toISOString().split('T')[0]
+    date = toDateStr(new Date(Date.now() - 86400000))
   }
   const timeMatch = lower.match(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/)
   if (timeMatch) {
@@ -64,7 +66,7 @@ export function parseVoiceCommand(text) {
 function todayWithTime(hour, minutes) {
   const now = new Date()
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minutes)
-  return d.toISOString().split('T')[0]
+  return toDateStr(d)
 }
 
 /**

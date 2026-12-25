@@ -5,6 +5,7 @@ applyPlugin(jsPDF)
 import { formatCurrency, formatDate } from './helpers'
 import { getFrequencyLabel } from './emi'
 import { ALL_CATEGORIES } from './constants'
+import { pdfSafe } from './pdfText'
 import { isOpenDebt } from './debts'
 
 const PW = 210
@@ -22,7 +23,7 @@ const COL_BORDER = [35, 35, 55]
 const COL_HEADING = [200, 200, 220]
 
 function fmt(n) {
-  return formatCurrency(n)
+  return pdfSafe(formatCurrency(n))
 }
 
 function addFooter(doc, pageNum, totalPages) {

@@ -11,6 +11,7 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import Modal from '../components/Modal'
+import { toDateStr } from '../utils/dates'
 
 export default function SubscriptionsPage() {
   const { t } = useTranslation()
@@ -77,7 +78,7 @@ export default function SubscriptionsPage() {
   const resetForm = useCallback(() => {
     const nextMonth = new Date()
     nextMonth.setMonth(nextMonth.getMonth() + 1)
-    setForm({ name: '', amount: '', category: 'subscription', billingCycle: 'monthly', renewalDate: nextMonth.toISOString().split('T')[0], autoDebit: true })
+    setForm({ name: '', amount: '', category: 'subscription', billingCycle: 'monthly', renewalDate: toDateStr(nextMonth), autoDebit: true })
   }, [])
 
   const openAdd = useCallback(() => { resetForm(); setShowAddModal(true) }, [resetForm])
@@ -95,7 +96,7 @@ export default function SubscriptionsPage() {
       note: name,
       source: 'subscription',
       frequency: form.billingCycle,
-      nextDate: form.renewalDate || new Date().toISOString().split('T')[0],
+      nextDate: form.renewalDate || toDateStr(),
       active: true,
       subscriptionName: name,
       billingCycle: form.billingCycle,

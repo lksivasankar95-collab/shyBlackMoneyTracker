@@ -10,6 +10,7 @@ import {
   deleteSIPCalculation,
 } from '../utils/sipCalculator'
 import { formatCurrency } from '../utils/helpers'
+import { pdfSafe } from '../utils/pdfText'
 
 const INVESTMENT_PRESETS = [500, 1000, 2000, 5000, 10000, 25000, 50000]
 const RETURN_PRESETS = [8, 10, 12, 15, 18]
@@ -31,6 +32,8 @@ function PresetBtn({ active, onClick, label }) {
     </button>
   )
 }
+
+const pdfMoney = (n) => pdfSafe(formatCurrency(n))
 
 export default function SIPCalculatorPage({ onNavigate }) {
   const [monthlyInvestment, setMonthlyInvestment] = useState(5000)
@@ -91,7 +94,7 @@ export default function SIPCalculatorPage({ onNavigate }) {
     doc.text('SIP Calculator Results', 14, 20)
 
     doc.setFontSize(11)
-    doc.text(`Monthly Investment: ${formatCurrency(monthlyInvestment)}`, 14, 35)
+    doc.text(`Monthly Investment: ${pdfMoney(monthlyInvestment)}`, 14, 35)
     doc.text(`Annual Return Rate: ${annualReturn}%`, 14, 43)
     doc.text(
       `Investment Period: ${years} year${years !== 1 ? 's' : ''}${extraMonths > 0 ? ` ${extraMonths} month${extraMonths !== 1 ? 's' : ''}` : ''}`,
@@ -106,9 +109,9 @@ export default function SIPCalculatorPage({ onNavigate }) {
       startY: 70,
       head: [['', 'Amount']],
       body: [
-        ['Total Invested', formatCurrency(results.totalInvested)],
-        ['Estimated Returns', formatCurrency(results.estimatedReturns)],
-        ['Maturity Value', formatCurrency(results.maturityValue)],
+        ['Total Invested', pdfMoney(results.totalInvested)],
+        ['Estimated Returns', pdfMoney(results.estimatedReturns)],
+        ['Maturity Value', pdfMoney(results.maturityValue)],
       ],
       theme: 'grid',
     })
@@ -123,9 +126,9 @@ export default function SIPCalculatorPage({ onNavigate }) {
         head: [['Year', 'Total Invested', 'Estimated Value', 'Profit']],
         body: breakdown.map((r) => [
           r.year,
-          formatCurrency(r.totalInvested),
-          formatCurrency(r.estimatedValue),
-          formatCurrency(r.profit),
+          pdfMoney(r.totalInvested),
+          pdfMoney(r.estimatedValue),
+          pdfMoney(r.profit),
         ]),
         theme: 'grid',
       })

@@ -9,9 +9,10 @@ import ConfirmationModal from '../components/ConfirmationModal'
 import { splitEqually, isSplitSettled, SPLIT_STATUS } from '../utils/splits'
 import { getCurrencySettings, getBaseCurrencyCode, formatInCurrency, CURRENCIES } from '../utils/multiCurrency'
 import { formatDate } from '../utils/helpers'
+import { toDateStr } from '../utils/dates'
 
 const emptyForm = {
-  title: '', totalAmount: '', date: new Date().toISOString().split('T')[0], note: '',
+  title: '', totalAmount: '', date: toDateStr(), note: '',
   currency: '', participants: [{ id: 'p1', name: '', share: '' }],
 }
 

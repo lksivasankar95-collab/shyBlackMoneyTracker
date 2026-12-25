@@ -12,12 +12,13 @@ import {
 import { formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
 import { xirrForAsset, xirrForPortfolio } from '../utils/xirr'
 import { getPortfolioRiskCheck } from '../utils/portfolioRisk'
+import { toDateStr } from '../utils/dates'
 
 const fmt = (v) => formatInCurrency(v || 0, getBaseCurrencyCode())
 const fmtPct = (v) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%`)
 const KIND_LABELS = { stock: 'Stock', mutual_fund: 'Mutual Fund', crypto: 'Crypto', gold: 'Gold', other: 'Other' }
 
-const emptyBuy = { name: '', kind: 'stock', date: new Date().toISOString().split('T')[0], quantity: '', price: '', fees: '' }
+const emptyBuy = { name: '', kind: 'stock', date: toDateStr(), quantity: '', price: '', fees: '' }
 
 export default function InvestmentCenterPage({ onNavigate }) {
   const { t } = useTranslation()
@@ -30,7 +31,7 @@ export default function InvestmentCenterPage({ onNavigate }) {
   const [modal, setModal] = useState(null)
   const [buyForm, setBuyForm] = useState(emptyBuy)
   const [sellForm, setSellForm] = useState({ ...emptyBuy, price: '' })
-  const [divForm, setDivForm] = useState({ name: '', date: new Date().toISOString().split('T')[0], amount: '', kind: 'dividend' })
+  const [divForm, setDivForm] = useState({ name: '', date: toDateStr(), amount: '', kind: 'dividend' })
   const [priceForm, setPriceForm] = useState({ name: '', price: '' })
   const [error, setError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState(null)

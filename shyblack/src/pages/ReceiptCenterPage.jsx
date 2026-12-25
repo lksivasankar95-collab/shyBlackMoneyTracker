@@ -13,12 +13,13 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import CategoryIcon from '../components/CategoryIcon'
+import { toDateStr } from '../utils/dates'
 
 const emptyParsed = {
   merchant: '',
   amount: 0,
   category: 'other_expense',
-  date: new Date().toISOString().split('T')[0],
+  date: toDateStr(),
   rawText: '',
   confidence: 0,
 }

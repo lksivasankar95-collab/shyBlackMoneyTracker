@@ -3,6 +3,7 @@ import { formatCurrency } from './currency'
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { ALL_CATEGORIES } from './constants'
 import { sendNotification, NOTIF_TYPES } from './notifications'
+import { toDateStr } from './dates'
 
 export function calculateFinancialScore(transactions) {
   if (transactions.length === 0) return { score: 0, level: 'N/A', factors: [] }
@@ -279,7 +280,7 @@ export function getLoggingStreak(transactions) {
   for (let i = 0; i < 365; i++) {
     const d = new Date(today)
     d.setDate(d.getDate() - i)
-    const dateStr = d.toISOString().split('T')[0]
+    const dateStr = toDateStr(d)
     if (dates.has(dateStr)) {
       streak++
     } else if (i > 0) {
@@ -305,7 +306,7 @@ export async function checkStreakMilestone(transactions) {
 
   if (newMilestone <= lastMilestone) return
 
-  safeStorage.set(STORAGE_KEYS.STREAK, { milestone: newMilestone, date: new Date().toISOString().split('T')[0] })
+  safeStorage.set(STORAGE_KEYS.STREAK, { milestone: newMilestone, date: toDateStr() })
 
   await sendNotification(NOTIF_TYPES.GOAL_ACHIEVED, {
     id: 9001,

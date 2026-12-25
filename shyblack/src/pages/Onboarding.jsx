@@ -8,6 +8,7 @@ import {
 import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
 import { ALL_CATEGORIES, PRIVACY_POLICY_URL } from '../utils/constants'
 import { generateId } from '../utils/helpers'
+import { toDateStr } from '../utils/dates'
 
 const CURRENCIES = [
   { code: 'INR', symbol: '₹', label: 'Indian Rupee (₹)' },
@@ -95,7 +96,7 @@ export default function Onboarding({ onComplete }) {
     safeStorage.set(STORAGE_KEYS.ONBOARDING, simState)
 
     const newTxns = []
-    const today = new Date().toISOString().split('T')[0]
+    const today = toDateStr()
     if (simState._sampleData.hasIncome && simState._sampleData.incomeAmount > 0) {
       newTxns.push({
         id: generateId(),

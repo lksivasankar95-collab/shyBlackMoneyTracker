@@ -1,6 +1,7 @@
 import { formatCurrency } from './helpers'
 import { ALL_CATEGORIES, PAYMENT_METHODS } from './constants'
 import { downloadBlob as saveBlob } from './downloadUtils'
+import { toDateStr } from './dates'
 
 // TZ-safe month/year matcher for date-only strings (YYYY-MM-DD).
 // Avoids new Date('YYYY-MM-DD') UTC parsing that shifts day-1 across
@@ -454,16 +455,16 @@ export function exportAllToXlsx(data) {
 
 export async function downloadCsv(csv, filename) {
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
-  await downloadBlob(blob, filename || `etracker_export_${new Date().toISOString().split('T')[0]}.csv`)
+  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.csv`)
 }
 
 export async function downloadXlsx(blob, filename) {
-  await downloadBlob(blob, filename || `etracker_export_${new Date().toISOString().split('T')[0]}.xlsx`)
+  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.xlsx`)
 }
 
 export async function downloadHtml(html, filename) {
   const blob = new Blob([html], { type: 'text/html' })
-  await downloadBlob(blob, filename || `etracker_export_${new Date().toISOString().split('T')[0]}.html`)
+  await downloadBlob(blob, filename || `etracker_export_${toDateStr()}.html`)
 }
 
 // ── Keep existing API compatible ─────────────────────
@@ -564,5 +565,5 @@ export function generateStatementHTML(statement) {
 
 export async function downloadHTML(html, filename) {
   const blob = new Blob([html], { type: 'text/html' })
-  await downloadBlob(blob, filename || `etracker_statement_${new Date().toISOString().split('T')[0]}.html`)
+  await downloadBlob(blob, filename || `etracker_statement_${toDateStr()}.html`)
 }

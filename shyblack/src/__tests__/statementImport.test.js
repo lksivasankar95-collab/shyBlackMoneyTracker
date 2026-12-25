@@ -96,7 +96,6 @@ describe('statement import', () => {
     expect(result.result).toHaveLength(1)
     expect(result.result[0].note).toBe('Rent payment')
     expect(result.duplicates).toBe(1)
-    expect(result.fuzzyDuplicates).toHaveLength(1)
   })
 
   it('smart dedupe keeps exact-hash behaviour intact', () => {

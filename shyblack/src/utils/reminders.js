@@ -1,6 +1,7 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { sendNotification, cancelNotifications, checkNotificationPermission, requestNotificationPermission, getPendingNotifications, NOTIF_TYPES } from './notifications'
 import { isOpenDebt } from './debts'
+import { toDateStr } from './dates'
 
 const REMINDER_NOTIFICATION_ID = 1
 const REMINDER_HOUR = 19
@@ -156,10 +157,10 @@ export async function checkDebtReminders(debts) {
   if (!perm.granted) return
 
   const now = new Date()
-  const todayStr = now.toISOString().split('T')[0]
+  const todayStr = toDateStr(now)
   const tomorrow = new Date(now)
   tomorrow.setDate(tomorrow.getDate() + 1)
-  const tomorrowStr = tomorrow.toISOString().split('T')[0]
+  const tomorrowStr = toDateStr(tomorrow)
 
   const notifications = []
 

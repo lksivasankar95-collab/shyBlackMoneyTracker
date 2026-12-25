@@ -225,8 +225,8 @@ export function getDocumentsForEntity(entityType, entityId) {
   return docs.filter((d) => d.relatedEntityType === entityType && d.relatedEntityId === entityId)
 }
 
-export function getDocumentStats() {
-  const docs = getDocuments()
+export function getDocumentStats(documents) {
+  const docs = documents || getDocuments()
   const total = docs.length
   const totalFileSize = docs.reduce((s, d) => s + (d.fileSize || 0), 0)
   const now = new Date()

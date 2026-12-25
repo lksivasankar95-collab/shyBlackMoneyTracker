@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { generateId } from './helpers'
+import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from './constants'
 
 /**
  * Smart categorization rules engine.
@@ -22,6 +23,11 @@ export const RULE_TYPES = {
   AUTO_CATEGORIZE: 'auto_categorize',
   FLAG: 'flag',
 }
+
+const BUILT_IN_TYPE = Object.fromEntries([
+  ...INCOME_CATEGORIES.map((c) => [c.id, 'income']),
+  ...EXPENSE_CATEGORIES.map((c) => [c.id, 'expense']),
+])
 
 const MAX_RULES = 200
 
@@ -53,7 +59,9 @@ export function createRule(data) {
     id: generateId(),
     match,
     mode,
-    scope: RULE_SCOPES[data.scope] || RULE_SCOPES.NOTE_OR_MERCHANT,
+    scope: Object.values(RULE_SCOPES).includes(data.scope)
+      ? data.scope
+      : (RULE_SCOPES[data.scope] || RULE_SCOPES.NOTE_OR_MERCHANT),
     category: data.category,
     tags: Array.isArray(data.tags) ? data.tags.filter(Boolean).slice(0, 10) : [],
     type: data.type === RULE_TYPES.FLAG ? RULE_TYPES.FLAG : RULE_TYPES.AUTO_CATEGORIZE,
@@ -125,7 +133,10 @@ export function findMatchingRule(transaction, rules = getRules()) {
 
 export function applyRulesToTransaction(transaction, rules = getRules(), options = {}) {
   if (!transaction) return transaction
-  const rule = findMatchingRule(transaction, rules)
+  // A rule for an expense category must not relabel income (e.g. a Swiggy refund).
+  const usable = rules.filter((r) => r.type === RULE_TYPES.FLAG || !transaction.type
+    || !BUILT_IN_TYPE[r.category] || BUILT_IN_TYPE[r.category] === transaction.type)
+  const rule = findMatchingRule(transaction, usable)
   if (!rule) return transaction
   if (rule.type === RULE_TYPES.FLAG) {
     return { ...transaction, flagged: true, ruleId: rule.id }

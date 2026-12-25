@@ -1,4 +1,5 @@
 import { validateTransactions, validateDebts, validateGoals, validateAccounts, validateTransfers, validateEmis, detectOrphanedReferences } from './dataIntegrity'
+import { toDateStr } from './dates'
 
 
 function genericValidate(items, name, fieldDefs) {
@@ -59,7 +60,7 @@ export function validateWealthAssets(raw) {
 export function validateReceipts(raw) {
   return genericValidate(raw, 'receipts', {
     amount: { required: true, default: 0, type: 'number' },
-    date: { required: false, default: () => new Date().toISOString().split('T')[0] },
+    date: { required: false, default: () => toDateStr() },
     merchant: { required: false, default: 'Unknown' },
     category: { required: false, default: 'other' },
   })
@@ -71,7 +72,7 @@ export function validateRecurring(raw) {
     amount: { required: true, default: 0, type: 'number' },
     category: { required: false, default: 'other' },
     frequency: { required: false, default: 'monthly' },
-    nextDate: { required: false, default: () => new Date().toISOString().split('T')[0] },
+    nextDate: { required: false, default: () => toDateStr() },
   })
 }
 

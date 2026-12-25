@@ -1,7 +1,6 @@
 {
   "app_name": "షైబ్లాక్",
   "app_subtitle": "ఫైనాన్స్",
-
   "nav": {
     "dashboard": "డ్యాష్‌బోర్డ్",
     "transactions": "లావాదేవీలు",
@@ -34,7 +33,6 @@
     "diagnostics": "డయాగ్నోస్టిక్స్",
     "backup": "బ్యాకప్ & పునరుద్ధరణ"
   },
-
   "common": {
     "save": "సేవ్ చేయి",
     "cancel": "రద్దు చేయి",
@@ -105,7 +103,6 @@
     "to_confirm": "నిర్ధారించడానికి",
     "type_to_confirm": "నిర్ధారించడానికి {{word}} టైప్ చేయండి"
   },
-
   "dashboard": {
     "title": "డ్యాష్‌బోర్డ్",
     "total_balance": "మొత్తం బ్యాలెన్స్",
@@ -129,19 +126,18 @@
     "assets": "ఆస్తులు",
     "liabilities": "బాధ్యతలు",
     "data_recovery_available": "డేటా రికవరీ అందుబాటులో ఉంది",
-    "snapshot_found": "{{}} లావాదేవీలతో ఇటీవలి స్నాప్షాట్ కనుగొనబడింది.",
+    "snapshot_found": "{{count}} లావాదేవీలతో ఇటీవలి స్నాప్షాట్ కనుగొనబడింది.",
     "restore": "పునరుద్ధరించు",
     "whats_due": "బాకీ ఏమిటి",
-    "recurring_due": "{{}} పునరావృత బాకీలు",
+    "recurring_due": "{{count}} పునరావృత బాకీలు",
     "post_all": "అన్నీ పోస్ట్ చేయి",
     "skip_all": "అన్నీ దాటవేయి",
-    "overdue_payments": "{{}} గడువు మీరిన చెల్లింపులు",
-    "issues_found": "{{}} సమస్యలు కనుగొనబడ్డాయి",
+    "overdue_payments": "{{count}} గడువు మీరిన చెల్లింపులు",
+    "issues_found": "{{count}} సమస్యలు కనుగొనబడ్డాయి",
     "financial_goals": "ఆర్థిక లక్ష్యాలు",
-    "more_goals": "+{{}} మరిన్ని లక్ష్యాలు",
+    "more_goals": "+{{count}} మరిన్ని లక్ష్యాలు",
     "net_worth": "నికర విలువ"
   },
-
   "transactions": {
     "title": "లావాదేవీలు",
     "add": "లావాదేవీని చేర్చు",
@@ -172,7 +168,7 @@
     "custom_range": "అనుకూల పరిధి",
     "export_csv": "CSV గా ఎగుమతి చేయి",
     "history_title": "Transaction History",
-    "results_count": "{{}} results",
+    "results_count": "{{count}} results",
     "search_placeholder": "Search notes, category, person, amount...",
     "filters": "Filters",
     "clear_filters": "Clear all",
@@ -197,9 +193,9 @@
     "no_matches": "No matches found",
     "no_matches_desc": "Try adjusting your search or filters",
     "no_transactions_desc": "Add your first transaction to see it here",
-    "showing_count": "Showing {{}} of {{}} transactions",
-    "transactions_count": "{{}} transactions",
-    "load_more": "Load {{}} more",
+    "showing_count": "Showing {{shown}} of {{total}} transactions",
+    "transactions_count": "{{count}} transactions",
+    "load_more": "Load {{count}} more",
     "quick_templates": "Quick Templates",
     "note_placeholder": "e.g. Swiggy order, Salary, Amazon...",
     "more_options": "More options",
@@ -216,7 +212,7 @@
     "add_income": "Add Income",
     "add_expense": "Add Expense",
     "confirm_large": "Confirm Large Transaction",
-    "confirm_large_desc": "This transaction is for {{}}. Are you sure you want to proceed?",
+    "confirm_large_desc": "This transaction is for {{amount}}. Are you sure you want to proceed?",
     "amount_too_large": "Amount too large",
     "enter_valid_amount": "Please enter a valid amount",
     "amount_exceeds_limit": "Amount exceeds maximum limit",
@@ -227,7 +223,6 @@
     "via_label": "ద్వారా",
     "unknown_category": "తెలియదు"
   },
-
   "settings": {
     "title": "సెట్టింగ్‌లు",
     "language": "భాష",
@@ -320,8 +315,8 @@
     "backup_exported": "బ్యాకప్ విజయవంతంగా ఎగుమతి చేయబడింది!",
     "backup_export_failed": "ఎగుమతి విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
     "backup_export_error": "బ్యాకప్ ఎగుమతి విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
-    "restore_result": "{{}} విభాగాలు పునరుద్ధరించబడ్డాయి",
-    "restore_result_with_failed": "{{}} విభాగాలు పునరుద్ధరించబడ్డాయి, {{}} విఫలమైంది",
+    "restore_result": "{{count}} విభాగాలు పునరుద్ధరించబడ్డాయి",
+    "restore_result_with_failed": "{{count}} విభాగాలు పునరుద్ధరించబడ్డాయి, {{failCount}} విఫలమైంది",
     "restore_failed": "పునరుద్ధరణ విఫలమైంది. డేటా పాడైపోయి ఉండవచ్చు.",
     "data_reset": "అన్ని స్థానిక డేటా రీసెట్ చేయబడింది",
     "balance_visible": "బ్యాలెన్స్ కనిపిస్తోంది",
@@ -337,7 +332,7 @@
     "biometric_disabled": "బయోమెట్రిక్ అన్‌లాక్ నిలిపివేయబడింది",
     "biometric_unavailable_device": "ఈ పరికరంలో బయోమెట్రిక్ అందుబాటులో లేదు",
     "biometric_failed_toast": "బయోమెట్రిక్ ధృవీకరణ విఫలమైంది",
-    "biometric_enabled_toast": "{{}} అన్‌లాక్ ప్రారంభించబడింది",
+    "biometric_enabled_toast": "{{type}} అన్‌లాక్ ప్రారంభించబడింది",
     "pin_set_toast": "గోప్యత PIN సెట్ చేయబడింది",
     "pin_changed_toast": "PIN మార్చబడింది",
     "privacy_lock_disabled_toast": "గోప్యత లాక్ నిలిపివేయబడింది",
@@ -363,7 +358,6 @@
     "biometric_setup_unlock": "{{type}} అన్‌లాక్ సెటప్ చేయండి",
     "backup_schema_warning": "బ్యాకప్ స్కీమా v{{backup}} ప్రస్తుత v{{current}} నుండి భిన్నంగా ఉంది. డేటా యథాతథంగా దిగుమతి అవుతుంది."
   },
-
   "debts": {
     "title": "అప్పు & అప్పు ఇవ్వడం",
     "borrowed": "అప్పు తీసుకున్నది",
@@ -413,7 +407,7 @@
     "add_first_record": "Add First Record",
     "total_label": "Total",
     "paid_label": "Paid",
-    "repaid_percent": "{{}}% repaid",
+    "repaid_percent": "{{progress}}% repaid",
     "original": "Original",
     "total_repaid": "Total Repaid",
     "remaining": "Remaining",
@@ -422,7 +416,7 @@
     "statement": "Statement",
     "record_repayment": "Record Repayment",
     "make_payment": "Make Payment",
-    "remaining_format": "{{}} · Remaining: {{}}",
+    "remaining_format": "{{name}} · Remaining: {{amount}}",
     "enter_amount": "Enter amount",
     "notes_optional": "Notes (optional)",
     "update": "Update",
@@ -449,7 +443,7 @@
     "payment_updated": "Payment updated",
     "payment_deleted": "Payment deleted",
     "ledger_settled": "Ledger settled",
-    "statement_ready": "Statement ready for {{}}",
+    "statement_ready": "Statement ready for {{name}}",
     "add_lent": "అప్పిచ్చిన రికార్డు జోడించు",
     "add_borrowed": "అప్పు తెచ్చిన రికార్డు జోడించు",
     "error_import_contact": "పరిచయం దిగుమతి విఫలమైంది",
@@ -457,7 +451,6 @@
     "error_invalid_amount": "దయచేసి చెల్లుబాటు అయ్యే మొత్తం నమోదు చేయండి",
     "contact_imported": "{{name}} దిగుమతి అయ్యింది"
   },
-
   "goals": {
     "title": "లక్ష్యాలు",
     "add": "లక్ష్యాన్ని చేర్చు",
@@ -465,25 +458,24 @@
     "delete": "లక్ష్యాన్ని తొలగించు",
     "name": "లక్ష్యం పేరు",
     "target": "లక్ష్య మొత్తం",
-    "saved": "పొదుపు మొత్తం",
+    "saved": "Saved So Far",
     "progress": "పురోగతి",
     "deadline": "గడువు",
     "category": "వర్గం",
     "no_goals": "ఇంకా లక్ష్యాలు లేవు",
     "add_first": "మీ మొదటి లక్ష్యాన్ని చేర్చండి",
     "achieved": "సాధించబడింది",
-    "on_track": "On track for {{}}",
-    "behind": "Need {{}}/mo to hit target date",
+    "on_track": "On track for {{date}}",
+    "behind": "Need {{amount}}/mo to hit target date",
     "months_remaining": "నెలలు మిగిలి ఉన్నాయి",
     "save_more": "లక్ష్యాన్ని చేరుకోవడానికి మరింత ఆదా చేయండి",
     "create_first": "Create Your First Goal",
-    "achieved_count": "Achieved ({{}})",
+    "achieved_count": "Achieved ({{count}})",
     "eta": "ETA",
     "monthly": "Monthly",
-    "almost_there": "Almost there! Just {{}} to go",
+    "almost_there": "Almost there! Just {{amount}} to go",
     "quick_start": "Quick Start",
     "name_placeholder": "e.g. Emergency Fund, MacBook...",
-    "saved": "Saved So Far",
     "monthly_contribution": "Monthly Contribution",
     "forecast": "Forecast",
     "at_current_pace": "At current pace",
@@ -506,7 +498,6 @@
     "enter_valid_target": "Enter a valid target amount",
     "saved_meets_target": "Saved amount already meets target"
   },
-
   "budgets": {
     "title": "బడ్జెట్‌లు",
     "add": "బడ్జెట్ చేర్చు",
@@ -526,9 +517,9 @@
     "under_budget": "బడ్జెట్ లోపల",
     "exceeded": "మించిపోయింది",
     "health": "Budget Health",
-    "set_count": "{{}} budgets set",
-    "over_count": "{{}} over",
-    "near_limit_count": "{{}} near limit",
+    "set_count": "{{count}} budgets set",
+    "over_count": "{{count}} over",
+    "near_limit_count": "{{count}} near limit",
     "ai_suggestions": "AI Budget Suggestions",
     "monthly_limit": "Monthly limit",
     "create": "Create Budget",
@@ -538,19 +529,18 @@
     "budget_label": "Budget",
     "actual_label": "Actual",
     "no_budgets_desc": "Set spending limits for each expense category to stay on track",
-    "last_month_label": "Last month: {{}}",
-    "remaining_label": "{{}} left",
+    "last_month_label": "Last month: {{amount}}",
+    "remaining_label": "{{amount}} left",
     "daily_avg": "Daily avg",
-    "over_by": "Over budget by {{}}",
-    "only_remaining": "Only {{}} remaining ({{}}% left)",
-    "on_track": "On track — {{}} remaining",
+    "over_by": "Over budget by {{amount}}",
+    "only_remaining": "Only {{amount}} remaining ({{percent}}% left)",
+    "on_track": "On track — {{amount}} remaining",
     "vs_last_month": "vs last month",
     "budget_updated": "Budget updated!",
-    "suggestion_applied": "Budget for {{}} updated to {{}}",
+    "suggestion_applied": "Budget for {{category}} updated to {{amount}}",
     "enter_valid_limit": "Enter a valid budget limit",
     "budget_created": "Budget created!"
   },
-
   "emis": {
     "title": "EMI కేంద్రం",
     "add": "EMI చేర్చు",
@@ -579,7 +569,6 @@
     "overdue": "గడువు మీరిన",
     "due_soon": "త్వరలో గడువు"
   },
-
   "networth": {
     "title": "నికర విలువ",
     "accounts": "ఖాతాలు",
@@ -612,7 +601,6 @@
       "other": "ఇతర"
     }
   },
-
   "health": {
     "title": "ఆర్థిక ఆరోగ్యం",
     "score": "ఆరోగ్య స్కోరు",
@@ -638,7 +626,7 @@
     "doing_great_desc": "Your finances are on track. Keep up the good work!",
     "overspent_budgets": "Overspent Budgets",
     "budgets_warning": "Budgets at Warning Level",
-    "budgets_warning_desc": "{{}} budget(s) have reached 80%+ of their limit",
+    "budgets_warning_desc": "{{count}} budget(s) have reached 80%+ of their limit",
     "priority_high": "High Priority",
     "priority_medium": "Medium",
     "priority_suggestion": "Suggestion",
@@ -646,9 +634,8 @@
     "no_data_desc": "Add transactions to see your financial health score",
     "out_of_100": "out of 100",
     "score_history": "Score History",
-    "vs_last_month": "{{}}{{}} vs last month"
+    "vs_last_month": "{{sign}}{{value}} vs last month"
   },
-
   "insights": {
     "title": "అంతర్దృష్టులు",
     "no_insights": "ఇంకా అంతర్దృష్టులు అందుబాటులో లేవు",
@@ -659,7 +646,6 @@
     "spending_pattern": "ఖర్చు విధానం",
     "summary": "సారాంశం"
   },
-
   "timeline": {
     "title": "కాలక్రమం",
     "all": "అన్నీ",
@@ -667,7 +653,6 @@
     "expense": "ఖర్చు",
     "no_events": "ఈవెంట్‌లు ఏవీ కనుగొనబడలేదు"
   },
-
   "search": {
     "title": "శోధన",
     "placeholder": "లావాదేవీలు, వ్యక్తులు, గమనికలను శోధించు...",
@@ -677,7 +662,6 @@
     "people": "వ్యక్తులు",
     "notes": "గమనికలు"
   },
-
   "documents": {
     "title": "డాక్యుమెంట్ భద్రపరచు",
     "add": "డాక్యుమెంట్ చేర్చు",
@@ -713,7 +697,6 @@
       "other": "ఇతర"
     }
   },
-
   "statements": {
     "title": "స్టేట్‌మెంట్ కేంద్రం",
     "generate": "స్టేట్‌మెంట్ రూపొందించు",
@@ -748,19 +731,18 @@
     "networth_snap_desc": "అన్ని ఖాతాలు, అప్పులు మరియు నగదు బ్యాలెన్స్‌తో సహా మీ ప్రస్తుత నికర విలువ స్నాప్‌షాట్ రూపొందిస్తుంది.",
     "generating_btn": "రూపొందిస్తోంది...",
     "generate_btn": "నివేదిక రూపొందించు",
-    "saved_toast": "{{}} పేజీ నివేదిక సేవ్ చేయబడింది!",
+    "saved_toast": "{{count}} పేజీ నివేదిక సేవ్ చేయబడింది!",
     "generated_toast": "నివేదిక రూపొందించబడింది",
     "saved_again_toast": "నివేదిక సేవ్ చేయబడింది!",
     "failed_toast": "నివేదిక రూపొందించడంలో విఫలమైంది",
     "share_unsupported_toast": "భాగస్వామ్యం మద్దతు లేదు"
   },
-
   "people": {
     "title": "వ్యక్తులు",
     "search": "వ్యక్తులను శోధించు...",
     "no_people": "వ్యక్తులు ఎవరూ కనుగొనబడలేదు",
     "no_people_desc": "లావాదేవీలు మరియు అప్పు రికార్డ్‌ల నుండి వ్యక్తులు కనిపిస్తారు",
-    "transactions_with": "{{}} తో లావాదేవీలు",
+    "transactions_with": "{{name}} తో లావాదేవీలు",
     "no_transactions": "ఈ వ్యక్తితో లావాదేవీలు లేవు",
     "borrow_lend": "అప్పు & అప్పు ఇవ్వడం",
     "you_lent": "మీరు అప్పు ఇచ్చారు",
@@ -768,7 +750,6 @@
     "received": "అందుకున్నది",
     "sent": "పంపినది"
   },
-
   "relationships": {
     "title": "సంబంధాల కేంద్రం",
     "no_relationships": "సంబంధాలు ఏవీ కనుగొనబడలేదు",
@@ -779,7 +760,6 @@
     "add_link": "లింక్ జోడించు",
     "remove_link": "లింక్ తొలగించు"
   },
-
   "reports": {
     "title": "నివేదికలు & ఎగుమతి",
     "generate_report": "నివేదిక రూపొందించు",
@@ -810,7 +790,6 @@
     "no_data": "ఎగుమతి చేయడానికి డేటా లేదు",
     "no_data_desc": "నివేదికలను రూపొందించడానికి లావాదేవీలను జోడించండి"
   },
-
   "review": {
     "title": "సమీక్ష కేంద్రం",
     "pending_review": "సమీక్ష పెండింగ్‌లో",
@@ -819,7 +798,6 @@
     "skip": "దాటవేయి",
     "approve": "ఆమోదించు"
   },
-
   "backup": {
     "title": "బ్యాకప్ & పునరుద్ధరణ",
     "create_backup": "బ్యాకప్ సృష్టించు",
@@ -835,7 +813,6 @@
     "restore_warning": "ఇది ఇప్పటికే ఉన్న మొత్తం డేటాను భర్తీ చేస్తుంది",
     "encryption_password": "ఎన్‌క్రిప్షన్ పాస్‌వర్డ్"
   },
-
   "data_quality": {
     "title": "డేటా నాణ్యత",
     "score": "డేటా నాణ్యత స్కోరు",
@@ -856,10 +833,9 @@
     "low": "తక్కువ",
     "all_clear": "అన్నీ సరే",
     "all_clear_desc": "డేటా నాణ్యత సమస్యలు లేవు. మీ డేటా మంచి స్థితిలో ఉంది!",
-    "issues_count": "{{}} సమస్య",
-    "issues_count_plural": "{{}} సమస్యలు"
+    "issues_count": "{{count}} సమస్య",
+    "issues_count_plural": "{{count}} సమస్యలు"
   },
-
   "diagnostics": {
     "title": "డయాగ్నోస్టిక్స్",
     "storage": "నిల్వ",
@@ -872,7 +848,6 @@
     "export_logs": "లాగ్‌లను ఎగుమతి చేయి",
     "all_clear": "అన్ని సిస్టమ్‌లు పనిచేస్తున్నాయి"
   },
-
   "errors": {
     "general": "ఏదో తప్పు జరిగింది",
     "not_found": "పేజీ కనుగొనబడలేదు",
@@ -882,7 +857,6 @@
     "invalid_data": "చెల్లని డేటా",
     "retry": "మళ్ళీ ప్రయత్నించండి"
   },
-
   "notifications": {
     "channel_name": "Expense Tracker - ShyBlack",
     "channel_description": "Expense Tracker - ShyBlack కోసం ఆర్థిక నోటిఫికేషన్‌లు",
@@ -908,10 +882,7 @@
       "title": "బ్యాకప్ పూర్తయింది",
       "body": "మీ డేటా విజయవంతంగా బ్యాకప్ చేయబడింది"
     },
-    "restore_complete": {
-      "title": "పునరుద్ధరణ పూర్తయింది",
-      "body": "మీ డేటా విజయవంతంగా పునరుద్ధరించబడింది"
-    },
+    "restore_complete": "పునరుద్ధరణ పూర్తయింది",
     "export_finished": {
       "title": "ఎగుమతి పూర్తయింది",
       "body": "మీ ఎగుమతి డౌన్‌లోడ్ కోసం సిద్ధంగా ఉంది"
@@ -920,10 +891,7 @@
       "title": "బడ్జెట్ అలర్ట్",
       "body": "{{body}}"
     },
-    "goal_achieved": {
-      "title": "లక్ష్యం సాధించబడింది!",
-      "body": "{{body}}"
-    },
+    "goal_achieved": "లక్ష్యం సాధించబడింది!",
     "debt_reminder": {
       "title": "అప్పు రిమైండర్",
       "body": "{{body}}"
@@ -965,18 +933,16 @@
     "transaction_added": "లావాదేవీ జోడించబడింది",
     "transaction_updated": "లావాదేవీ నవీకరించబడింది",
     "transaction_deleted": "లావాదేవీ తొలగించబడింది",
-    "budget_exceeded": "{{}} కోసం బడ్జెట్ మించిపోయింది",
+    "budget_exceeded": "{{category}} కోసం బడ్జెట్ మించిపోయింది",
     "emi_due": "రేపు EMI గడువు",
-    "goal_achieved": "లక్ష్యం సాధించబడింది!",
     "backup_created": "బ్యాకప్ సృష్టించబడింది",
-    "restore_complete": "పునరుద్ధరణ పూర్తయింది",
     "file_saved": "ఫైల్ విజయవంతంగా సేవ్ చేయబడింది",
     "file_shared": "ఫైల్ భాగస్వామ్యం చేయబడింది",
     "file_downloaded": "ఫైల్ డౌన్‌లోడ్ చేయబడింది",
     "settings_saved": "సెట్టింగ్‌లు సేవ్ చేయబడ్డాయి",
     "csv_exported": "CSV ఎగుమతి చేయబడింది!",
     "statement_generated": "నివేదిక రూపొందించబడింది!",
-    "pdf_saved": "{{}} పేజీ PDF సేవ్ చేయబడింది!",
+    "pdf_saved": "{{count}} పేజీ PDF సేవ్ చేయబడింది!",
     "file_saved_unknown": "ఫైల్ సేవ్ చేయబడింది కానీ స్థానం తెలియదు",
     "share_unsupported": "భాగస్వామ్యం మద్దతు లేదు",
     "download_failed": "డౌన్‌లోడ్ విఫలమైంది",
@@ -986,14 +952,13 @@
     "pdf_generate_failed": "PDF రూపొందించడంలో విఫలమైంది",
     "savings_goal_updated": "పొదుపు లక్ష్యం నవీకరించబడింది"
   },
-
   "time": {
     "today": "ఈ రోజు",
     "yesterday": "నిన్న",
     "tomorrow": "రేపు",
-    "days_ago": "{{}} రో క్రితం",
-    "hours_ago": "{{}} గం క్రితం",
-    "minutes_ago": "{{}} ని క్రితం",
+    "days_ago": "{{count}} రో క్రితం",
+    "hours_ago": "{{count}} గం క్రితం",
+    "minutes_ago": "{{count}} ని క్రితం",
     "just_now": "ఇప్పుడే",
     "january": "జనవరి",
     "february": "ఫిబ్రవరి",
@@ -1026,22 +991,45 @@
     "fri": "శుక్ర",
     "sat": "శని"
   },
-
   "currency": {
     "inr": "₹",
     "usd": "$",
     "eur": "€"
   },
-
-  "months_short": ["జన", "ఫిబ్ర", "మార్చి", "ఏప్రి", "మే", "జూన్", "జూలై", "ఆగ", "సెప్టెం", "అక్టో", "నవం", "డిసెం"],
-  "months_full": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"],
-
+  "months_short": [
+    "జన",
+    "ఫిబ్ర",
+    "మార్చి",
+    "ఏప్రి",
+    "మే",
+    "జూన్",
+    "జూలై",
+    "ఆగ",
+    "సెప్టెం",
+    "అక్టో",
+    "నవం",
+    "డిసెం"
+  ],
+  "months_full": [
+    "జనవరి",
+    "ఫిబ్రవరి",
+    "మార్చి",
+    "ఏప్రిల్",
+    "మే",
+    "జూన్",
+    "జూలై",
+    "ఆగస్టు",
+    "సెప్టెంబర్",
+    "అక్టోబర్",
+    "నవంబర్",
+    "డిసెంబర్"
+  ],
   "account_center": {
     "title": "ఖాతాలు",
     "search_placeholder": "ఖాతాలను వెతకండి...",
     "linked_emis": "లింక్ చేసిన EMIలు",
     "recent_transfers": "ఇటీవలి బదిలీలు",
-    "transactions_count": "లావాదేవీలు ({{}})",
+    "transactions_count": "లావాదేవీలు ({{count}})",
     "no_transactions": "ఈ ఖాతాకు లావాదేవీలు లేవు",
     "no_accounts": "ఖాతాలు లేవు",
     "no_matching": "సరిపోలే ఖాతాలు లేవు",
@@ -1052,7 +1040,6 @@
     "type_wallet": "వాలెట్",
     "add": "జోడించు"
   },
-
   "review_center": {
     "title": "ఆర్థిక సమీక్ష",
     "no_data_title": "డేటా లేదు",
@@ -1061,16 +1048,15 @@
     "tab_quarterly": "త్రైమాసిక",
     "tab_yearly": "వార్షిక",
     "savings": "పొదుపు",
-    "tx_rate_summary": "{{}} లావాదేవీలు · {{}}% పొదుపు రేటు",
+    "tx_rate_summary": "{{count}} లావాదేవీలు · {{rate}}% పొదుపు రేటు",
     "top_spending": "అత్యధిక వ్యయం",
     "debts_owed": "చెల్లించాల్సిన అప్పులు",
     "debts_borrowed": "తీసుకున్న అప్పులు",
     "active_emis": "క్రియాశీల EMIలు",
     "goal_savings": "లక్ష్య పొదుపు",
-    "active_count": "{{}} క్రియాశీల",
-    "monthly_total": "{{}}/నె"
+    "active_count": "{{count}} క్రియాశీల",
+    "monthly_total": "{{amount}}/నె"
   },
-
   "trends_page": {
     "title": "ట్రెండ్స్",
     "no_data_title": "డేటా లేదు",
@@ -1081,19 +1067,18 @@
     "debt_reduction": "అప్పు తగ్గింపు పురోగతి",
     "emi_progress": "EMI పురోగతి",
     "goal_achievement": "లక్ష్య సాధన",
-    "txns_count": "{{}} లావాదేవీలు",
+    "txns_count": "{{count}} లావాదేవీలు",
     "they_owe": "వారు చెల్లించాలి",
     "you_owe": "మీరు చెల్లించాలి",
-    "no_data_for_tab": "{{}} కోసం డేటా లేదు",
+    "no_data_for_tab": "{{tab}} కోసం డేటా లేదు",
     "tab_monthly": "నెలవారీ",
     "tab_savings": "పొదుపు",
     "tab_category": "వర్గాలు",
     "tab_debts": "అప్పులు",
     "tab_emis": "EMIలు",
     "tab_goals": "లక్ష్యాలు",
-    "months_remaining": "{{}}నె మిగిలి"
+    "months_remaining": "{{count}}నె మిగిలి"
   },
-
   "emi_widget": {
     "title": "EMI సారాంశం",
     "active": "క్రియాశీల",
@@ -1102,13 +1087,12 @@
     "seven_days": "7 రోజులు",
     "due_today": "ఈ రోజు గడువు",
     "due_tomorrow": "రేపు గడువు",
-    "due_in_days": "{{}} రోజుల్లో గడువు",
+    "due_in_days": "{{count}} రోజుల్లో గడువు",
     "view_all": "అన్ని EMIలు చూడండి"
   },
-
   "pin_lock": {
     "enter_pin_prompt": "అన్‌లాక్ చేయడానికి PIN నమోదు చేయండి",
-    "try_again_cooldown": "{{}} సెకన్లలో మళ్ళీ ప్రయత్నించండి",
+    "try_again_cooldown": "{{count}} సెకన్లలో మళ్ళీ ప్రయత్నించండి",
     "unlock": "అన్‌లాక్",
     "use_fingerprint": "వేలిముద్ర వినియోగించండి",
     "forgot_pin": "PIN మర్చిపోయారా?",
@@ -1117,20 +1101,18 @@
     "confirm_reset": "రీసెట్ నిర్ధారించండి",
     "confirm_reset_warning": "ఇది మీ అన్ని డేటాను శాశ్వతంగా తొలగిస్తుంది.",
     "too_many_attempts": "చాలా ఎక్కువ విఫల ప్రయత్నాలు. రీసెట్ అవసరం.",
-    "wait_cooldown": "చాలా ఎక్కువ ప్రయత్నాలు. {{}} సెకన్లు వేచి ఉండండి.",
-    "wrong_pin_with_count": "తప్పు PIN ({{}} ప్రయత్నాలు మిగిలి)",
+    "wait_cooldown": "చాలా ఎక్కువ ప్రయత్నాలు. {{count}} సెకన్లు వేచి ఉండండి.",
+    "wrong_pin_with_count": "తప్పు PIN ({{count}} ప్రయత్నాలు మిగిలి)",
     "wrong_pin": "తప్పు PIN",
     "unlock_failed": "అన్‌లాక్ విఫలమైంది. మళ్ళీ ప్రయత్నించండి.",
     "biometric_failed": "బయోమెట్రిక్ అన్‌లాక్ విఫలమైంది. PIN వినియోగించండి.",
     "del": "తొలగించు"
   },
-
   "financial_score": {
     "subtitle": "ఆర్థిక ఆరోగ్య స్కోరు",
     "factors_one": "1 కారకం",
-    "factors": "{{}} కారకాలు"
+    "factors": "{{count}} కారకాలు"
   },
-
   "error_page": {
     "section_crashed": "ఈ విభాగం క్రాష్ అయింది",
     "go_to_dashboard": "డాష్‌బోర్డ్‌కు వెళ్ళండి",
@@ -1139,30 +1121,26 @@
     "reload_app": "యాప్ తిరిగి లోడ్ చేయండి",
     "reset_local_data": "స్థానిక డేటా రీసెట్ చేయండి",
     "encrypted_storage": "ఎన్‌క్రిప్టెడ్ ఆఫ్‌లైన్ నిల్వ",
-    "error_code": "లోపం కోడ్: {{}} · స్వయంచాలక పునరుద్ధరణ క్రియాశీలం"
+    "error_code": "లోపం కోడ్: {{code}} · స్వయంచాలక పునరుద్ధరణ క్రియాశీలం"
   },
-
   "related_items": {
     "title": "లింక్ చేసిన అంశాలు",
     "link": "లింక్",
     "no_links": "ఇంకా లింక్ చేసిన అంశాలు లేవు. రికార్డులను కనెక్ట్ చేయడానికి \"లింక్\" నొక్కండి.",
     "label_placeholder": "లేబుల్ (ఐచ్ఛికం)"
   },
-
   "savings_progress": {
-    "remaining": "{{}} మిగిలి",
+    "remaining": "{{amount}} మిగిలి",
     "completed": "లక్ష్యం సాధించారు! చాలా బాగుంది!"
   },
-
   "debt_card": {
     "status_pending": "పెండింగ్",
-    "due": "గడువు {{}}",
+    "due": "గడువు {{date}}",
     "repaid_suffix": "చెల్లించారు",
     "record_repayment": "చెల్లింపు నమోదు చేయండి",
     "make_payment": "చెల్లించండి",
     "due_prefix": "గడువు"
   },
-
   "quick_actions": {
     "transaction": "లావాదేవీ",
     "emi": "EMI",
@@ -1176,7 +1154,6 @@
     "calendar": "క్యాలెండర్",
     "emis": "EMIలు"
   },
-
   "empty_states": {
     "transactions_title": "ఇంకా లావాదేవీలు లేవు",
     "transactions_desc": "మీ మొదటి ఆదాయం లేదా వ్యయాన్ని జోడించడం ద్వారా మీ ఆర్థిక వ్యవహారాలను ట్రాక్ చేయడం ప్రారంభించండి.",
@@ -1200,7 +1177,6 @@
     "default_desc": "మీరు యాప్‌ను ఉపయోగిస్తున్న కొద్దీ ఈ విభాగం నిండుతుంది.",
     "default_hint": "ప్రారంభించడానికి ఇతర ఫీచర్‌లను అన్వేషించండి."
   },
-
   "app": {
     "press_back_exit": "నిష్క్రమించడానికి మళ్ళీ బ్యాక్ నొక్కండి"
   }

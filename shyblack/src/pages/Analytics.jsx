@@ -137,7 +137,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null
 }
 
-export default function Analytics() {
+export default function Analytics({ onNavigate }) {
   const { t } = useTranslation()
   const { transactions } = useFinance()
   const [viewMode, setViewMode] = useState('overview')
@@ -182,7 +182,7 @@ export default function Analytics() {
     })
     return Object.entries(expenseByCat).map(([cat, amount]) => {
       const catInfo = EXPENSE_CATEGORIES.find((c) => c.id === cat)
-      return { name: catInfo?.label || cat, value: amount }
+      return { id: cat, name: catInfo?.label || cat, value: amount }
     }).sort((a, b) => b.value - a.value)
   }, [normalTx, year, month])
 
@@ -395,13 +395,13 @@ export default function Analytics() {
                 </div>
                 <div className="flex-1 w-full space-y-2">
                   {categoryData.slice(0, 6).map((item, index) => (
-                    <div key={item.name} className="flex items-center justify-between py-0.5">
+                    <button key={item.name} onClick={() => onNavigate?.('category-detail', { categoryId: item.id })} className="w-full flex items-center justify-between py-1.5 text-left">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                         <span className="text-xs text-gray-400 truncate">{item.name}</span>
                       </div>
                       <span className="text-xs font-semibold text-white tabular-nums ml-2 shrink-0">{formatCurrency(item.value)}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

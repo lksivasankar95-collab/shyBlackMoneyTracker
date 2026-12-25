@@ -2,6 +2,7 @@ import { getMonthlyData, compareSpending } from './analytics'
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { ALL_CATEGORIES } from './constants'
 import { isOpenDebt } from './debts'
+import { toDateStr } from './dates'
 
 const CATEGORY_WEIGHTS = {
   incomeStability: 10,
@@ -239,7 +240,7 @@ function scoreConsistency(transactions) {
   for (let i = 0; i < 365; i++) {
     const d = new Date(now)
     d.setDate(d.getDate() - i)
-    const dateStr = d.toISOString().split('T')[0]
+    const dateStr = toDateStr(d)
     if (dates.has(dateStr)) { streak++ }
     else if (i > 0) break
   }

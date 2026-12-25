@@ -9,7 +9,7 @@ global.localStorage = {
   get length() { return Object.keys(store).length },
   key: (i) => Object.keys(store)[i] ?? null,
 }
-global.crypto = {
+const fakeCrypto = {
   getRandomValues: (arr) => { for (let i = 0; i < arr.length; i++) arr[i] = 1; return arr },
   subtle: {
     importKey: async () => ({}),
@@ -17,6 +17,8 @@ global.crypto = {
     digest: async () => new Uint8Array(32).buffer,
   },
 }
+// Node 19+ exposes crypto as a getter-only global, so plain assignment throws.
+Object.defineProperty(globalThis, 'crypto', { value: fakeCrypto, configurable: true, writable: true })
 global.document = { hidden: false }
 
 const privacy = await import('../utils/privacy.js')

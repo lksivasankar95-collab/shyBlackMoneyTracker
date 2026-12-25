@@ -9,6 +9,7 @@ import { formatCurrency } from '../utils/helpers'
 import { generateEmiStatement, generateLedgerStatement, generateMonthlyStatement, generateNetWorthStatement } from '../utils/statementGenerator'
 import { downloadBlob, shareBlob, openFileNative } from '../utils/downloadUtils'
 import { useToast } from '../components/Toast'
+import { toDateStr } from '../utils/dates'
 
 export default function StatementCenterPage({ onNavigate }) {
   const { t } = useTranslation()
@@ -67,7 +68,7 @@ export default function StatementCenterPage({ onNavigate }) {
       }
       if (result) {
         setGenerated(result)
-        const filename = `${typeMap[selectedType] || 'Statement'}_${new Date().toISOString().split('T')[0]}.pdf`
+        const filename = `${typeMap[selectedType] || 'Statement'}_${toDateStr()}.pdf`
         const saveResult = await downloadBlob(result.blob, filename)
         if (saveResult.success) {
           setDownloadResult(saveResult)
@@ -88,14 +89,14 @@ export default function StatementCenterPage({ onNavigate }) {
   const handleOpenPDF = useCallback(async () => {
     if (!generated?.blob) return
     const typeMap = { emi: 'EMI_Statement', ledger: 'Ledger_Statement', monthly: 'Monthly_Statement', networth: 'NetWorth_Statement' }
-    const filename = `${typeMap[selectedType] || 'Statement'}_${new Date().toISOString().split('T')[0]}.pdf`
+    const filename = `${typeMap[selectedType] || 'Statement'}_${toDateStr()}.pdf`
     await openFileNative(generated.blob, filename)
   }, [generated, selectedType])
 
   const handleDownload = useCallback(async () => {
     if (!generated) return
     const typeMap = { emi: 'EMI_Statement', ledger: 'Ledger_Statement', monthly: 'Monthly_Statement', networth: 'NetWorth_Statement' }
-    const filename = `${typeMap[selectedType] || 'Statement'}_${new Date().toISOString().split('T')[0]}.pdf`
+    const filename = `${typeMap[selectedType] || 'Statement'}_${toDateStr()}.pdf`
     const result = await downloadBlob(generated.blob, filename)
     if (result.success) {
       setDownloadResult(result)
@@ -106,7 +107,7 @@ export default function StatementCenterPage({ onNavigate }) {
 
   const handleShare = useCallback(async () => {
     if (!generated) return
-    const filename = `Statement_${new Date().toISOString().split('T')[0]}.pdf`
+    const filename = `Statement_${toDateStr()}.pdf`
     const result = await shareBlob(generated.blob, filename, 'Expense Tracker Statement')
     if (result.shared) {
       addToast(t('statements.saved_again_toast'), 'success')

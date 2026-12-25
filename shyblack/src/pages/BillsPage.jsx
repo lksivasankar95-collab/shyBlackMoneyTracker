@@ -4,11 +4,12 @@ import { useFinance } from '../hooks/useFinance'
 import { useTranslation } from '../i18n'
 import { useToast } from '../components/Toast'
 import { formatCurrency } from '../utils/helpers'
-import { getBills, addBill, updateBill, deleteBill, markBillPaid, getBillStats, BILL_TYPES } from '../utils/bills'
+import { getBills, addBill, updateBill, deleteBill, markBillPaid, getBillStats, getNextUnpaidDueDate, BILL_TYPES } from '../utils/bills'
 import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import ConfirmationModal from '../components/ConfirmationModal'
 import Modal from '../components/Modal'
+import { toDateStr, parseDateStr } from '../utils/dates'
 
 const BILL_ICONS = {
   Zap, Wifi, Smartphone, Droplets, Flame, Shield, CreditCard, Banknote, Receipt,
@@ -20,60 +21,15 @@ function getBillIcon(typeId) {
   return BILL_ICONS[iconName] || Receipt
 }
 
-function getNextUnpaidDueDate(bill) {
-  if (!bill.paidDates || bill.paidDates.length === 0) return bill.dueDate
-  const paid = new Set(bill.paidDates)
-  const d = new Date(bill.dueDate)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  let maxIter = 24
-  while (maxIter-- > 0) {
-    const dateStr = d.toISOString().split('T')[0]
-    if (!paid.has(dateStr)) {
-      if (bill.recurring && d < today) {
-        d.setMonth(d.getMonth() + 1)
-        continue
-      }
-      return dateStr
-    }
-    if (bill.recurring) {
-      d.setMonth(d.getMonth() + 1)
-    } else {
-      break
-    }
-  }
-  return bill.dueDate
-}
-
 function getBillStatus(bill) {
-  const dueStr = getNextUnpaidDueDate(bill)
-  const today = new Date().toISOString().split('T')[0]
   if (!bill.active) return 'inactive'
-  if (!bill.paidDates || bill.paidDates.length === 0) {
-    if (dueStr < today) return 'overdue'
-    if (dueStr === today) return 'due_today'
-    return 'upcoming'
-  }
-  const lastPaid = [...bill.paidDates].sort().pop()
-  if (bill.recurring) {
-    const nextDate = new Date(bill.dueDate)
-    const paidDatesSet = new Set(bill.paidDates)
-    let maxIter = 24
-    while (maxIter-- > 0) {
-      const ds = nextDate.toISOString().split('T')[0]
-      if (!paidDatesSet.has(ds)) {
-        if (ds < today) return 'overdue'
-        if (ds === today) return 'due_today'
-        return 'upcoming'
-      }
-      nextDate.setMonth(nextDate.getMonth() + 1)
-    }
-    return 'paid'
-  }
-  if (lastPaid >= today) return 'paid'
-  const nextUnpaid = getNextUnpaidDueDate(bill)
-  if (nextUnpaid < today) return 'overdue'
-  if (nextUnpaid === today) return 'due_today'
+  const due = getNextUnpaidDueDate(bill)
+  if (!due) return 'paid'
+  const today = toDateStr()
+  if (due < today) return 'overdue'
+  if (due === today) return 'due_today'
+  // This month's cycle is settled and the next one is still ahead.
+  if (bill.recurring && due !== bill.dueDate && due.slice(0, 7) > today.slice(0, 7)) return 'paid'
   return 'upcoming'
 }
 
@@ -100,7 +56,7 @@ export default function BillsPage({ _onNavigate }) {
     const nextMonth = new Date()
     nextMonth.setMonth(nextMonth.getMonth() + 1)
     setForm({
-      type: 'electricity', name: '', amount: '', dueDate: nextMonth.toISOString().split('T')[0],
+      type: 'electricity', name: '', amount: '', dueDate: toDateStr(nextMonth),
       recurring: false, reminderDays: 3, notes: '',
     })
   }, [])
@@ -145,7 +101,7 @@ export default function BillsPage({ _onNavigate }) {
     setPayTarget(bill)
     setPaymentForm({
       amount: String(bill.amount || ''),
-      date: new Date().toISOString().split('T')[0],
+      date: toDateStr(),
       accountId: '',
     })
   }, [])
@@ -162,7 +118,7 @@ export default function BillsPage({ _onNavigate }) {
       return
     }
 
-    const dueDate = getNextUnpaidDueDate(payTarget)
+    const dueDate = getNextUnpaidDueDate(payTarget) || payTarget.dueDate
     const transaction = addTransaction({
       type: 'expense',
       amount,
@@ -281,11 +237,10 @@ export default function BillsPage({ _onNavigate }) {
           {filteredBills.map((bill) => {
             const Icon = getBillIcon(bill.type)
             const status = bill._status
-            const dueStr = getNextUnpaidDueDate(bill)
-            const dueDate = new Date(dueStr)
+            const dueDate = parseDateStr(getNextUnpaidDueDate(bill) || bill.dueDate)
             const now = new Date()
             now.setHours(0, 0, 0, 0)
-            const diffDays = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24))
+            const diffDays = Math.round((dueDate - now) / (1000 * 60 * 60 * 24))
 
             return (
               <GlassCard key={bill.id} className={status === 'overdue' ? 'border-red-500/20' : status === 'due_today' ? 'border-amber-500/20' : ''}>

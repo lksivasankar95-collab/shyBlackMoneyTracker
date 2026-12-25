@@ -1,5 +1,6 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 import { getEmiSummary } from './emi'
+import { toDateStr } from './dates'
 
 export function getForecastConfig() {
   return safeStorage.get(STORAGE_KEYS.FORECAST_CONFIG, {
@@ -127,7 +128,7 @@ export function calculateCashFlowForecast({
 
     months.push({
       month: monthLabel,
-      date: forecastDate.toISOString().split('T')[0],
+      date: toDateStr(forecastDate),
       income: projectedIncome,
       expenses: projectedExpenses,
       netCashflow: baseNet,

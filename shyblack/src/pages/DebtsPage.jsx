@@ -15,6 +15,7 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import AddDebtModal from '../components/AddDebtModal'
 import ConfirmationModal from '../components/ConfirmationModal'
+import { toDateStr } from '../utils/dates'
 
 const TYPE_OPTIONS = [
   { id: 'all', label: 'debts.all' },
@@ -441,7 +442,7 @@ export default function DebtsPage({ _onNavigate }) {
                         {stmt.settlementDate && (
                           <>
                             <span className="text-gray-600">{t('debts.settled')}</span>
-                            <span className="font-semibold text-right text-emerald-400">{formatDate(new Date(stmt.settlementDate).toISOString().split('T')[0])}</span>
+                            <span className="font-semibold text-right text-emerald-400">{formatDate(toDateStr(new Date(stmt.settlementDate)))}</span>
                           </>
                         )}
                         {ledger.notes && (

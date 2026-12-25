@@ -1,7 +1,9 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
 
 const SNAPSHOT_KEY = `${STORAGE_KEYS.SNAPSHOT}_chain`
-const MAX_SNAPSHOTS = 0
+// Every saved change adds a snapshot of up to 200 transactions. Without a cap the
+// chain fills the 5 MB localStorage quota and new entries silently stop saving.
+const MAX_SNAPSHOTS = 5
 const SNAPSHOT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 
 function isValidTransaction(t) {
@@ -46,6 +48,7 @@ export function saveSnapshot(transactions, savingsGoal) {
     const isTruncated = transactions.length > 200
     const snapshot = {
       ts: Date.now(),
+      walletId: safeStorage.get(STORAGE_KEYS.ACTIVE_WALLET, null),
       transactions: transactions.slice(0, 200),
       totalTransactionCount: transactions.length,
       truncated: isTruncated,
@@ -72,7 +75,13 @@ export function findRecoverySnapshot(transactions) {
   if (transactions.length > 0) return null
   const onboarding = safeStorage.get(STORAGE_KEYS.ONBOARDING, {})
   if (!onboarding?.hasCompletedOnboarding) return null
-  return findLatestValidSnapshot()
+  // A new wallet is legitimately empty: never fill it from another wallet's snapshot.
+  const walletId = safeStorage.get(STORAGE_KEYS.ACTIVE_WALLET, null)
+  const wallets = safeStorage.get(STORAGE_KEYS.WALLETS, [])
+  const singleWallet = !Array.isArray(wallets) || wallets.length <= 1
+  return getSnapshotChain().find((snap) => (
+    snap.walletId ? snap.walletId === walletId : singleWallet
+  )) || null
 }
 
 export function getRecoveryChainSummary() {

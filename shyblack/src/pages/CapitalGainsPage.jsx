@@ -11,6 +11,7 @@ import {
 } from '../utils/capitalGains'
 import { formatInCurrency, getBaseCurrencyCode } from '../utils/multiCurrency'
 import { useFinance } from '../hooks/useFinance'
+import { toDateStr } from '../utils/dates'
 
 const emptyLot = { name: '', taxClass: 'equity', buyDate: '', quantity: '', buyPrice: '', fees: '' }
 const emptySell = { name: '', date: '', quantity: '', price: '', fees: '' }
@@ -168,7 +169,7 @@ export default function CapitalGainsPage({ onNavigate }) {
                     <button
                       onClick={() => {
                         setShowSell(h.name)
-                        setSellForm({ name: h.name, date: new Date().toISOString().split('T')[0], quantity: '', price: '', fees: '' })
+                        setSellForm({ name: h.name, date: toDateStr(), quantity: '', price: '', fees: '' })
                         setError('')
                       }}
                       className="btn-secondary text-xs px-3 py-1.5"

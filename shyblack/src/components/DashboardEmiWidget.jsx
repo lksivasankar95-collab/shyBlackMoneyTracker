@@ -85,7 +85,7 @@ const DashboardEmiWidget = memo(function DashboardEmiWidget({ emiSummary, onNavi
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-medium truncate">{emi.name}</p>
-                    <p className="text-[10px] text-gray-500">{formatCurrency(emi.amount)}</p>
+                    <p className="text-[10px] text-gray-500">{formatCurrency(emi.amount ?? emi.emiAmount ?? 0)}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className={`text-[10px] font-semibold ${

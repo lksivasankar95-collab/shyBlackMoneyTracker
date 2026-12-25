@@ -22,6 +22,7 @@ import GlassCard from '../components/GlassCard'
 import EmptyState from '../components/EmptyState'
 import { useToast } from '../components/Toast'
 import { ALL_CATEGORIES } from '../utils/constants'
+import { toDateStr } from '../utils/dates'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const REPORT_TYPES = [
@@ -105,7 +106,7 @@ export default function ReportsPage() {
   const getExportFilename = useCallback((ext) => {
     const pad2 = (n) => String(n + 1).padStart(2, '0')
     const ym = `${now.getFullYear()}-${pad2(now.getMonth())}`
-    const dateStr = now.toISOString().split('T')[0]
+    const dateStr = toDateStr(now)
     switch (exportScope) {
       case 'this_month':
         return `Monthly_Expense_${ym}.${ext}`
