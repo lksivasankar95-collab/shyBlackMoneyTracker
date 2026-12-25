@@ -3,6 +3,7 @@
 
 let locked = false
 let allowed = 0
+let blockedAt = 0
 const listeners = new Set()
 
 export const setReadOnly = (value) => { locked = !!value }
@@ -21,9 +22,13 @@ export function onBlocked(listener) {
 
 /** Opens the plans page, but only when a person tapped something. */
 export function notifyBlocked() {
+  blockedAt = Date.now()
   if (globalThis.navigator?.userActivation?.isActive === false) return
   listeners.forEach((listener) => listener())
 }
+
+/** True right after a change was refused, so no screen can claim it was saved. */
+export const wasJustBlocked = () => Date.now() - blockedAt < 500
 
 /** Wraps functions that change data so they do nothing while locked. */
 export function guardActions(actions) {

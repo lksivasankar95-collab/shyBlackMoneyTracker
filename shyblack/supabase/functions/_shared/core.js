@@ -6,6 +6,9 @@ export const PLANS = {
   yearly: { amount: 99900, period: 'yearly', cycles: 10 },
 }
 const HOUR = 60 * 60 * 1000
+// How long a payment page works. After that an old page cannot become a second approval.
+const PAGE_LIFE_MS = HOUR
+const PAGE_REUSE_MS = HOUR / 2
 // A renewal can take a while to clear, and Razorpay retries a failed one for days.
 const RENEWAL_GRACE_MS = 3 * 24 * HOUR
 const LIVE = ['authenticated', 'active', 'pending']
@@ -124,10 +127,10 @@ export async function handleBilling({ action, plan, device }, user, { db, razorp
     // Free or paid days that are left stay free: the first payment is taken after them.
     const start = endOf(row) - now() > HOUR ? endOf(row) : null
     const unused = subs.filter((s) => s.status === 'created')
-    const reusable = unused.find((s) => s.plan === plan && s.mode === mode && (start ? time(s.start_at) === start : !s.start_at))
+    const reusable = unused.find((s) => s.plan === plan && s.mode === mode && now() - time(s.created_at) < PAGE_REUSE_MS && (start ? time(s.start_at) === start : !s.start_at))
     for (const old of subs) {
       if (old === reusable || old.cancel_at_end) continue
-      // An old page left open must not become a second approval later.
+      // Best effort for an unused page: it stops working by itself within the hour.
       await stopNow(old, services).catch((err) => console.error('could not stop', old.id, err.message))
     }
     if (reusable) return { url: reusable.short_url }
@@ -141,6 +144,7 @@ export async function handleBilling({ action, plan, device }, user, { db, razorp
       plan_id: planId,
       total_count: cycles,
       quantity: 1,
+      expire_by: Math.floor((now() + PAGE_LIFE_MS) / 1000),
       ...(start ? { start_at: Math.floor(start / 1000) } : {}),
       notes: { app: 'expense-tracker', plan },
     })

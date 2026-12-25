@@ -28,7 +28,7 @@ function fakeDb(clock) {
     },
     openSubscriptions: async (hash) => subs.filter((s) => s.email_hash === hash && !CLOSED.includes(s.status)).map((s) => ({ ...s })),
     findSubscription: async (id, mode) => subs.find((s) => s.id === id && s.mode === mode),
-    addSubscription: async (s) => { subs.push({ status: 'created', paid_count: 0, cancel_at_end: false, ...s }) },
+    addSubscription: async (s) => { subs.push({ status: 'created', paid_count: 0, cancel_at_end: false, created_at: iso(clock.now), ...s }) },
     markCancelAtEnd: async (id) => { subs.find((s) => s.id === id).cancel_at_end = true },
     applySubscription: async ({ id, mode, status, paidCount, paidUntil }) => {
       const s = subs.find((x) => x.id === id && x.mode === mode)
@@ -161,10 +161,19 @@ describe('server billing rules', () => {
     const a = await ask({ action: 'checkout', plan: 'yearly' })
     expect(await ask({ action: 'checkout', plan: 'yearly' })).toEqual(a)
     expect(razorpay.createSubscription).toHaveBeenCalledTimes(1)
+    expect(razorpay.remote.sub_0.expire_by).toBe(clock.now / 1000 + 3600)
     await ask({ action: 'checkout', plan: 'monthly' })
     expect(razorpay.remote.sub_0.status).toBe('cancelled')
     charge('sub_1', clock.now, clock.now + 30 * DAY)
     await expect(ask({ action: 'checkout', plan: 'yearly' })).rejects.toMatchObject({ code: 'already_on' })
+  })
+
+  it('makes a new page when the old one is about to stop working', async () => {
+    await lapse()
+    await ask({ action: 'checkout', plan: 'yearly' })
+    clock.now += 45 * 60 * 1000
+    expect((await ask({ action: 'checkout', plan: 'yearly' })).url).toContain('sub_1')
+    expect(razorpay.remote.sub_0.status).toBe('cancelled')
   })
 
   it('cancelling keeps the paid days, then locks', async () => {

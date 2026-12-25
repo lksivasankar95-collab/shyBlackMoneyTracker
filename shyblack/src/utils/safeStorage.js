@@ -95,6 +95,8 @@ export const safeStorage = {
 
   set(key, value) {
     if (USER_DATA.has(key) && isReadOnly()) {
+      // Some screens change the cached object before saving it.
+      invalidateCache(key)
       notifyBlocked()
       return false
     }

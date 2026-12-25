@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react'
 import { tr, trLabel } from '../i18n'
+import { wasJustBlocked } from '../utils/readOnly'
 import { CheckCircle, XCircle, AlertCircle, AlertTriangle, RotateCcw, X } from 'lucide-react'
 
 const ToastContext = createContext()
@@ -94,6 +95,7 @@ export function ToastProvider({ children }) {
   }, [])
 
   const addToast = useCallback((message, type = 'success', duration = 3000, undoAction = null, action = null) => {
+    if (type === 'success' && wasJustBlocked()) return
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
     setToasts((prev) => [...prev, { id, message, type, duration, undoAction, action }])
     if (duration > 0) {

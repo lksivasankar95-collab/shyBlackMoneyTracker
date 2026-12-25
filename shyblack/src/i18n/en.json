@@ -3365,7 +3365,7 @@
     "pay_note": "Opens Razorpay in your browser. Approve UPI autopay there, then come back here. It renews by itself until you cancel. Free or paid days you still have are used first.",
     "check_btn": "I have approved it, check now",
     "waiting": "Waiting for your payment…",
-    "pay_done": "Payment received. Thank you!",
+    "pay_done": "Autopay is on. Thank you!",
     "pay_not_yet": "Not approved yet. If you just did it, check again in a minute.",
     "trial_until": "Free trial: {{days}} days left, until {{date}}",
     "paid_until": "Paid until {{date}}",
