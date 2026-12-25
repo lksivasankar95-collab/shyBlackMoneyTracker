@@ -54,6 +54,7 @@ jobs:
         run: npx cap sync android
 
       - name: Configure release signing
+        id: signing
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -62,6 +63,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+
+          if [ -z "$KEYSTORE_BASE64$KEYSTORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]; then
+            echo "::warning::No signing key in the repository secrets. Building the test APK only."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           test -n "$KEYSTORE_BASE64"
           test -n "$KEYSTORE_PASSWORD"
@@ -79,18 +86,38 @@ jobs:
           EOF
 
           test -s shyblack/android/app/release-key.jks
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build test APK
+        if: steps.signing.outputs.ready == 'false'
+        working-directory: shyblack/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assemblePreview
+
+      - name: Upload test APK
+        if: steps.signing.outputs.ready == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShyBlack-Money-Tracker-Test-APK
+          path: shyblack/android/app/build/outputs/apk/preview/app-preview.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Build release APK
+        if: steps.signing.outputs.ready == 'true'
         working-directory: shyblack/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Verify release APK
+        if: steps.signing.outputs.ready == 'true'
         run: |
           test -s shyblack/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Upload signed release APK
+        if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ShyBlack-Money-Tracker-Release-APK

@@ -33,11 +33,20 @@ android {
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (keystorePropertiesFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             debuggable false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // Same code as release, but installs next to the real app under its own id,
+        // so it can be tried without the signing key and without touching real data.
+        preview {
+            initWith release
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
         }
     }
 
