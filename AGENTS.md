@@ -21,3 +21,9 @@
 
 Do NOT skip steps or use Gradle directly.
 
+
+## Release signing (always)
+
+- Every release APK is signed with the one ShyBlack release key. Never create another key, and never sign a release with a debug key: phones refuse to update an app whose key changed.
+- The key lives only in the `ANDROID_SIGNING_KEY` repository secret and the owner's private backup. This repository is public, so never commit a `.jks` file, a password or the secret's text.
+- `shyblack/android/release-cert.sha256` pins the key's public fingerprint. The build fails if the APK is signed with any other key. Do not change that file.

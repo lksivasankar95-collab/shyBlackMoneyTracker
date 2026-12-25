@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Installs the test APK, turns on the payment alert reader, and checks nothing crashes.
+# Installs the APK, turns on the payment alert reader, and checks nothing crashes.
 set -euo pipefail
-APK="$1"
-PKG=com.shyblack.finance.test
+APK="$(ls "$1"/*.apk | head -1)"
+PKG="$2"
 SERVICE="$PKG/com.shyblack.finance.PaymentNotificationService"
 
 "$ANDROID_HOME"/build-tools/35.0.0/aapt dump badging "$APK" | grep -E "^package|targetSdk|application-label:" || true
