@@ -25,6 +25,7 @@ import FinancialScore from '../components/FinancialScore'
 import NotificationBanner from '../components/NotificationBanner'
 import DashboardEmiWidget from '../components/DashboardEmiWidget'
 import QuickActions from '../components/QuickActions'
+import AccountBanner from '../components/AccountBanner'
 import { getTodaysTip } from '../utils/dailyTip'
 import { shouldShowReviewBanner } from '../utils/reminders'
 import { isMonthlyReviewBannerDismissed, dismissMonthlyReviewBanner } from '../utils/review'
@@ -304,6 +305,8 @@ const DashboardContent = memo(function DashboardContent({ onNavigate }) {
           </button>
         </div>
       )}
+
+      <AccountBanner onNavigate={onNavigate} />
 
       {/* ── Import bank statement ─────────────────────── */}
       <button

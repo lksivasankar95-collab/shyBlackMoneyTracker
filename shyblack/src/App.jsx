@@ -2,6 +2,9 @@ import { useState, useRef, useCallback, lazy, Suspense, useEffect } from 'react'
 import { FinanceProvider } from './context/FinanceContext'
 import { ToastProvider } from './components/Toast'
 import { I18nProvider } from './i18n'
+import { AccountProvider, useAccount } from './context/AccountContext'
+import LoginPage from './pages/LoginPage'
+import PlansPage from './pages/PlansPage'
 import BrandHeader from './components/BrandHeader'
 import BottomNav from './components/BottomNav'
 import AndroidBackHandler from './components/AndroidBackHandler'
@@ -139,11 +142,12 @@ const pages = {
   'merchant-analytics': MerchantAnalyticsPage,
   reconciliation: ReconciliationPage,
   'income-report': IncomeReportPage,
+  account: PlansPage,
   'auto-entry': AutoEntryPage,
 }
 
 // The floating button would cover the amounts and buttons in these lists.
-const noFabPages = ['statement-import', 'income-report']
+const noFabPages = ['statement-import', 'income-report', 'account']
 const navPages = ['dashboard', 'add', 'history', 'analytics', 'settings']
 
 function PageLoader() {
@@ -285,7 +289,8 @@ function AppContent() {
   )
 }
 
-export default function App() {
+function Main() {
+  const { state: accountState } = useAccount()
   const [isOnboarded, setIsOnboarded] = useState(() => {
     return onboardingDone()
   })
@@ -359,31 +364,33 @@ export default function App() {
     }
   }, [])
 
-  if (!isOnboarded) {
-    return (
-      <ErrorBoundary>
-        <I18nProvider>
-          <Onboarding onComplete={handleOnboardingComplete} />
-        </I18nProvider>
-      </ErrorBoundary>
-    )
-  }
+  if (accountState === 'signed_out') return <LoginPage />
+  if (!isOnboarded) return <Onboarding onComplete={handleOnboardingComplete} />
 
+  const open = accountState === 'off' || accountState === 'trial' || accountState === 'paid'
+  return (
+    <FinanceProvider>
+      <ToastProvider>
+        <LockGate isLocked={isLocked} onUnlock={handleUnlock} />
+        <PrivacyGuard />
+        {!isLocked && (open ? (
+          <>
+            <ReminderInit />
+            <AppContent />
+          </>
+        ) : <PlansPage locked />)}
+      </ToastProvider>
+    </FinanceProvider>
+  )
+}
+
+export default function App() {
   return (
     <ErrorBoundary>
       <I18nProvider>
-        <FinanceProvider>
-          <ToastProvider>
-            <LockGate isLocked={isLocked} onUnlock={handleUnlock} />
-            <PrivacyGuard />
-            {!isLocked && (
-              <>
-                <ReminderInit />
-                <AppContent />
-              </>
-            )}
-          </ToastProvider>
-        </FinanceProvider>
+        <AccountProvider>
+          <Main />
+        </AccountProvider>
       </I18nProvider>
     </ErrorBoundary>
   )

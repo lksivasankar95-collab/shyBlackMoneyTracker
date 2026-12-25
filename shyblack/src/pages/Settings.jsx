@@ -5,11 +5,10 @@ import {
   Fingerprint, Handshake, History, Database, CheckCircle2, XCircle, Bell, KeyRound, Landmark,
   Calendar, Zap, Sparkles, Smartphone, Receipt as ReceiptIcon, BarChart3, ShieldCheck, Info, ExternalLink,
   Sun, Moon, Coins, RefreshCcw, FileSpreadsheet, Users, Wand2, Calculator, Store, Link as LinkIcon,
-  Tag, Plus, Wallet, BellRing,
-} from 'lucide-react'
+  Tag, Plus, Wallet, BellRing, UserRound } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance'
 import { useToast } from '../components/Toast'
-import { useTranslation, tr, trLabel } from '../i18n'
+import { useTranslation, tr, trLabel, dateLocale } from '../i18n'
 import GlassCard from '../components/GlassCard'
 import Modal from '../components/Modal'
 import ConfirmationModal from '../components/ConfirmationModal'
@@ -27,6 +26,8 @@ import { requestNotificationPermission, checkNotificationPermission } from '../u
 import { isPinSet, setPin, verifyPin, clearPin, getTimeout, setTimeoutPref } from '../utils/privacy'
 import { checkBiometricAvailability, isBiometricEnabled, setBiometricEnabled, authenticateWithBiometric, getBiometricTypeLabel } from '../utils/biometrics'
 import { PRIVACY_POLICY_URL } from '../utils/constants'
+import { useAccount } from '../context/AccountContext'
+import { daysLeft } from '../utils/account'
 import { getTheme, setTheme, THEMES } from '../utils/theme'
 import { getCurrencySettings, setCurrencyRate, setBaseCurrency, setMultiCurrencyEnabled, CURRENCIES } from '../utils/multiCurrency'
 import { getAutoBackupSettings, saveAutoBackupSettings, AUTO_BACKUP_FREQUENCIES, runAutoBackupIfDue } from '../utils/autoBackup'
@@ -41,6 +42,24 @@ const LANGUAGES = [
   { code: 'te', label: 'Telugu', nativeLabel: 'తెలుగు' },
   { code: 'kn', label: 'Kannada', nativeLabel: 'ಕನ್ನಡ' },
 ]
+
+function AccountRow({ onNavigate }) {
+  const { t } = useTranslation()
+  const { on, state, email, access } = useAccount()
+  if (!on || !access) return null
+  const date = new Date(access.until).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <button onClick={() => onNavigate('account')} className="glass w-full p-4 mb-4 flex items-center gap-3 text-left group">
+      <span className="w-8 h-8 rounded-lg bg-neon/10 flex items-center justify-center shrink-0"><UserRound size={16} className="text-neon" /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-medium">{t('account.title')}</span>
+        <span className="block text-xs text-gray-500 truncate">{email}</span>
+        <span className="block text-xs text-gray-400">{t(state === 'paid' ? 'account.paid_until' : 'account.trial_until', { date, days: daysLeft(access) })}</span>
+      </span>
+      <ChevronRight size={14} className="text-gray-500" />
+    </button>
+  )
+}
 
 export default function Settings({ onNavigate }) {
   const { t, lang, setLang } = useTranslation()
@@ -357,6 +376,8 @@ export default function Settings({ onNavigate }) {
   return (
     <div className="p-4 max-w-lg mx-auto animate-fade-in pb-24">
       <h1 className="text-xl font-bold mb-6">{t('settings.title')}</h1>
+
+      <AccountRow onNavigate={onNavigate} />
 
       {/* Language */}
       <GlassCard className="mb-4">
