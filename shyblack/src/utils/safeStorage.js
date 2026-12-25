@@ -1,4 +1,5 @@
 import { getStorageAdapter } from './storageAdapter'
+import { isReadOnly, notifyBlocked } from './readOnly'
 
 export const STORAGE_PREFIX = 'shyblack_'
 
@@ -49,6 +50,13 @@ export const STORAGE_KEYS = {
   ACTIVE_WALLET: `${STORAGE_PREFIX}active_wallet`,
 }
 
+// What the user enters. Settings, caches and backups can always be written.
+const USER_DATA = new Set([
+  'TRANSACTIONS', 'SAVINGS', 'BUDGETS', 'BUDGETS_V2', 'RECURRING', 'TAGS', 'DEBTS', 'GOALS', 'TEMPLATES',
+  'NET_WORTH_ACCOUNTS', 'TRANSFERS', 'EMIS', 'DOCUMENTS', 'DOCUMENT_FILES', 'RELATIONSHIPS', 'RECEIPT_SCANS',
+  'WEALTH_ASSETS', 'SPLITS', 'RULES', 'CAPITAL_GAINS', 'INVESTMENTS', 'CUSTOM_CATEGORIES', 'BILLS', 'WALLETS',
+].map((name) => STORAGE_KEYS[name]))
+
 const memoryCache = new Map()
 
 function getAdapter() {
@@ -86,6 +94,10 @@ export const safeStorage = {
   },
 
   set(key, value) {
+    if (USER_DATA.has(key) && isReadOnly()) {
+      notifyBlocked()
+      return false
+    }
     let ok
     try {
       ok = getAdapter().set(key, value)

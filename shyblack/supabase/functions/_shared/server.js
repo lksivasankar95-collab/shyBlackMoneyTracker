@@ -31,27 +31,47 @@ const rest = (path, method = 'GET', body, prefer) => call(`${URL_BASE}/rest/v1/$
 const one = (r) => (Array.isArray(r) ? r[0] : r)
 const q = encodeURIComponent
 
+const OPEN = 'status=not.in.(cancelled,completed,expired)'
+
 export const db = {
-  openAccess: async (hash, user) => one(await rest('rpc/open_access', 'POST', { p_email_hash: hash, p_user: user })),
-  recordPayment: async (link, payment, amount) => one(await rest('rpc/record_payment', 'POST', { p_link: link, p_payment: payment, p_amount: amount })),
-  openLinks: (hash) => rest(`payments?email_hash=eq.${q(hash)}&status=eq.created&order=created_at.desc&limit=5`),
-  addPayment: (row) => rest('payments', 'POST', row, 'return=minimal'),
-  closeLink: (link) => rest(`payments?link_id=eq.${q(link)}&status=eq.created`, 'PATCH', { status: 'closed' }, 'return=minimal'),
-  knowsLink: async (link) => (await rest(`payments?link_id=eq.${q(link)}&select=id`)).length > 0,
+  openAccess: async (hash, user, device) => one(await rest('rpc/open_access', 'POST', { p_email_hash: hash, p_user: user, p_device_hash: device })),
+  openSubscriptions: (hash) => rest(`subscriptions?email_hash=eq.${q(hash)}&${OPEN}&order=created_at.desc&limit=10`),
+  findSubscription: async (id, mode) => one(await rest(`subscriptions?id=eq.${q(id)}&mode=eq.${mode}`)),
+  addSubscription: (row) => rest('subscriptions', 'POST', row, 'return=minimal'),
+  markCancelAtEnd: (id) => rest(`subscriptions?id=eq.${q(id)}`, 'PATCH', { cancel_at_end: true }, 'return=minimal'),
+  applySubscription: async (s) => one(await rest('rpc/apply_subscription', 'POST', {
+    p_sub: s.id, p_mode: s.mode, p_status: s.status, p_paid_count: s.paidCount, p_paid_until: s.paidUntil,
+  })),
   deleteUser: (id) => call(`${URL_BASE}/auth/v1/admin/users/${q(id)}`, { method: 'DELETE', headers: { apikey: SERVICE_KEY, ...auth } }, 'delete_failed'),
 }
 
-const razorpayCall = (path, body) => call(`https://api.razorpay.com/v1/${path}`, {
+// Admins pay with Razorpay's test keys, everyone else with the live ones.
+const setting = (mode, name) => {
+  const value = Deno.env.get(`RAZORPAY_${mode.toUpperCase()}_${name}`)
+  if (!value) {
+    console.error(`RAZORPAY_${mode.toUpperCase()}_${name} is not set`)
+    throw new HttpError(503, 'not_configured')
+  }
+  return value
+}
+const razorpayCall = (mode, path, body) => call(`https://api.razorpay.com/v1/${path}`, {
   method: body ? 'POST' : 'GET',
   headers: {
-    Authorization: `Basic ${btoa(`${Deno.env.get('RAZORPAY_KEY_ID')}:${Deno.env.get('RAZORPAY_KEY_SECRET')}`)}`,
+    Authorization: `Basic ${btoa(`${setting(mode, 'KEY_ID')}:${setting(mode, 'KEY_SECRET')}`)}`,
     'Content-Type': 'application/json',
   },
   body: body ? JSON.stringify(body) : undefined,
 }, 'razorpay_error')
 export const razorpay = {
-  createLink: (body) => razorpayCall('payment_links', body),
-  getLink: (id) => razorpayCall(`payment_links/${q(id)}`),
+  planId: (mode, plan) => setting(mode, `PLAN_${plan.toUpperCase()}`),
+  getPlan: (mode, id) => razorpayCall(mode, `plans/${q(id)}`),
+  createSubscription: (mode, body) => razorpayCall(mode, 'subscriptions', body),
+  getSubscription: (mode, id) => razorpayCall(mode, `subscriptions/${q(id)}`),
+  cancelSubscription: (mode, id, atEnd) => razorpayCall(mode, `subscriptions/${q(id)}/cancel`, { cancel_at_cycle_end: atEnd }),
+}
+export const webhookSecrets = {
+  live: Deno.env.get('RAZORPAY_LIVE_WEBHOOK_SECRET'),
+  test: Deno.env.get('RAZORPAY_TEST_WEBHOOK_SECRET'),
 }
 
 export async function currentUser(req) {
@@ -60,6 +80,8 @@ export async function currentUser(req) {
   if (!res.ok) throw new HttpError(401, 'signed_out')
   const user = await res.json()
   if (!user.email || !user.email_confirmed_at) throw new HttpError(401, 'signed_out')
+  // app_metadata is written by Supabase only. Google is the one way in.
+  if (!user.app_metadata?.providers?.includes('google')) throw new HttpError(401, 'signed_out')
   return user
 }
 

@@ -1,4 +1,5 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
+import { allowWrites } from './readOnly'
 import { APP_SCHEMA_VERSION } from './schema'
 import { recordBackupEvent } from './backupHealth'
 import { generateId } from './helpers'
@@ -243,7 +244,7 @@ export function restoreSelectedModules(backupData, selectedModules) {
     if (mod in backupData) {
       const storageKey = keyMap[mod]
       if (storageKey) {
-        const ok = safeStorage.set(storageKey, backupData[mod])
+        const ok = allowWrites(() => safeStorage.set(storageKey, backupData[mod]))
         if (ok) results.restored.push(mod)
         else results.failed.push(mod)
       } else {
@@ -692,7 +693,7 @@ export function restoreFromBackup(backupData) {
   for (const [section, storageKey] of Object.entries(keyMap)) {
     if (hasWalletBackup && WALLET_BACKUP_SECTIONS.has(section)) continue
     if (section in backupData) {
-      const ok = safeStorage.set(storageKey, backupData[section])
+      const ok = allowWrites(() => safeStorage.set(storageKey, backupData[section]))
       if (ok) {
         results.restored.push(section)
       } else {

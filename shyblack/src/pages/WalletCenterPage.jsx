@@ -26,6 +26,7 @@ export default function WalletCenterPage({ onNavigate }) {
   const handleCreate = useCallback(() => {
     if (!newName.trim()) return
     const wallet = createWallet(newName)
+    if (!wallet) return
     setNewName('')
     reloadFromStorage()
     refresh()

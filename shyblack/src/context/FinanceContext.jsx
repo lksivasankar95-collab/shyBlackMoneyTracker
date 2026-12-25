@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { generateId, extractPeopleFromTransactions, formatCurrency } from '../utils/helpers'
 import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
+import { allowWrites, guardActions, isReadOnly } from '../utils/readOnly'
 import { buildIndexes } from '../utils/indexer'
 import { saveSnapshot, findRecoverySnapshot, getRecoveryChainSummary, detectCorruption } from '../utils/snapshotRecovery'
 import { getBackupHealth, getBackupStats } from '../utils/backupHealth'
@@ -112,7 +113,10 @@ function reconcileGoalBalances(goals, beforeTransactions, afterTransactions) {
   })
 }
 
-function loadInitialState() {
+// Loading may repair or migrate old data, which is not an edit by the user.
+const loadInitialState = () => allowWrites(readInitialState)
+
+function readInitialState() {
   try {
     ensureWalletStorage()
     const migrationResult = runMigrations()
@@ -208,7 +212,7 @@ export function FinanceProvider({ children }) {
     if (txPersistTimer.current) clearTimeout(txPersistTimer.current)
     txPersistTimer.current = setTimeout(() => {
       try {
-        const saved = safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactions)
+        const saved = allowWrites(() => safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactions))
         if (saved === false) {
           setNotification({ severity: 'high', message: i18n.t('notifications.storage_full') })
           return
@@ -226,7 +230,7 @@ export function FinanceProvider({ children }) {
         clearTimeout(txPersistTimer.current)
         txPersistTimer.current = null
         try {
-          safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactionsRef.current)
+          allowWrites(() => safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactionsRef.current))
           saveSnapshot(transactionsRef.current, savingsGoalRef.current)
         } catch { /* silent */ }
       }
@@ -242,7 +246,7 @@ export function FinanceProvider({ children }) {
           txPersistTimer.current = null
         }
         try {
-          safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactionsRef.current)
+          allowWrites(() => safeStorage.set(STORAGE_KEYS.TRANSACTIONS, transactionsRef.current))
           saveSnapshot(transactionsRef.current, savingsGoalRef.current)
           const accts = safeStorage.get(STORAGE_KEYS.NET_WORTH_ACCOUNTS, [])
           const dts = safeStorage.get(STORAGE_KEYS.DEBTS, [])
@@ -254,12 +258,12 @@ export function FinanceProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility)
   }, [])
 
-  useEffect(() => { try { safeStorage.set(STORAGE_KEYS.SAVINGS, savingsGoal) } catch { /* silent */ } }, [savingsGoal])
-  useEffect(() => { try { saveRecurringTransactions(recurring) } catch { /* silent */ } }, [recurring])
-  useEffect(() => { try { saveBudgetsV2(budgetsV2) } catch { /* silent */ } }, [budgetsV2])
-  useEffect(() => { try { saveReceipts(receipts) } catch { /* silent */ } }, [receipts])
-  useEffect(() => { try { saveWealthAssets(wealthAssets) } catch { /* silent */ } }, [wealthAssets])
-  useEffect(() => { try { saveSplits(splits) } catch { /* silent */ } }, [splits])
+  useEffect(() => { try { allowWrites(() => safeStorage.set(STORAGE_KEYS.SAVINGS, savingsGoal)) } catch { /* silent */ } }, [savingsGoal])
+  useEffect(() => { try { allowWrites(() => saveRecurringTransactions(recurring)) } catch { /* silent */ } }, [recurring])
+  useEffect(() => { try { allowWrites(() => saveBudgetsV2(budgetsV2)) } catch { /* silent */ } }, [budgetsV2])
+  useEffect(() => { try { allowWrites(() => saveReceipts(receipts)) } catch { /* silent */ } }, [receipts])
+  useEffect(() => { try { allowWrites(() => saveWealthAssets(wealthAssets)) } catch { /* silent */ } }, [wealthAssets])
+  useEffect(() => { try { allowWrites(() => saveSplits(splits)) } catch { /* silent */ } }, [splits])
 
   // Automated backups: run once shortly after startup if due
   useEffect(() => {
@@ -280,6 +284,7 @@ export function FinanceProvider({ children }) {
     if (integrityChecked.current) return
     integrityChecked.current = true
     const timer = setTimeout(() => {
+      if (isReadOnly()) return
       try {
         const currentDebts = safeStorage.get(STORAGE_KEYS.DEBTS, [])
         const currentGoals = safeStorage.get(STORAGE_KEYS.GOALS, [])
@@ -334,6 +339,7 @@ export function FinanceProvider({ children }) {
   // in the first 1.5 s used to cancel the timer and skip recurring entries.
   useEffect(() => {
     const timer = setTimeout(() => {
+      if (isReadOnly()) return // Caught up on the first start after paying.
       try {
         setState((prev) => {
           const run = runDueRecurring(prev.recurring, prev.transactions, generateId)
@@ -344,14 +350,14 @@ export function FinanceProvider({ children }) {
     }, 1500)
     return () => clearTimeout(timer)
   }, [])
-  useEffect(() => { try { saveTags(tags) } catch { /* silent */ } }, [tags])
-  useEffect(() => { try { saveSecuritySettings(security) } catch { /* silent */ } }, [security])
-  useEffect(() => { try { saveDebts(debts) } catch { /* silent */ } }, [debts])
-  useEffect(() => { try { saveGoals(goals) } catch { /* silent */ } }, [goals])
-  useEffect(() => { try { saveTemplates(templates) } catch { /* silent */ } }, [templates])
-  useEffect(() => { try { saveEmis(emis) } catch { /* silent */ } }, [emis])
-  useEffect(() => { try { saveAccounts(accounts) } catch { /* silent */ } }, [accounts])
-  useEffect(() => { try { saveDocuments(documents) } catch { /* silent */ } }, [documents])
+  useEffect(() => { try { allowWrites(() => saveTags(tags)) } catch { /* silent */ } }, [tags])
+  useEffect(() => { try { allowWrites(() => saveSecuritySettings(security)) } catch { /* silent */ } }, [security])
+  useEffect(() => { try { allowWrites(() => saveDebts(debts)) } catch { /* silent */ } }, [debts])
+  useEffect(() => { try { allowWrites(() => saveGoals(goals)) } catch { /* silent */ } }, [goals])
+  useEffect(() => { try { allowWrites(() => saveTemplates(templates)) } catch { /* silent */ } }, [templates])
+  useEffect(() => { try { allowWrites(() => saveEmis(emis)) } catch { /* silent */ } }, [emis])
+  useEffect(() => { try { allowWrites(() => saveAccounts(accounts)) } catch { /* silent */ } }, [accounts])
+  useEffect(() => { try { allowWrites(() => saveDocuments(documents)) } catch { /* silent */ } }, [documents])
 
   useEffect(() => {
     if (transactions.length < 3) return
@@ -1727,16 +1733,17 @@ export function FinanceProvider({ children }) {
   }, [])
 
   const transactionActions = useMemo(() => ({
-    addTransaction, addTransactionsBulk, deleteTransaction, deleteTransactionsBulk,
-    updateTransaction, updateTransactionsBulk, getBalance,
-    getMonthlySummary, getMonthlyData, undoLastAction, redoLastAction, clearUndoHistory, canUndo, canRedo,
-    mergeDuplicateTransactionsCb,
+    getBalance, getMonthlySummary, getMonthlyData, clearUndoHistory, canUndo, canRedo,
+    ...guardActions({
+      addTransaction, addTransactionsBulk, deleteTransaction, deleteTransactionsBulk,
+      updateTransaction, updateTransactionsBulk, undoLastAction, redoLastAction, mergeDuplicateTransactionsCb,
+    }),
   }), [addTransaction, addTransactionsBulk, deleteTransaction, deleteTransactionsBulk,
     updateTransaction, updateTransactionsBulk, getBalance, getMonthlySummary, getMonthlyData,
     undoLastAction, redoLastAction, clearUndoHistory, canUndo, canRedo,
     mergeDuplicateTransactionsCb])
 
-  const recurringActions = useMemo(() => ({
+  const recurringActions = useMemo(() => guardActions({
     addRecurring, updateRecurring, toggleRecurring, removeRecurring,
     executeRecurring, executeAllRecurring, skipRecurring, skipAllRecurring,
     pauseRecurring, resumeRecurring, skipNextOccurrence, editFutureOccurrences,
@@ -1745,44 +1752,47 @@ export function FinanceProvider({ children }) {
     pauseRecurring, resumeRecurring, skipNextOccurrence, editFutureOccurrences])
 
   const budgetActions = useMemo(() => ({
-    addBudgetV2, updateBudgetV2, deleteBudgetV2, archiveBudgetV2, reactivateBudgetV2, recalcBudgetsV2,
+    recalcBudgetsV2,
+    ...guardActions({ addBudgetV2, updateBudgetV2, deleteBudgetV2, archiveBudgetV2, reactivateBudgetV2 }),
   }), [addBudgetV2, updateBudgetV2, deleteBudgetV2, archiveBudgetV2, reactivateBudgetV2, recalcBudgetsV2])
 
-  const tagActions = useMemo(() => ({
+  const tagActions = useMemo(() => guardActions({
     addTag, removeTag, renameTag, mergeTags,
   }), [addTag, removeTag, renameTag, mergeTags])
 
-  const debtActions = useMemo(() => ({
+  const debtActions = useMemo(() => guardActions({
     addDebt, updateDebt, deleteDebt, recordRepayment,
     addLedgerPayment, undoLedgerPayment, editLedgerPayment, deleteLedgerPayment, doSettleLedger,
   }), [addDebt, updateDebt, deleteDebt, recordRepayment,
     addLedgerPayment, undoLedgerPayment, editLedgerPayment, deleteLedgerPayment, doSettleLedger])
 
-  const goalActions = useMemo(() => ({
+  const goalActions = useMemo(() => guardActions({
     addGoal, editGoal, removeGoal, addGoalContribution, withdrawFromGoal,
   }), [addGoal, editGoal, removeGoal, addGoalContribution, withdrawFromGoal])
 
-  const templateActions = useMemo(() => ({ addTemplate, removeTemplate }), [addTemplate, removeTemplate])
+  const templateActions = useMemo(() => guardActions({ addTemplate, removeTemplate }), [addTemplate, removeTemplate])
 
-  const emiActions = useMemo(() => ({
+  const emiActions = useMemo(() => guardActions({
     addEmi, updateEmi, deleteEmi, closeEmi, reopenEmi, pauseEmi, resumeEmi, markEmiPaid, undoEmiPayment,
   }), [addEmi, updateEmi, deleteEmi, closeEmi, reopenEmi, pauseEmi, resumeEmi, markEmiPaid, undoEmiPayment])
 
-  const documentActions = useMemo(() => ({
+  const documentActions = useMemo(() => guardActions({
     addDocument, editDocument, removeDocument,
   }), [addDocument, editDocument, removeDocument])
 
-  const receiptActions = useMemo(() => ({
+  const receiptActions = useMemo(() => guardActions({
     addReceipt, updateReceiptCb, deleteReceiptCb, createTransactionFromReceipt,
   }), [addReceipt, updateReceiptCb, deleteReceiptCb, createTransactionFromReceipt])
 
-  const wealthActions = useMemo(() => ({
+  const wealthActions = useMemo(() => guardActions({
     addWealthAsset, updateWealthAssetCb, deleteWealthAssetCb,
   }), [addWealthAsset, updateWealthAssetCb, deleteWealthAssetCb])
 
-  const splitActions = useMemo(() => ({
+  const splitActions = useMemo(() => guardActions({
     addSplit, updateSplitCb, deleteSplitCb, markSplitPaid,
   }), [addSplit, updateSplitCb, deleteSplitCb, markSplitPaid])
+
+  const otherActions = useMemo(() => guardActions({ updateSavings, updateAccounts }), [updateSavings, updateAccounts])
 
   const computedData = useMemo(() => ({
     insights, cashflowForecast, recentPeople, goalsProjections,
@@ -1821,8 +1831,8 @@ export function FinanceProvider({ children }) {
     ...receiptActions,
     ...wealthActions,
     ...splitActions,
-    updateSavings, updateSecurity,
-    updateAccounts, clearAllData, importData, dismissNotification,
+    ...otherActions,
+    updateSecurity, clearAllData, importData, dismissNotification,
     restoreFromSnapshot, reloadFromStorage, handleCreateBackup,
   }), [
     computedData,
@@ -1831,9 +1841,8 @@ export function FinanceProvider({ children }) {
     budgetsV2, debts, emis, accounts, documents, receipts, wealthAssets, splits,
     transactionActions, recurringActions, budgetActions, tagActions,
     debtActions, goalActions, templateActions, emiActions, documentActions, receiptActions, wealthActions,
-    splitActions,
-    updateSavings, updateSecurity,
-    updateAccounts, clearAllData, importData, dismissNotification,
+    splitActions, otherActions,
+    updateSecurity, clearAllData, importData, dismissNotification,
     restoreFromSnapshot, reloadFromStorage, handleCreateBackup,
   ])
 

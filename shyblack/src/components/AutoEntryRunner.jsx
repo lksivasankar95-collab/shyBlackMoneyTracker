@@ -3,6 +3,7 @@ import { useFinance } from '../hooks/useFinance'
 import { useToast } from './Toast'
 import { useTranslation } from '../i18n'
 import { AutoEntry, collectAutoEntries, isAutoEntrySupported, stampOf } from '../utils/autoEntry'
+import { isReadOnly } from '../utils/readOnly'
 import { safeStorage, STORAGE_KEYS } from '../utils/safeStorage'
 
 /** Adds entries from captured payment alerts: on start, on return, and live. */
@@ -15,7 +16,8 @@ export default function AutoEntryRunner() {
   const running = useRef(false)
 
   const sync = useCallback(async () => {
-    if (running.current) return
+    // While locked the alerts stay queued on the phone and are added after paying.
+    if (running.current || isReadOnly()) return
     running.current = true
     try {
       const { items } = await AutoEntry.getPending()

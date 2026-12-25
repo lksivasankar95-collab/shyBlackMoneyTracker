@@ -1,4 +1,5 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
+import { allowWrites, isReadOnly, notifyBlocked } from './readOnly'
 import { generateId } from './helpers'
 
 const WALLET_DATA_PREFIX = 'shyblack_wallet_data_'
@@ -59,13 +60,14 @@ function snapshotCurrentData() {
   return data
 }
 
-function restoreWalletData(data) {
+// Removes and rewrites everything, so it must never be stopped half way.
+const restoreWalletData = (data) => allowWrites(() => {
   for (const key of WALLET_DATA_KEYS) safeStorage.remove(key)
   for (const [key, value] of Object.entries(data || {})) {
     if (WALLET_DATA_KEYS.includes(key)) safeStorage.set(key, value)
   }
   safeStorage.invalidateCache()
-}
+})
 
 function activeWalletId() {
   return safeStorage.get(STORAGE_KEYS.ACTIVE_WALLET, null)
@@ -99,7 +101,14 @@ export function getActiveWallet() {
   return readWallets().find((wallet) => wallet.id === id) || readWallets()[0]
 }
 
+const blocked = () => {
+  if (!isReadOnly()) return false
+  notifyBlocked()
+  return true
+}
+
 export function createWallet(name) {
+  if (blocked()) return null
   const current = ensureWalletStorage()
   saveWalletData(current.id, snapshotCurrentData())
   const wallet = { id: generateId(), name: String(name || '').trim() || 'New Wallet', createdAt: Date.now(), updatedAt: Date.now() }
@@ -123,6 +132,7 @@ export function switchWallet(id) {
 }
 
 export function renameWallet(id, name) {
+  if (blocked()) return null
   const cleanName = String(name || '').trim()
   if (!cleanName) return null
   const wallets = readWallets().map((wallet) => wallet.id === id
@@ -133,6 +143,7 @@ export function renameWallet(id, name) {
 }
 
 export function deleteWallet(id) {
+  if (blocked()) return { success: false, error: 'Read only' }
   const current = ensureWalletStorage()
   if (id === current.id) return { success: false, error: 'Switch wallets before deleting the active wallet' }
   const wallets = readWallets()
@@ -160,7 +171,7 @@ export function restoreWalletBackup(payload) {
   }
   const validWallets = payload.wallets.filter((wallet) => wallet && typeof wallet.id === 'string' && typeof wallet.name === 'string')
   if (validWallets.length === 0) return { success: false, error: 'Wallet backup contains no wallets' }
-  saveWallets(validWallets)
+  allowWrites(() => saveWallets(validWallets))
   for (const wallet of validWallets) saveWalletData(wallet.id, payload.data[wallet.id] || {})
   const active = validWallets.some((wallet) => wallet.id === payload.activeWalletId) ? payload.activeWalletId : validWallets[0].id
   restoreWalletData(getWalletData(active))

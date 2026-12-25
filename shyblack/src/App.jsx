@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, lazy, Suspense, useEffect } from 'react'
+import { useState, useRef, useCallback, lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { FinanceProvider } from './context/FinanceContext'
 import { ToastProvider } from './components/Toast'
 import { I18nProvider } from './i18n'
@@ -25,6 +25,7 @@ import AutoEntryRunner from './components/AutoEntryRunner'
 import ScrollRestoration from './components/ScrollRestoration'
 import { App as CapApp } from '@capacitor/app'
 import { initTheme } from './utils/theme'
+import { onBlocked, setReadOnly } from './utils/readOnly'
 
 initTheme()
 
@@ -148,6 +149,8 @@ const pages = {
 
 // The floating button would cover the amounts and buttons in these lists.
 const noFabPages = ['statement-import', 'income-report', 'account']
+// Pages that only add entries. Without a plan they lead to the plans page.
+const entryPages = ['add', 'csv-import', 'statement-import', 'auto-entry']
 const navPages = ['dashboard', 'add', 'history', 'analytics', 'settings']
 
 function PageLoader() {
@@ -223,14 +226,15 @@ function LockGate({ isLocked, onUnlock }) {
   )
 }
 
-function AppContent() {
+function AppContent({ readOnly }) {
   const [currentPage, setCurrentPage] = useState('dashboard')
   const [navParams, setNavParams] = useState(null)
   const [animDir, setAnimDir] = useState('forward')
   const [history, setHistory] = useState(['dashboard'])
   const prevPage = useRef(currentPage)
 
-  const handleNavigate = useCallback((page, params) => {
+  const handleNavigate = useCallback((target, params) => {
+    const page = readOnly && entryPages.includes(target) ? 'account' : target
     const prevIdx = navPages.indexOf(prevPage.current)
     const nextIdx = navPages.indexOf(page)
     const isNavChange = prevIdx >= 0 && nextIdx >= 0
@@ -240,7 +244,9 @@ function AppContent() {
     setCurrentPage(page)
     setNavParams(params || null)
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [])
+  }, [readOnly])
+
+  useEffect(() => onBlocked(() => handleNavigate('account')), [handleNavigate])
 
   const handleGoBack = useCallback(() => {
     const newHistory = history.slice(0, -1)
@@ -282,7 +288,7 @@ function AppContent() {
       {navPages.includes(currentPage) && (
         <BottomNav active={currentPage} onNavigate={handleNavigate} />
       )}
-      {!noFabPages.includes(currentPage) && <QuickActionCenter onNavigate={handleNavigate} />}
+      {!readOnly && !noFabPages.includes(currentPage) && <QuickActionCenter onNavigate={handleNavigate} />}
       <AutoEntryRunner />
       <NotificationTapHandler onNavigate={handleNavigate} />
     </div>
@@ -364,21 +370,23 @@ function Main() {
     }
   }, [])
 
+  const readOnly = accountState === 'expired'
+  useLayoutEffect(() => setReadOnly(readOnly), [readOnly])
+
   if (accountState === 'signed_out') return <LoginPage />
   if (!isOnboarded) return <Onboarding onComplete={handleOnboardingComplete} />
 
-  const open = accountState === 'off' || accountState === 'trial' || accountState === 'paid'
   return (
     <FinanceProvider>
       <ToastProvider>
         <LockGate isLocked={isLocked} onUnlock={handleUnlock} />
         <PrivacyGuard />
-        {!isLocked && (open ? (
+        {!isLocked && (accountState !== 'unknown' ? (
           <>
             <ReminderInit />
-            <AppContent />
+            <AppContent readOnly={readOnly} />
           </>
-        ) : <PlansPage locked />)}
+        ) : <PlansPage />)}
       </ToastProvider>
     </FinanceProvider>
   )

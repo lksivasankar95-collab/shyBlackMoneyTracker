@@ -1,4 +1,5 @@
 import { safeStorage, STORAGE_KEYS } from './safeStorage'
+import { allowWrites } from './readOnly'
 import { generateId } from './helpers'
 import { getBackupGenerations, createBackupRecord, getBackupById, verifyBackupIntegrity, validateBackupForRestore, restoreSelectedModules, rollbackToPrevious, getBackupHealthScore, BACKUP_TYPES } from './backup'
 import { saveSnapshot } from './snapshotRecovery'
@@ -49,7 +50,7 @@ function collectSnapshotData() {
 function restoreSnapshotData(data) {
   for (const [key, value] of Object.entries(data)) {
     if (value !== null && value !== undefined) {
-      safeStorage.set(key, value)
+      allowWrites(() => safeStorage.set(key, value))
     }
   }
 }

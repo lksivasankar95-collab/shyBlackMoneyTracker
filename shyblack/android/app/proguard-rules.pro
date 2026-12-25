@@ -36,6 +36,12 @@
 -keep class com.shyblack.finance.DownloadStoragePlugin { *; }
 -keep class com.shyblack.finance.AutoEntryPlugin { *; }
 -keep class com.shyblack.finance.PaymentNotificationService { *; }
+-keep class com.shyblack.finance.GoogleLoginPlugin { *; }
+
+# ── Sign in with Google (loaded by name) ──
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
 
 # ── Capacitor Filesystem Plugin ──
 -keep class com.capacitorjs.plugins.filesystem.** { *; }

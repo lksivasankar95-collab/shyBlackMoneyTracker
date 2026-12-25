@@ -47,14 +47,14 @@ function AccountRow({ onNavigate }) {
   const { t } = useTranslation()
   const { on, state, email, access } = useAccount()
   if (!on || !access) return null
-  const date = new Date(access.until).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
+  const date = new Date(access.ends).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <button onClick={() => onNavigate('account')} className="glass w-full p-4 mb-4 flex items-center gap-3 text-left group">
       <span className="w-8 h-8 rounded-lg bg-neon/10 flex items-center justify-center shrink-0"><UserRound size={16} className="text-neon" /></span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-medium">{t('account.title')}</span>
         <span className="block text-xs text-gray-500 truncate">{email}</span>
-        <span className="block text-xs text-gray-400">{t(state === 'paid' ? 'account.paid_until' : 'account.trial_until', { date, days: daysLeft(access) })}</span>
+        <span className="block text-xs text-gray-400">{t(state === 'expired' ? 'account.banner_expired' : state === 'paid' ? 'account.paid_until' : 'account.trial_until', { date, days: daysLeft(access) })}</span>
       </span>
       <ChevronRight size={14} className="text-gray-500" />
     </button>

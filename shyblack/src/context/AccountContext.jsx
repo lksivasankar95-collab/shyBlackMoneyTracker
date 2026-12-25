@@ -15,7 +15,7 @@ export function AccountProvider({ children }) {
   const [access, setAccess] = useState(() => (ACCOUNTS_ON ? account.getCachedAccess() : null))
   const [error, setError] = useState('')
   const [, tick] = useState(0)
-  const paying = useRef(null) // the paid-until time before checkout opened
+  const paying = useRef(false) // checkout was opened and is not finished yet
 
   const refresh = useCallback(async (options) => {
     if (!ACCOUNTS_ON || !account.getSession()) return null
@@ -64,9 +64,10 @@ export function AccountProvider({ children }) {
 
   const checkPayment = useCallback(async () => {
     const next = await refresh({ sync: true })
-    const done = !!next && next.state === 'paid' && (!paying.current || next.until > paying.current.until + 86400000)
+    // During the free days autopay is approved now and the first payment comes later.
+    const done = !!next && next.autopay && next.state !== 'expired'
     if (done) {
-      paying.current = null
+      paying.current = false
       clearInterval(pollTimer.current)
       setWaiting(false)
     }
@@ -75,7 +76,7 @@ export function AccountProvider({ children }) {
 
   const startPayment = useCallback(async (plan) => {
     const url = await account.createCheckout(plan)
-    paying.current = { until: account.getCachedAccess()?.until || 0 }
+    paying.current = true
     setWaiting(true)
     clearInterval(pollTimer.current)
     const started = Date.now()
@@ -86,15 +87,17 @@ export function AccountProvider({ children }) {
     return url
   }, [checkPayment])
 
-  const signIn = useCallback(async (email, code) => {
-    await account.verifyCode(email, code)
+  const cancelAutopay = useCallback(async () => setAccess(await account.cancelAutopay()), [])
+
+  const signIn = useCallback(async () => {
+    await account.signInWithGoogle()
     setAccess(null)
     setError('')
     setSession(account.getSession())
   }, [])
   const leave = useCallback(async (how) => {
     await how()
-    paying.current = null
+    paying.current = false
     clearInterval(pollTimer.current)
     setWaiting(false)
     setAccess(null)
@@ -106,8 +109,8 @@ export function AccountProvider({ children }) {
   const state = !ACCOUNTS_ON ? 'off' : !session ? 'signed_out' : account.currentState(access)
   const value = useMemo(() => ({
     on: ACCOUNTS_ON, state, access, error, waiting, email: session?.email || '',
-    refresh, startPayment, checkPayment, signIn, signOut, deleteAccount,
-  }), [state, access, error, waiting, session, refresh, startPayment, checkPayment, signIn, signOut, deleteAccount])
+    refresh, startPayment, checkPayment, cancelAutopay, signIn, signOut, deleteAccount,
+  }), [state, access, error, waiting, session, refresh, startPayment, checkPayment, cancelAutopay, signIn, signOut, deleteAccount])
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>
 }

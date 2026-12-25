@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DownloadStoragePlugin.class);
         registerPlugin(AutoEntryPlugin.class);
+        registerPlugin(GoogleLoginPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
