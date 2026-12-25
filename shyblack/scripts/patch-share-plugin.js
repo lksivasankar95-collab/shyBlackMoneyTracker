@@ -62,6 +62,18 @@ const newReg = [
   '        ContextCompat.RECEIVER_NOT_EXPORTED',
   '    );',
 ].join('\n')
+if (!src.includes('ContextCompat.RECEIVER_NOT_EXPORTED')) {
+  if (!src.includes(oldReg)) {
+    console.error(
+      '[patch-share] unexpected file layout — receiver registration missing, aborting'
+    );
+    process.exit(1);
+  }
+
+  src = src.replace(oldReg, newReg);
+  changed = true;
+}
+
 // Ensure ContextCompat is imported even when the receiver patch already exists.
 if (
   src.includes('ContextCompat.RECEIVER_NOT_EXPORTED') &&

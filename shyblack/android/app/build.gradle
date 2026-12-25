@@ -2,8 +2,45 @@ apply plugin: 'com.android.application'
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('keystore.properties')
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+def keystorePropertiesExist = keystorePropertiesFile.exists()
+if (keystorePropertiesExist) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def requiredSigningProperties = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+def missingSigningProperties = requiredSigningProperties.findAll {
+    !keystoreProperties[it]?.toString()?.trim()
+}
+
+def signingErrorMessage = null
+if (!keystorePropertiesExist) {
+    signingErrorMessage = "Release signing is not configured: ${keystorePropertiesFile} is missing. " +
+        "Provide storeFile, storePassword, keyAlias and keyPassword, or configure the " +
+        "ANDROID_KEYSTORE_* GitHub Actions secrets."
+} else if (!missingSigningProperties.isEmpty()) {
+    signingErrorMessage = "Release signing is not configured: missing ${missingSigningProperties.join(', ')} " +
+        "in ${keystorePropertiesFile}."
+} else {
+    def signingStoreFile = rootProject.file(keystoreProperties['storeFile'].toString().trim())
+    if (!signingStoreFile.isFile()) {
+        signingErrorMessage = "Release signing is not configured: keystore file not found at ${signingStoreFile}."
+    }
+}
+
+def signingConfigurationMissing = signingErrorMessage != null
+
+def releaseRequestedInTaskNames = gradle.startParameter.taskNames.any {
+    it.toLowerCase().contains('release')
+}
+if (releaseRequestedInTaskNames && signingConfigurationMissing) {
+    throw new GradleException(signingErrorMessage)
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def buildsRelease = taskGraph.allTasks.any { it.name.toLowerCase().contains('release') }
+    if (buildsRelease && signingConfigurationMissing) {
+        throw new GradleException(signingErrorMessage)
+    }
 }
 
 android {
@@ -24,10 +61,12 @@ android {
     }
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
-            keyPassword keystoreProperties['keyPassword']
+            if (!signingConfigurationMissing) {
+                storeFile rootProject.file(keystoreProperties['storeFile'].toString().trim())
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
         }
     }
 

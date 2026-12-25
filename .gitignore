@@ -1,2 +1,12 @@
 # JVM crash logs (from local Android builds)
 hs_err_pid*.log
+
+# Android signing material (never commit)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+release-key.jks
+keystore.base64.txt
+signing-credentials.txt
